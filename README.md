@@ -10,7 +10,7 @@ Landfall turns an invoice into an on-chain object on Stellar that any chain can 
 
 Overpayments become reserved surplus and can be refunded on Stellar or **burned back to the payer's own chain** through CCTP (`refund_cctp`).
 
-**Live site:** see the repository's deployment link · **Testnet contract:** `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
+**Live site:** https://landfall-tau.vercel.app · **Testnet contract:** `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
 
 ## Status (honest)
 
