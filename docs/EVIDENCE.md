@@ -32,4 +32,21 @@ Invoice #4 is for 10 USDC. The payer sends **12 USDC from Base Sepolia** with a 
 Final invoice #4: received 11.99844 = applied 10 + surplus 0 + refunded 1.99844.
 Scripts: `services/relayer` (`pay:cctp`, `settle`, `receive:evm`). Note: Circle IRIS looks up Stellar burns by the bare hex tx hash, without `0x`.
 
-Still to prove: the EVM per-invoice deposit address (flush), and an automatic relayer loop.
+## Automatic relayer (no manual steps)
+
+`services/relayer` (`npm run relayer`) ran as a loop. Two fresh payments were sent; the relayer handled both on its own.
+
+| When (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 14 Dec 21:50 | Stellar | Invoice #5 created: 5 USDC | `55da76a4718daa758140f7eb09cab7948522a65244be27c7c9c62d4922d5dc6c` |
+| 14 Dec 21:50 | Stellar | Plain USDC transfer of 70 to invoice #2's W address | `2263dfdb61927dba09d785a7de0f9cafee3265ea4679a09700a090748ba28b8b` |
+| 14 Dec 21:50 | Stellar | **Relayer** `attribute` (reference = sha256(event id)) → invoice #2 **Paid** (50 + 70), 11 s after the transfer was seen | `c81200d2f4dbfcb28e643afbe0b989e944d6699f8dc860443e1023d26779dad7` |
+| 14 Dec 21:50 | Base Sepolia | 5 USDC `depositForBurnWithHook` to invoice #5 (fast) | `0x42c6fa34dbf7ac7b4a979af85e78755e9da87df242edd6a04e2d1fe8c22204c4` |
+| 14 Dec 21:51 | Stellar | **Relayer** waits for the IRIS attestation, then `settle_cctp` → invoice #5 credited 4.99935, 14 s after the burn was seen | `b693e9720328a5a39677453fea83cef0483a74163b589f6089fffe5eb3f884bd` |
+| 14 Dec 21:5x | Stellar | Direct `pay` of the 0.00065 fee shortfall → invoice #5 **Paid** | `6c18787a6d135e36348cb941a9279ef444422d91778edf0187dbf64ea36eafbd` |
+
+Idempotency check: on a pass over the earlier burn (0x4aaf…) and W transfer (8aef…), the relayer recognised both as done (Circle `is_nonce_used`, and `is_attributed` by event reference or legacy tx-hash reference) and submitted nothing.
+
+Finding: a fast CCTP transfer deducts Circle's fee (1.3 bps on Base Sepolia → Stellar) from the minted amount, so sending exactly the invoice amount leaves it Partial. `pay:cctp` now grosses up the burn (amount = ceil(net × 10 000 / (10 000 − bps))) so the invoice receives the full amount.
+
+Still to prove: the EVM per-invoice deposit address (flush).

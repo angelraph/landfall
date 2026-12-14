@@ -16,7 +16,8 @@ if (!idArg || !amtArg) {
   process.exit(1);
 }
 const invoiceId = BigInt(idArg);
-const amount = parseUnits(amtArg, 6);
+/** The amount the invoice should RECEIVE. The burn is grossed up so Circle's fee doesn't leave it short. */
+const net = parseUnits(amtArg, 6);
 const fast = !flags.includes("--standard");
 
 const { account, pub, wallet } = baseClients();
@@ -34,10 +35,13 @@ const fees = (await (await fetch(`${TESTNET.iris}/v2/burn/USDC/fees/${TESTNET.ba
   minimumFee: number;
 }[];
 const bps = fees.find((f) => f.finalityThreshold === (fast ? 1000 : 2000))?.minimumFee ?? 0;
-const maxFee = fast ? (amount * BigInt(Math.ceil(bps * 100)) * 2n) / 1_000_000n + 1n : 0n;
+// fee = amount × bps / 10 000, so send amount = ceil(net × 10 000 / (10 000 − bps)). Work in 1/100 bps.
+const bpsX100 = BigInt(Math.ceil(bps * 100));
+const amount = flags.includes("--no-gross") ? net : (net * 1_000_000n + (1_000_000n - bpsX100) - 1n) / (1_000_000n - bpsX100);
+const maxFee = fast ? amount - net + 1n : 0n;
 
 const bal = await pub.readContract({ address: usdc, abi: erc20Abi, functionName: "balanceOf", args: [account.address] });
-console.log(`From ${account.address} · USDC ${Number(bal) / 1e6} · paying ${amtArg} to invoice #${invoiceId}`);
+console.log(`From ${account.address} · USDC ${Number(bal) / 1e6} · invoice #${invoiceId} receives ${amtArg} · burning ${Number(amount) / 1e6}`);
 console.log(`  mode ${fast ? "fast (1000)" : "standard (2000)"} · fee ${bps} bps · maxFee ${maxFee} units`);
 console.log(`  mintRecipient = destinationCaller = ${landfall}`);
 console.log(`  hookData ${hook}`);

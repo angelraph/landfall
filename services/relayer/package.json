@@ -9,7 +9,8 @@
     "pay:cctp": "tsx src/cctp-pay.ts",
     "settle": "tsx src/settle.ts",
     "receive:evm": "tsx src/receive-evm.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "relayer": "tsx src/relayer.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.4.0",
