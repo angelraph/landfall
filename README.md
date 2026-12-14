@@ -19,14 +19,16 @@ Overpayments become reserved surplus and can be refunded on Stellar or **burned 
 | Soroban contract (invoices, pay, CCTP settle, attribute, refunds, withdraw, roles) | Done, 23 tests including a 200-step randomized invariant, clippy clean |
 | Testnet deployment + real payments (direct, partial, W-address + attribution, replay rejection) | Done, see [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | Website: landing, Desk, Pay (Freighter), Receipt, Network, docs, FAQ | Done, all data read live from chain |
-| Base Sepolia → Stellar CCTP payment, refund back to Base Sepolia | In progress |
-| Relayer (auto `settle_cctp` and W attribution), EVM per-invoice deposit address | In progress |
+| Base Sepolia → Stellar CCTP payment, refund back to Base Sepolia | Done on testnet: 12 USDC in, invoice Overpaid, 1.99844 refunded to Base, see [docs/EVIDENCE.md](docs/EVIDENCE.md) |
+| CCTP scripts (`services/relayer`: pay, settle, receive refund) | Done |
+| Automatic relayer loop, EVM per-invoice deposit address | In progress |
 | Mainnet deployment | After the testnet CCTP proof; unaudited, small amounts only |
 
 ## Repository
 
 ```
 contracts/landfall/   Soroban contract (Rust, soroban-sdk 30)
+services/relayer/     CCTP scripts: Base Sepolia burn, IRIS attestation, settle, refund receive
 apps/web/             Next.js site (static, live chain reads)
 docs/                 Evidence log, design research
 ```

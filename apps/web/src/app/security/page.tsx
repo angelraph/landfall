@@ -74,7 +74,7 @@ export default function SecurityPage() {
               "Mock Circle transmitter and token messenger with real fee, decimal and replay rules",
               "200-step randomized invariant: balance ≥ available + held, and received = applied + surplus + refunded",
               "Clippy clean; release build 21.5 KB",
-              "Live testnet runs: direct pay, part pay, W-address transfer, attribution and replay rejection",
+              "Live testnet runs: direct pay, part pay, W-address transfer, attribution, replay rejection, and a Base Sepolia → Stellar → Base Sepolia CCTP round trip with refund",
             ].map((x) => (
               <li key={x} className="flex gap-3">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-teal" />

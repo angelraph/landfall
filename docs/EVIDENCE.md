@@ -17,4 +17,19 @@ Contract: `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
 
 The test payer's USDC came from the testnet DEX (XLM → USDC path payment `a5408694…0683`), so no faucet was needed.
 
-Still to prove (testnet), in order: a Base Sepolia → Stellar CCTP payment settled by `settle_cctp`; a refund of surplus back to Base Sepolia through `refund_cctp`; the EVM deposit-address flush.
+## Cross-chain round trip: Base Sepolia → Stellar → Base Sepolia (CCTP v2)
+
+Invoice #4 is for 10 USDC. The payer sends **12 USDC from Base Sepolia** with a refund route, the overpayment is refunded **back to Base Sepolia**, and the invoice ends **Paid**.
+
+| When (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 14 Dec 21:04 | Stellar | Invoice #4 created: 10 USDC | `f8d986ef7d97a44a97db181f00d6ba57b874460bf6028204bd4aa0be8d82836e` |
+| 14 Dec 21:27 | Base Sepolia | `depositForBurnWithHook` 12 USDC, fast (1000), destination domain 27; Landfall is both mintRecipient and destinationCaller; hook = `LANDFALL·v1·#4·refund→domain 6, 0xD771…7E00` | `0x4aaf1e499606dc62dbeed0d765561d782e708205d3e316a3ccae0bc9c178cccf` |
+| 14 Dec 21:28 | Stellar | `settle_cctp(message, attestation)` → `Some(4)`: 11.99844 credited (12 − Circle fast fee 0.00156), 10 applied, 1.99844 surplus, status **Overpaid**, refund route stored | `cba6c084963eb8065250f0779640e0bc3ae7dd83847dea90c5d9bc24ed3dc022` |
+| 14 Dec 21:28 | Stellar | `refund_cctp` burns the 1.99844 surplus through Circle's TokenMessengerMinter to domain 6, mint recipient `0xD771…7E00`; invoice → **Paid**, refunded 1.99844 | `045dc72b09b346aab5da774897c7e1b7bd7c01f3a6448e5378e9381065e78d99` |
+| 14 Dec 21:4x | Base Sepolia | `receiveMessage` mints the refund: payer balance 8 → 9.99844 USDC | `0xc8afacac0319e131b81f6145a4458cad2e1ca369aeabc78223e45826c4d38cf6` |
+
+Final invoice #4: received 11.99844 = applied 10 + surplus 0 + refunded 1.99844.
+Scripts: `services/relayer` (`pay:cctp`, `settle`, `receive:evm`). Note: Circle IRIS looks up Stellar burns by the bare hex tx hash, without `0x`.
+
+Still to prove: the EVM per-invoice deposit address (flush), and an automatic relayer loop.

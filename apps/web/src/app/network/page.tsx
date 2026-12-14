@@ -14,6 +14,10 @@ const EVIDENCE = [
   ["Invoice #2 part-paid (50 of 120)", "c93634c50d09214212bda556615674d9986f5870a472cc96523a663014006f37"],
   ["Plain USDC transfer to invoice #1's W address (to_muxed_id = 1)", "8aef0fdde7279ec30f5612cad3f20b4bf034a5634374a086dc137b75981cd6a3"],
   ["attribute() credits it; a replay is rejected with error #4", "55e9adc4ded8f332c768dc59b4395eee21b396fd9d5c4b828772de8d17f6569b"],
+  ["Base Sepolia: 12 USDC burned to invoice #4 (10 due) with a refund route", "0x4aaf1e499606dc62dbeed0d765561d782e708205d3e316a3ccae0bc9c178cccf"],
+  ["settle_cctp: 11.99844 credited, 10 applied, 1.99844 surplus → Overpaid", "cba6c084963eb8065250f0779640e0bc3ae7dd83847dea90c5d9bc24ed3dc022"],
+  ["refund_cctp: surplus burned back to the payer on Base → Paid", "045dc72b09b346aab5da774897c7e1b7bd7c01f3a6448e5378e9381065e78d99"],
+  ["Base Sepolia: refund minted to the payer (8 → 9.99844 USDC)", "0xc8afacac0319e131b81f6145a4458cad2e1ca369aeabc78223e45826c4d38cf6"],
 ];
 
 function Addr({ href, children }: { href?: string; children: string }) {
@@ -74,13 +78,15 @@ export default function NetworkPage() {
 
       <Container className="mt-16">
         <h2 className="headline text-[26px] text-ink sm:text-[32px]">On-chain evidence</h2>
-        <p className="mt-2 max-w-2xl text-[15px] text-slate">Real testnet transactions. Click any hash to check it yourself.</p>
+        <p className="mt-2 max-w-2xl text-[15px] text-slate">Real testnet transactions on Stellar and Base Sepolia, including a full cross-chain round trip. Click any hash to check it yourself.</p>
         <ol className="mt-6 overflow-hidden rounded-3xl border border-line">
           {EVIDENCE.map(([what, hash], i) => (
             <li key={hash} className="flex flex-col gap-1.5 border-t border-line px-5 py-4 first:border-t-0 sm:flex-row sm:items-center sm:gap-6">
               <span className="font-mono text-[12px] text-slate-light">{String(i + 1).padStart(2, "0")}</span>
               <span className="flex-1 text-[14.5px] text-ink">{what}</span>
-              <Addr href={`${t.explorer}/tx/${hash}`}>{`${hash.slice(0, 12)}…${hash.slice(-6)}`}</Addr>
+              <Addr href={hash.startsWith("0x") ? `https://sepolia.basescan.org/tx/${hash}` : `${t.explorer}/tx/${hash}`}>
+                {`${hash.startsWith("0x") ? "Base " : ""}${hash.slice(0, 12)}…${hash.slice(-6)}`}
+              </Addr>
             </li>
           ))}
         </ol>

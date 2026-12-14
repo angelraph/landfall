@@ -13,9 +13,10 @@ if (!tx) {
   console.error("usage: receive:evm <stellarTxHash>");
   process.exit(1);
 }
-const hash0x = tx.startsWith("0x") ? tx : `0x${tx}`;
-console.log(`Waiting for Circle to attest Stellar burn ${tx} …`);
-const m = await waitForAttestation(TESTNET.stellar.domain, hash0x);
+// IRIS indexes Stellar transactions by their bare hex hash (no 0x prefix).
+const bare = tx.replace(/^0x/, "");
+console.log(`Waiting for Circle to attest Stellar burn ${bare} …`);
+const m = await waitForAttestation(TESTNET.stellar.domain, bare);
 const { account, pub, wallet } = baseClients();
 const usdc = TESTNET.base.usdc as Hex;
 const before = await pub.readContract({ address: usdc, abi: erc20Abi, functionName: "balanceOf", args: [account.address] });
