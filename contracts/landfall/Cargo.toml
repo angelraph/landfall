@@ -1,0 +1,17 @@
+[package]
+name = "landfall"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Invoices payable from any chain, settled and reconciled on Stellar"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true, features = ["hazmat-address"] }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils", "hazmat-address"] }
