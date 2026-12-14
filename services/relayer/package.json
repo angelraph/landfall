@@ -1,0 +1,23 @@
+{
+  "name": "@landfall/relayer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "keygen": "tsx src/keygen.ts",
+    "pay:cctp": "tsx src/cctp-pay.ts",
+    "settle": "tsx src/settle.ts",
+    "receive:evm": "tsx src/receive-evm.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.4.0",
+    "viem": "^2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.0.2"
+  }
+}

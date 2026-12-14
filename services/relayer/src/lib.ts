@@ -1,0 +1,89 @@
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
+import { createPublicClient, createWalletClient, http, type Hex } from "viem";
+import { privateKeyToAccount } from "viem/accounts";
+import { baseSepolia } from "viem/chains";
+import { EVM_KEY_FILE, TESTNET } from "./config.js";
+
+export function evmAccount() {
+  if (!existsSync(EVM_KEY_FILE)) throw new Error(`No test key at ${EVM_KEY_FILE}. Run: npm run keygen`);
+  return privateKeyToAccount(readFileSync(EVM_KEY_FILE, "utf8").trim() as Hex);
+}
+
+export function baseClients() {
+  const account = evmAccount();
+  const transport = http(TESTNET.base.rpc);
+  return {
+    account,
+    pub: createPublicClient({ chain: baseSepolia, transport }),
+    wallet: createWalletClient({ chain: baseSepolia, transport, account }),
+  };
+}
+
+/** Stellar strkey (C… or G…) → 32-byte payload as 0x hex, for CCTP bytes32 fields. */
+export function strkeyToBytes32(key: string): Hex {
+  const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = 0;
+  let value = 0;
+  const raw: number[] = [];
+  for (const ch of key) {
+    value = (value << 5) | ALPHABET.indexOf(ch);
+    bits += 5;
+    if (bits >= 8) {
+      raw.push((value >>> (bits - 8)) & 255);
+      bits -= 8;
+    }
+  }
+  return ("0x" + Buffer.from(raw.slice(1, 33)).toString("hex")) as Hex;
+}
+
+export function evmToBytes32(addr: string): Hex {
+  return ("0x" + addr.toLowerCase().replace(/^0x/, "").padStart(64, "0")) as Hex;
+}
+
+/** Landfall hook: "LANDFALL" | 1 | invoice u64 BE [| refund domain u32 BE | refund_to bytes32]. */
+export function landfallHook(invoiceId: bigint, refund?: { domain: number; to: Hex }): Hex {
+  const b = Buffer.alloc(refund ? 53 : 17);
+  b.write("LANDFALL", 0, "ascii");
+  b[8] = 1;
+  b.writeBigUInt64BE(invoiceId, 9);
+  if (refund) {
+    b.writeUInt32BE(refund.domain, 17);
+    Buffer.from(refund.to.slice(2), "hex").copy(b, 21);
+  }
+  return ("0x" + b.toString("hex")) as Hex;
+}
+
+export type IrisMessage = { message: Hex; attestation: Hex | "PENDING"; status: string; eventNonce?: string };
+
+/** Poll Circle IRIS until the burn in `txHash` on `sourceDomain` is attested. */
+export async function waitForAttestation(sourceDomain: number, txHash: string, timeoutMs = 30 * 60_000) {
+  const url = `${TESTNET.iris}/v2/messages/${sourceDomain}?transactionHash=${txHash}`;
+  const t0 = Date.now();
+  let last = "";
+  while (Date.now() - t0 < timeoutMs) {
+    const r = await fetch(url);
+    if (r.ok) {
+      const j = (await r.json()) as { messages?: IrisMessage[] };
+      const m = j.messages?.[0];
+      if (m && m.status === "complete" && m.attestation && m.attestation !== "PENDING") return m as { message: Hex; attestation: Hex };
+      const s = m?.status ?? `http ${r.status}`;
+      if (s !== last) console.log(`  IRIS: ${s}`);
+      last = s;
+    } else if (r.status !== 404) {
+      console.log(`  IRIS http ${r.status}`);
+    }
+    await new Promise((res) => setTimeout(res, 5000));
+  }
+  throw new Error("Timed out waiting for Circle attestation");
+}
+
+/** Invoke a Landfall function with the stellar CLI (keys stay in the CLI's own store). */
+export function stellarInvoke(source: string, fn: string, args: string[]): string {
+  const out = execFileSync(
+    "stellar",
+    ["contract", "invoke", "--id", TESTNET.stellar.landfall, "--source", source, "--network", "testnet", "--", fn, ...args],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+  );
+  return out.trim();
+}
