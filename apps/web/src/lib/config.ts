@@ -1,0 +1,85 @@
+/**
+ * Network configuration. Every value here is a real, public on-chain address.
+ * Circle CCTP addresses come from developers.circle.com/cctp/references/stellar-contracts.
+ */
+
+export type NetworkId = "testnet" | "mainnet";
+
+export interface NetworkConfig {
+  id: NetworkId;
+  label: string;
+  horizon: string;
+  rpc: string;
+  passphrase: string;
+  explorer: string;
+  /** Landfall contract on this network; null until deployed. */
+  landfall: string | null;
+  /** Ledger the contract was deployed in (event scans start here). */
+  deployLedger: number;
+  /** An existing account used only as the source for read-only simulations. */
+  readAccount: string;
+  usdc: string;
+  cctp: {
+    domain: number;
+    messageTransmitter: string;
+    tokenMessengerMinter: string;
+    forwarder: string;
+  };
+}
+
+export const NETWORKS: Record<NetworkId, NetworkConfig> = {
+  testnet: {
+    id: "testnet",
+    label: "Testnet",
+    horizon: "https://horizon-testnet.stellar.org",
+    rpc: "https://soroban-testnet.stellar.org",
+    passphrase: "Test SDF Network ; September 2015",
+    explorer: "https://stellar.expert/explorer/testnet",
+    landfall: "CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO",
+    deployLedger: 6250791,
+    readAccount: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
+    usdc: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    cctp: {
+      domain: 27,
+      messageTransmitter: "CBJ6MTCKKZG73PMDZCJMSFRD7DQEMI4FKDH7CGDSV4W6FHCRBCQAVVJY",
+      tokenMessengerMinter: "CDNG7HXAPBWICI2E3AUBP3YZWZELJLYSB6F5CC7WLDTLTHVM74SLRTHP",
+      forwarder: "CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ",
+    },
+  },
+  mainnet: {
+    id: "mainnet",
+    label: "Mainnet",
+    horizon: "https://horizon.stellar.org",
+    rpc: "https://mainnet.sorobanrpc.com",
+    passphrase: "Public Global Stellar Network ; September 2015",
+    explorer: "https://stellar.expert/explorer/public",
+    landfall: null,
+    deployLedger: 0,
+    readAccount: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
+    usdc: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+    cctp: {
+      domain: 27,
+      messageTransmitter: "CACMENFFJPJMSDAJQLX4R7K3SFZIW2LJSE3R2UMLGSWHFHS353FVXAZV",
+      tokenMessengerMinter: "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
+      forwarder: "CBZL2IH7F6BIDAA3WBNXYKIXSATJGMSW7K5P5MJ6STX5RXN47TZJDF5T",
+    },
+  },
+};
+
+export const DEFAULT_NETWORK: NetworkId = "testnet";
+
+export const DEPLOY_TX_TESTNET =
+  "05e5fcaf9ad264294d8b947fb64738a1616bf856bd16c89b48429c85c7386011";
+
+export const REPO_URL = "https://github.com/angelraph/landfall";
+
+/** CCTP source chains Landfall's pay page supports. */
+export const SOURCE_CHAINS = [
+  { name: "Base", domain: 6 },
+  { name: "Ethereum", domain: 0 },
+  { name: "Arbitrum", domain: 3 },
+  { name: "Optimism", domain: 2 },
+  { name: "Polygon", domain: 7 },
+  { name: "Avalanche", domain: 1 },
+  { name: "Solana", domain: 5 },
+] as const;

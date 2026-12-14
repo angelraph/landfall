@@ -1,0 +1,421 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { activeNetwork as net, useQueryParam } from "@/lib/hooks";
+import { readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
+import { invoiceWAddress } from "@/lib/strkey";
+import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@/lib/wallet";
+import { contractBytes32, encodeHook } from "@/lib/cctp";
+import { SOURCE_CHAINS } from "@/lib/config";
+import { Check, StatusPill } from "./ui";
+
+type Tab = "w" | "wallet" | "cctp";
+
+function Copy({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [ok, setOk] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        navigator.clipboard?.writeText(text).then(() => {
+          setOk(true);
+          setTimeout(() => setOk(false), 1400);
+        });
+      }}
+      className="shrink-0 rounded-full border border-line bg-white px-3 py-1 text-[12px] font-medium text-ink hover:bg-mist"
+    >
+      {ok ? "Copied" : label}
+    </button>
+  );
+}
+
+function Qr({ value }: { value: string }) {
+  const [svg, setSvg] = useState<string>("");
+  useEffect(() => {
+    let alive = true;
+    import("qrcode").then((q) =>
+      q
+        .toString(value, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#0A1F44", light: "#ffffff" } })
+        .then((s) => alive && setSvg(s)),
+    );
+    return () => {
+      alive = false;
+    };
+  }, [value]);
+  return (
+    <div
+      className="aspect-square w-full max-w-[180px] rounded-xl bg-white p-3 ring-1 ring-line [&_svg]:h-full [&_svg]:w-full"
+      dangerouslySetInnerHTML={{ __html: svg }}
+    />
+  );
+}
+
+const STEP_LABEL: Record<TxStep, string> = {
+  building: "Simulating the call…",
+  signing: "Confirm in Freighter…",
+  submitting: "Submitting to Stellar…",
+  confirming: "Waiting for the ledger…",
+  done: "Settled",
+};
+
+export function PayPanel() {
+  const q = useQueryParam("id");
+  const [idInput, setIdInput] = useState("");
+  const [id, setId] = useState<number | null>(null);
+  const [inv, setInv] = useState<InvoiceView | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [tab, setTab] = useState<Tab>("w");
+
+  const [addr, setAddr] = useState<string | null>(null);
+  const [amount, setAmount] = useState("");
+  const [step, setStep] = useState<TxStep | null>(null);
+  const [txErr, setTxErr] = useState<string | null>(null);
+  const [txHash, setTxHash] = useState<string | null>(null);
+
+  const [chain, setChain] = useState<number>(6);
+  const [refundTo, setRefundTo] = useState("");
+
+  useEffect(() => {
+    if (q === undefined) return;
+    const n = q ? Number(q) : 2;
+    if (Number.isInteger(n) && n > 0) {
+      setId(n);
+      setIdInput(String(n));
+    }
+  }, [q]);
+
+  const load = useCallback(async (n: number) => {
+    setLoading(true);
+    setErr(null);
+    try {
+      const v = await readInvoice(net, n);
+      setInv(v);
+      const due = v.amount - v.applied;
+      setAmount(due > 0n ? usdc(due, 2).replace(/,/g, "") : "");
+    } catch {
+      setInv(null);
+      setErr(`Invoice #${n} was not found on ${net.label.toLowerCase()}.`);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (id) load(id);
+  }, [id, load]);
+
+  const w = id ? invoiceWAddress(net.landfall!, id) : "";
+  const due = inv ? inv.amount - inv.applied : 0n;
+  const payable = inv && (inv.status === "Open" || inv.status === "Partial");
+  const sep7 = inv
+    ? `web+stellar:pay?destination=${w}&amount=${usdc(due > 0n ? due : 0n, 7).replace(/,/g, "")}&asset_code=USDC&asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5&network_passphrase=${encodeURIComponent(net.passphrase)}`
+    : "";
+
+  async function payWithWallet() {
+    if (!id) return;
+    setTxErr(null);
+    setTxHash(null);
+    try {
+      const from = addr ?? (await connectFreighter(net));
+      setAddr(from);
+      const stroops = toStroops(amount);
+      if (stroops <= 0n) throw new Error("Enter an amount above zero.");
+      const hash = await invokeWithFreighter(
+        net,
+        from,
+        net.landfall!,
+        "pay",
+        (b) => [
+          new b.Address(from).toScVal(),
+          b.nativeToScVal(id, { type: "u64" }),
+          b.nativeToScVal(stroops, { type: "i128" }),
+        ],
+        setStep,
+      );
+      setTxHash(hash);
+      load(id);
+    } catch (e) {
+      setStep(null);
+      setTxErr(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  let hook = "";
+  try {
+    hook = id ? encodeHook(id, /^0x[0-9a-fA-F]{40}$/.test(refundTo) ? { domain: chain, evmAddress: refundTo } : undefined) : "";
+  } catch {
+    hook = "";
+  }
+  const recipient = contractBytes32(net.landfall!);
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+      {/* Invoice summary */}
+      <aside className="h-fit rounded-3xl border border-line bg-white p-6 lg:sticky lg:top-24">
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = Number(idInput);
+            if (Number.isInteger(n) && n > 0) {
+              setId(n);
+              window.history.replaceState(null, "", `/pay?id=${n}`);
+            }
+          }}
+        >
+          <label className="sr-only" htmlFor="inv">
+            Invoice number
+          </label>
+          <input
+            id="inv"
+            inputMode="numeric"
+            value={idInput}
+            onChange={(e) => setIdInput(e.target.value.replace(/\D/g, ""))}
+            placeholder="Invoice #"
+            className="h-10 min-w-0 flex-1 rounded-full border border-line bg-mist px-4 font-mono text-[14px] text-ink outline-none focus:border-navy-700"
+          />
+          <button className="h-10 rounded-full bg-ink px-4 text-[13.5px] font-medium text-white">Load</button>
+        </form>
+
+        <div className="mt-6 min-h-[190px]">
+          {loading && !inv ? (
+            <div className="space-y-3">
+              <div className="h-4 w-24 animate-pulse rounded bg-line" />
+              <div className="h-9 w-40 animate-pulse rounded bg-line" />
+              <div className="h-2 w-full animate-pulse rounded bg-line" />
+            </div>
+          ) : err ? (
+            <p className="text-[14px] text-rose">{err}</p>
+          ) : inv ? (
+            <>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-[13px] text-slate">Invoice #{String(inv.id).padStart(4, "0")}</span>
+                <StatusPill status={inv.status} />
+              </div>
+              <p className="mt-4 text-[13px] text-slate">Amount due</p>
+              <p className="mt-1 text-[36px] font-semibold tracking-tight text-ink tabular-nums">
+                {usdc(due > 0n ? due : 0n)} <span className="text-[16px] font-medium text-slate">USDC</span>
+              </p>
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-cyan to-teal transition-[width] duration-700"
+                  style={{ width: `${inv.amount > 0n ? Number((inv.applied * 1000n) / inv.amount) / 10 : 0}%` }}
+                />
+              </div>
+              <dl className="mt-4 grid grid-cols-2 gap-y-2 text-[13px]">
+                <dt className="text-slate">Invoice total</dt>
+                <dd className="text-right tabular-nums text-ink">{usdc(inv.amount)}</dd>
+                <dt className="text-slate">Received</dt>
+                <dd className="text-right tabular-nums text-ink">{usdc(inv.received)}</dd>
+                {inv.surplus > 0n ? (
+                  <>
+                    <dt className="text-slate">Surplus held</dt>
+                    <dd className="text-right tabular-nums text-ink">{usdc(inv.surplus)}</dd>
+                  </>
+                ) : null}
+                <dt className="text-slate">Due date</dt>
+                <dd className="text-right text-ink">
+                  {inv.due ? new Date(inv.due * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
+                </dd>
+              </dl>
+              <Link href={`/receipt?id=${inv.id}`} className="mt-5 inline-block text-[13px] font-medium text-navy-700 hover:underline">
+                View receipt and on-chain history →
+              </Link>
+            </>
+          ) : null}
+        </div>
+      </aside>
+
+      {/* Methods */}
+      <section className="rounded-3xl border border-line bg-white">
+        <div className="flex gap-1 overflow-x-auto border-b border-line p-2" role="tablist">
+          {(
+            [
+              ["w", "Stellar wallet or exchange"],
+              ["wallet", "Connect Freighter"],
+              ["cctp", "From another chain"],
+            ] as [Tab, string][]
+          ).map(([k, l]) => (
+            <button
+              key={k}
+              role="tab"
+              aria-selected={tab === k}
+              onClick={() => setTab(k)}
+              className={`whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors ${
+                tab === k ? "bg-ink text-white" : "text-slate hover:bg-mist hover:text-ink"
+              }`}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+
+        <div className="p-6 sm:p-8">
+          {!payable && inv ? (
+            <div className="mb-6 flex items-center gap-2 rounded-2xl bg-teal/10 px-4 py-3 text-[14px] text-[#067a64]">
+              <Check /> This invoice is {inv.status.toLowerCase()}. New payments to it are held as surplus for refund.
+            </div>
+          ) : null}
+
+          {tab === "w" && id ? (
+            <div className="grid gap-8 md:grid-cols-[1fr_auto]">
+              <div>
+                <h2 className="text-[20px] font-semibold tracking-tight text-ink">Send USDC to this invoice&apos;s own address</h2>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
+                  This W address is the Landfall contract with the invoice number built in (CAP-84). Any wallet or exchange that supports
+                  Protocol 30 can send to it. No memo is needed, and the transfer cannot be confused with another invoice.
+                </p>
+                <div className="mt-5 rounded-2xl bg-mist p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[12px] text-slate">Pay-in address · {net.label}</span>
+                    <Copy text={w} />
+                  </div>
+                  <p className="mt-2 break-all font-mono text-[13px] leading-relaxed text-ink">{w}</p>
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <div className="rounded-2xl border border-line p-4">
+                    <p className="text-[12px] text-slate">Asset</p>
+                    <p className="mt-1 text-[14px] font-medium text-ink">USDC (Circle)</p>
+                  </div>
+                  <div className="rounded-2xl border border-line p-4">
+                    <p className="text-[12px] text-slate">Memo</p>
+                    <p className="mt-1 text-[14px] font-medium text-ink">None needed</p>
+                  </div>
+                </div>
+                <a
+                  href={sep7}
+                  className="mt-5 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-white hover:bg-navy-700"
+                >
+                  Open in a SEP-7 wallet
+                </a>
+                <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
+                  The USDC transfer event carries <code className="font-mono">to_muxed_id</code>, the invoice number. The invoice&apos;s
+                  operator reads it and calls <code className="font-mono">attribute</code>, which credits each transfer exactly once (proven on
+                  testnet with invoice #1). An automatic watcher is being finished now.
+                </p>
+              </div>
+              <div className="flex flex-col items-center gap-2 md:pt-12">
+                <Qr value={w} />
+                <span className="text-[11.5px] text-slate">Scan to copy the address</span>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "wallet" ? (
+            <div className="max-w-xl">
+              <h2 className="text-[20px] font-semibold tracking-tight text-ink">Pay with one signature</h2>
+              <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
+                Freighter signs a call to the contract&apos;s <code className="font-mono text-[13px]">pay</code> function. USDC moves
+                from your account to Landfall and the invoice updates in the same transaction.
+              </p>
+              <label className="mt-6 block text-[12.5px] font-medium text-ink" htmlFor="amt">
+                Amount (USDC)
+              </label>
+              <div className="mt-2 flex gap-2">
+                <input
+                  id="amt"
+                  inputMode="decimal"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
+                  className="h-12 min-w-0 flex-1 rounded-full border border-line bg-mist px-5 text-[16px] tabular-nums text-ink outline-none focus:border-navy-700"
+                />
+                <button
+                  type="button"
+                  disabled={!!step && step !== "done"}
+                  onClick={payWithWallet}
+                  className="h-12 rounded-full bg-teal px-6 text-[14.5px] font-semibold text-navy-900 transition-colors hover:bg-[#3fe3c3] disabled:opacity-60"
+                >
+                  {addr ? "Pay" : "Connect & pay"}
+                </button>
+              </div>
+              {addr ? <p className="mt-2 font-mono text-[12px] text-slate">From {addr.slice(0, 6)}…{addr.slice(-6)}</p> : null}
+              {step ? (
+                <div className="mt-5 flex items-center gap-3 rounded-2xl border border-line p-4 text-[14px] text-ink">
+                  {step === "done" ? (
+                    <span className="grid h-6 w-6 place-items-center rounded-full bg-teal text-navy-900">
+                      <Check className="h-3.5 w-3.5" />
+                    </span>
+                  ) : (
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-teal" />
+                  )}
+                  {STEP_LABEL[step]}
+                  {txHash ? (
+                    <a
+                      className="ml-auto font-mono text-[12px] text-navy-700 hover:underline"
+                      href={`${net.explorer}/tx/${txHash}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {txHash.slice(0, 10)}… ↗
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
+              {txErr ? <p className="mt-4 text-[13.5px] text-rose">{txErr}</p> : null}
+              <p className="mt-6 text-[12.5px] leading-relaxed text-slate">
+                You need testnet USDC and a USDC trustline in Freighter. Circle&apos;s faucet at faucet.circle.com gives free testnet USDC.
+              </p>
+            </div>
+          ) : null}
+
+          {tab === "cctp" && id ? (
+            <div>
+              <h2 className="text-[20px] font-semibold tracking-tight text-ink">Pay from Base, Ethereum, Arbitrum and more</h2>
+              <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-slate">
+                Burn USDC with Circle CCTP v2 <code className="font-mono text-[13px]">depositForBurnWithHook</code> on your chain. Landfall is
+                both the mint recipient and the destination caller, so only the Landfall contract can complete the transfer, and it credits
+                this invoice in the same step. Anyone can submit the attested message to <code className="font-mono text-[13px]">settle_cctp</code>; an automatic relayer is being finished now.
+              </p>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <label className="block">
+                  <span className="text-[12.5px] font-medium text-ink">Your chain</span>
+                  <select
+                    value={chain}
+                    onChange={(e) => setChain(Number(e.target.value))}
+                    className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 text-[14px] text-ink outline-none"
+                  >
+                    {SOURCE_CHAINS.filter((c) => c.name !== "Solana").map((c) => (
+                      <option key={c.domain} value={c.domain}>
+                        {c.name} (domain {c.domain})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="text-[12.5px] font-medium text-ink">Refund address on that chain (optional)</span>
+                  <input
+                    value={refundTo}
+                    onChange={(e) => setRefundTo(e.target.value.trim())}
+                    placeholder="0x…"
+                    className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 font-mono text-[13px] text-ink outline-none"
+                  />
+                </label>
+              </div>
+              <div className="mt-6 overflow-hidden rounded-2xl border border-line">
+                {[
+                  ["destinationDomain", String(net.cctp.domain)],
+                  ["mintRecipient", recipient],
+                  ["destinationCaller", recipient],
+                  ["burnToken", "USDC on your chain"],
+                  ["hookData", hook],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex flex-col gap-1 border-b border-line px-4 py-3 last:border-0 sm:flex-row sm:items-center sm:gap-4">
+                    <span className="w-40 shrink-0 font-mono text-[12px] text-slate">{k}</span>
+                    <span className="min-w-0 flex-1 break-all font-mono text-[12px] text-ink">{v}</span>
+                    {v.startsWith("0x") ? <Copy text={v} /> : null}
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
+                Amounts must be whole multiples of 0.000001 USDC. If you add a refund address, any overpayment can be sent back to it on
+                your chain. A plain per-invoice deposit address on Base (no contract call needed) is in development.
+              </p>
+            </div>
+          ) : null}
+        </div>
+      </section>
+    </div>
+  );
+}
