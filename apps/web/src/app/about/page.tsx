@@ -11,7 +11,7 @@ const ROADMAP: [string, string, string][] = [
   ["Done", "Live Desk, Pay and Receipt pages", "Read straight from the chain, wallet payments through Freighter"],
   ["Done", "End-to-end CCTP on testnet", "12 USDC from Base Sepolia settled into an invoice on Stellar, surplus refunded back to Base Sepolia"],
   ["Done", "Automatic relayer", "Settled a Base burn and attributed a W transfer on testnet with no manual step"],
-  ["Now", "Per-invoice deposit address on Base", "The payer just sends USDC; anyone can trigger the bridge"],
+  ["Done", "Per-invoice deposit address on Base", "The payer just sends USDC; the relayer (or anyone) flushes it to Stellar"],
   ["Next", "Mainnet with a passkey owner", "Small limits, unaudited, every address published"],
 ];
 

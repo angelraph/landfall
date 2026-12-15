@@ -18,6 +18,14 @@ const EVIDENCE = [
   ["settle_cctp: 11.99844 credited, 10 applied, 1.99844 surplus → Overpaid", "cba6c084963eb8065250f0779640e0bc3ae7dd83847dea90c5d9bc24ed3dc022"],
   ["refund_cctp: surplus burned back to the payer on Base → Paid", "045dc72b09b346aab5da774897c7e1b7bd7c01f3a6448e5378e9381065e78d99"],
   ["Base Sepolia: refund minted to the payer (8 → 9.99844 USDC)", "0xc8afacac0319e131b81f6145a4458cad2e1ca369aeabc78223e45826c4d38cf6"],
+  ["Relayer, hands-off: W transfer of 70 to invoice #2 attributed → Paid", "c81200d2f4dbfcb28e643afbe0b989e944d6699f8dc860443e1023d26779dad7"],
+  ["Relayer, hands-off: 5 USDC Base burn settled into invoice #5", "b693e9720328a5a39677453fea83cef0483a74163b589f6089fffe5eb3f884bd"],
+  ["Base Sepolia: DepotFactory deployed (per-invoice deposit addresses)", "0xbb4ed82591078d569054855bda8d380f20d46442ae0a2df83008fec7bb2f9117"],
+  ["Base Sepolia: payer sends plain USDC (3) to invoice #6's deposit address", "0xcaac43bc82152c7bbd469b75bc751995ab6feb67a545b995fd59d43d8b9362b0"],
+  ["Base Sepolia: relayer flushes the deposit address through CCTP (2 s later)", "0x552fa91992664bef6912a33e65ac661da07ffc44315a789a56f69bb83fb9154a"],
+  ["Relayer settles it: invoice #6 Overpaid (2.99961 in, 2.50 due)", "f0a966db7738de79ff0684e3205309ab9f4b28e2002d63132a2f0e6bb9738da4"],
+  ["refund_cctp: 0.49961 surplus burned back to the payer's Base address", "8c7f1b2889cafb7d61576fef4c130ce6d49962b91fdbb36f73f8b481a0a7af58"],
+  ["Base Sepolia: refund minted to the payer (1.99844 → 2.49805 USDC)", "0xb2be180786da6b999782252b1dc1b90726c2152f3f43fff416c5b132115b9147"],
 ];
 
 function Addr({ href, children }: { href?: string; children: string }) {

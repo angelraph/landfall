@@ -20,23 +20,26 @@ Overpayments become reserved surplus and can be refunded on Stellar or **burned 
 | Testnet deployment + real payments (direct, partial, W-address + attribution, replay rejection) | Done, see [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | Website: landing, Desk, Pay (Freighter), Receipt, Network, docs, FAQ | Done, all data read live from chain |
 | Base Sepolia → Stellar CCTP payment, refund back to Base Sepolia | Done on testnet: 12 USDC in, invoice Overpaid, 1.99844 refunded to Base, see [docs/EVIDENCE.md](docs/EVIDENCE.md) |
-| CCTP scripts (`services/relayer`: pay, settle, receive refund) | Done |
-| Automatic relayer loop, EVM per-invoice deposit address | In progress |
+| CCTP scripts (`services/relayer`: pay, settle, receive refund, flush, demo) | Done |
+| Automatic relayer: flushes deposit addresses, settles CCTP burns, attributes W transfers, idempotent | Done, proven hands-off on testnet |
+| EVM per-invoice deposit address (`DepotFactory` + CREATE2 `InvoiceDepot`, immutable, ownerless) | Done: 12 Foundry tests + fuzz + Base Sepolia fork test; factory `0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F` on Base Sepolia; plain 3 USDC transfer → invoice #6 settled 23 s later, surplus refunded to Base |
 | Mainnet deployment | After the testnet CCTP proof; unaudited, small amounts only |
 
 ## Repository
 
 ```
 contracts/landfall/   Soroban contract (Rust, soroban-sdk 30)
-services/relayer/     CCTP scripts: Base Sepolia burn, IRIS attestation, settle, refund receive
+contracts/evm-depot/  Foundry: DepotFactory + per-invoice CREATE2 deposit address
+services/relayer/     Relayer loop (flush, settle, attribute) + CCTP scripts + one-command demo
 apps/web/             Next.js site (static, live chain reads)
-docs/                 Evidence log, design research
+docs/                 Evidence log, threat model, design research
 ```
 
 ## Run it
 
 ```bash
 cargo test -p landfall        # contract tests
+(cd contracts/evm-depot && forge test)   # EVM deposit-address tests (add --fork-url https://sepolia.base.org for the fork test)
 stellar contract build        # wasm (≈21.5 KB)
 cd apps/web && npm install && npm run dev
 ```

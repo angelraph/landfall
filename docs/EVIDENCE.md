@@ -49,4 +49,18 @@ Idempotency check: on a pass over the earlier burn (0x4aaf…) and W transfer (8
 
 Finding: a fast CCTP transfer deducts Circle's fee (1.3 bps on Base Sepolia → Stellar) from the minted amount, so sending exactly the invoice amount leaves it Partial. `pay:cctp` now grosses up the burn (amount = ceil(net × 10 000 / (10 000 − bps))) so the invoice receives the full amount.
 
-Still to prove: the EVM per-invoice deposit address (flush).
+## Per-invoice deposit address on Base (payer only sends USDC)
+
+`contracts/evm-depot`: immutable `DepotFactory` with no owner. The deposit address is CREATE2 of (invoice id, refund address). Anyone can call `flush`; the fee is capped at 2 bps.
+
+| When (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 15 Dec 01:2x | Base Sepolia | `DepotFactory` deployed at `0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F` | `0xbb4ed82591078d569054855bda8d380f20d46442ae0a2df83008fec7bb2f9117` |
+| 15 Dec 01:3x | Stellar | Invoice #6 created: 2.50 USDC | (owner account history) |
+| 15 Dec 01:35 | Base Sepolia | Payer's **plain ERC-20 transfer** of 3 USDC to `0x0633506682DC42D94C0F65433705890376142bF7` (invoice #6, refund to payer) | `0xcaac43bc82152c7bbd469b75bc751995ab6feb67a545b995fd59d43d8b9362b0` |
+| 15 Dec 01:35:30 | Base Sepolia | **Relayer** `flush` → `depositForBurnWithHook` from the depot (fast) | `0x552fa91992664bef6912a33e65ac661da07ffc44315a789a56f69bb83fb9154a` |
+| 15 Dec 01:35:51 | Stellar | **Relayer** `settle_cctp` → invoice #6 **Overpaid**: received 2.99961, applied 2.50, surplus 0.49961 | `f0a966db7738de79ff0684e3205309ab9f4b28e2002d63132a2f0e6bb9738da4` |
+| 15 Dec | Stellar | `refund_cctp` burns the 0.49961 surplus to the payer's Base address (route carried by the depot hook) | `8c7f1b2889cafb7d61576fef4c130ce6d49962b91fdbb36f73f8b481a0a7af58` |
+| 15 Dec | Base Sepolia | `receiveMessage`: payer 1.99844 → 2.49805 USDC; invoice #6 **Paid** | `0xb2be180786da6b999782252b1dc1b90726c2152f3f43fff416c5b132115b9147` |
+
+Test suite: 12 unit and fuzz tests, plus a fork test that burns through Circle's real TokenMessengerV2 on a Base Sepolia fork. The hook bytes are pinned to the hook the TypeScript client produced for invoice #4.
