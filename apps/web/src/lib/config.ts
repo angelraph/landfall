@@ -25,6 +25,8 @@ export interface NetworkConfig {
     tokenMessengerMinter: string;
     forwarder: string;
   };
+  /** Per-invoice deposit addresses on an EVM chain (contracts/evm-depot). */
+  depot: { chain: string; rpc: string; factory: string; usdc: string; explorer: string } | null;
 }
 
 export const NETWORKS: Record<NetworkId, NetworkConfig> = {
@@ -45,6 +47,13 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       tokenMessengerMinter: "CDNG7HXAPBWICI2E3AUBP3YZWZELJLYSB6F5CC7WLDTLTHVM74SLRTHP",
       forwarder: "CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ",
     },
+    depot: {
+      chain: "Base Sepolia",
+      rpc: "https://sepolia.base.org",
+      factory: "0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F",
+      usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+      explorer: "https://sepolia.basescan.org",
+    },
   },
   mainnet: {
     id: "mainnet",
@@ -63,6 +72,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       tokenMessengerMinter: "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
       forwarder: "CBZL2IH7F6BIDAA3WBNXYKIXSATJGMSW7K5P5MJ6STX5RXN47TZJDF5T",
     },
+    depot: null,
   },
 };
 

@@ -245,11 +245,14 @@ export async function readEvents(net: NetworkConfig, limit = 25): Promise<Contra
 /** USDC has 7 decimals on Stellar. */
 export function usdc(v: bigint, dp = 2): string {
   const neg = v < 0n;
-  const a = neg ? -v : v;
-  const whole = a / 10_000_000n;
-  const frac = a % 10_000_000n;
-  const f = (Number(frac) / 1e7).toFixed(dp).slice(1);
-  return `${neg ? "-" : ""}${whole.toLocaleString("en-US")}${dp > 0 ? f : ""}`;
+  const d = Math.max(0, Math.min(7, dp));
+  // Round half-up in integer arithmetic so the carry reaches the whole part (2.99961 → "3.00").
+  const unit = 10n ** BigInt(7 - d);
+  const r = ((neg ? -v : v) + unit / 2n) / unit;
+  const scale = 10n ** BigInt(d);
+  const whole = r / scale;
+  const f = d > 0 ? "." + (r % scale).toString().padStart(d, "0") : "";
+  return `${neg && r > 0n ? "-" : ""}${whole.toLocaleString("en-US")}${f}`;
 }
 
 export function eventLabel(name: string): string {

@@ -8,9 +8,10 @@ import { invoiceWAddress } from "@/lib/strkey";
 import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@/lib/wallet";
 import { contractBytes32, encodeHook } from "@/lib/cctp";
 import { SOURCE_CHAINS } from "@/lib/config";
+import { depotAddress, evmUsdcBalance, isEvmAddress } from "@/lib/depot";
 import { Check, StatusPill } from "./ui";
 
-type Tab = "w" | "wallet" | "cctp";
+type Tab = "w" | "base" | "wallet" | "cctp";
 
 function Copy({ text, label = "Copy" }: { text: string; label?: string }) {
   const [ok, setOk] = useState(false);
@@ -76,6 +77,33 @@ export function PayPanel() {
 
   const [chain, setChain] = useState<number>(6);
   const [refundTo, setRefundTo] = useState("");
+  const [depot, setDepot] = useState<string | null>(null);
+  const [depotBal, setDepotBal] = useState<bigint | null>(null);
+  const [depotErr, setDepotErr] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (tab !== "base" || !id || !net.depot) return;
+    const d = net.depot;
+    let live = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    setDepot(null);
+    setDepotBal(null);
+    setDepotErr(null);
+    if (refundTo && !isEvmAddress(refundTo)) return;
+    depotAddress(d, id, refundTo)
+      .then(async (a) => {
+        if (!live) return;
+        setDepot(a);
+        const poll = () => evmUsdcBalance(d, a).then((b) => live && setDepotBal(b)).catch(() => {});
+        await poll();
+        timer = setInterval(poll, 8000);
+      })
+      .catch(() => live && setDepotErr(`Could not reach ${d.chain}. Try again in a moment.`));
+    return () => {
+      live = false;
+      if (timer) clearInterval(timer);
+    };
+  }, [tab, id, refundTo]);
 
   useEffect(() => {
     if (q === undefined) return;
@@ -151,7 +179,7 @@ export function PayPanel() {
   const recipient = contractBytes32(net.landfall!);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
+    <div className="grid gap-6 lg:grid-cols-[380px_1fr] [&>*]:min-w-0">
       {/* Invoice summary */}
       <aside className="h-fit rounded-3xl border border-line bg-white p-6 lg:sticky lg:top-24">
         <form
@@ -234,6 +262,7 @@ export function PayPanel() {
           {(
             [
               ["w", "Stellar wallet or exchange"],
+              ...(net.depot ? ([["base", `Send on ${net.depot.chain.split(" ")[0]}`]] as [Tab, string][]) : []),
               ["wallet", "Connect Freighter"],
               ["cctp", "From another chain"],
             ] as [Tab, string][]
@@ -298,6 +327,64 @@ export function PayPanel() {
               </div>
               <div className="flex flex-col items-center gap-2 md:pt-12">
                 <Qr value={w} />
+                <span className="text-[11.5px] text-slate">Scan to copy the address</span>
+              </div>
+            </div>
+          ) : null}
+
+          {tab === "base" && id && net.depot ? (
+            <div className="grid gap-8 md:grid-cols-[1fr_auto]">
+              <div>
+                <h2 className="text-[20px] font-semibold tracking-tight text-ink">Send USDC on {net.depot.chain}. That&apos;s all.</h2>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
+                  This address belongs to invoice #{id} alone. Send USDC to it from any wallet or exchange, as an ordinary transfer: no
+                  bridge, no contract call, no Stellar account. The Landfall relayer (or anyone) then moves it through Circle CCTP to the
+                  invoice on Stellar, usually within a minute.
+                </p>
+                <label className="mt-5 block">
+                  <span className="text-[12.5px] font-medium text-ink">Your address on {net.depot.chain}, for refunds (optional)</span>
+                  <input
+                    value={refundTo}
+                    onChange={(e) => setRefundTo(e.target.value.trim())}
+                    placeholder="0x…"
+                    className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 font-mono text-[13px] text-ink outline-none"
+                  />
+                  {refundTo && !isEvmAddress(refundTo) ? (
+                    <span className="mt-1 block text-[12px] text-rose">That is not a valid 0x address.</span>
+                  ) : (
+                    <span className="mt-1 block text-[12px] text-slate">
+                      With it, any overpayment goes back to you on {net.depot.chain}, and you can recover funds yourself before they are moved.
+                      It gives you a different deposit address.
+                    </span>
+                  )}
+                </label>
+                <div className="mt-4 rounded-2xl bg-mist p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[12px] text-slate">Deposit address · {net.depot.chain} · USDC only</span>
+                    {depot ? <Copy text={depot} /> : null}
+                  </div>
+                  <p className="mt-2 break-all font-mono text-[13px] leading-relaxed text-ink">
+                    {depot ?? depotErr ?? (refundTo && !isEvmAddress(refundTo) ? "—" : "Reading from the factory…")}
+                  </p>
+                  {depot ? (
+                    <p className="mt-2 text-[12px] text-slate">
+                      Waiting at this address now:{" "}
+                      <span className="tabular-nums text-ink">{depotBal === null ? "…" : (Number(depotBal) / 1e6).toFixed(2)} USDC</span> ·{" "}
+                      <a href={`${net.depot.explorer}/address/${depot}`} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
+                        view on explorer
+                      </a>
+                    </p>
+                  ) : null}
+                </div>
+                <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
+                  Circle&apos;s fast-transfer fee (about 0.013%) comes out of the amount, so send slightly more than{" "}
+                  {inv ? usdc(due > 0n ? due : 0n, 2) : "the amount due"} USDC; any extra is held as refundable surplus. The address is
+                  computed by an immutable, ownerless factory (<a href={`${net.depot.explorer}/address/${net.depot.factory}`} target="_blank" rel="noreferrer" className="font-mono text-navy-700 hover:underline">{net.depot.factory.slice(0, 10)}…</a>)
+                  and can only send to Landfall for this invoice.
+                </p>
+              </div>
+              <div className="flex flex-col items-center gap-2 md:pt-12">
+                {depot ? <Qr value={depot} /> : <div className="h-[168px] w-[168px] rounded-2xl bg-mist" />}
                 <span className="text-[11.5px] text-slate">Scan to copy the address</span>
               </div>
             </div>
@@ -410,7 +497,7 @@ export function PayPanel() {
               </div>
               <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
                 Amounts must be whole multiples of 0.000001 USDC. If you add a refund address, any overpayment can be sent back to it on
-                your chain. A plain per-invoice deposit address on Base (no contract call needed) is in development.
+                your chain. Prefer not to call a contract? Use the <button type="button" onClick={() => setTab("base")} className="text-navy-700 hover:underline">Send on Base</button> tab.
               </p>
             </div>
           ) : null}
