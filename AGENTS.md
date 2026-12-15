@@ -13,7 +13,7 @@ A guide for AI coding agents and new contributors.
 ```bash
 cargo test -p landfall && cargo clippy --all-targets   # must be 0 failures, 0 warnings
 stellar contract build
-(cd contracts/evm-depot && forge test -vv)              # add --fork-url base_sepolia for the fork test
+(cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test -vv)   # add --fork-url https://sepolia.base.org for the fork test
 (cd services/relayer && npx tsc --noEmit)
 (cd apps/web && npm run build)                          # all routes must print ○ (Static)
 ```

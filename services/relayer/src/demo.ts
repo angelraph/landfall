@@ -1,10 +1,10 @@
 /**
  * One-command Landfall demo on Stellar testnet + Base Sepolia. Every step is a real transaction.
  *
- *   1. Owner issues a 3 USDC invoice on Stellar.
- *   2. A Stellar payer sends 1 USDC to the invoice's W address (no memo); the relayer attributes it → Partial.
- *   3. A Base Sepolia payer burns 2.5 USDC through CCTP with a refund route; the relayer settles it → Overpaid.
- *   4. The operator refunds the 0.5 surplus to the payer on Base; it is minted back on Base → Paid.
+ *   1. Owner issues a 1.50 USDC invoice on Stellar.
+ *   2. A Stellar payer sends 0.50 USDC to the invoice's W address (no memo); the relayer attributes it → Partial.
+ *   3. A Base Sepolia payer burns 1.20 USDC through CCTP with a refund route; the relayer settles it → Overpaid.
+ *   4. The operator refunds the ~0.20 surplus to the payer on Base; it is minted back on Base → Paid.
  *
  * Usage: npm run demo   (needs the stellar-cli identities and a funded Base Sepolia test key, see README)
  */
@@ -63,26 +63,26 @@ function wAddress(contract: string, id: bigint): string {
 }
 
 // 1. Issue
-step(1, "Owner issues a 3.00 USDC invoice on Stellar");
+step(1, "Owner issues a 1.50 USDC invoice on Stellar");
 const ref = createHash("sha256").update(`demo-${Date.now()}`).digest("hex");
-const id = stellarInvoke(TESTNET.stellar.operator, "create_invoice", ["--amount", "30000000", "--due", "0", "--reference", ref]).replace(/"/g, "");
+const id = stellarInvoke(TESTNET.stellar.operator, "create_invoice", ["--amount", "15000000", "--due", "0", "--reference", ref]).replace(/"/g, "");
 proof.push(["create_invoice", await lastTx(OWNER)]);
 show(id);
 
 // 2. W address
 const w = wAddress(TESTNET.stellar.landfall, BigInt(id));
-step(2, `Stellar payer sends 1.00 USDC to the invoice's own W address (no memo)\n   ${w}`);
-execFileSync("stellar", ["contract", "invoke", "--id", USDC_SAC, "--source", TESTNET.stellar.submitter, "--network", "testnet", "--", "transfer", "--from", PAYER, "--to", w, "--amount", "10000000"], { stdio: ["ignore", "pipe", "pipe"] });
+step(2, `Stellar payer sends 0.50 USDC to the invoice's own W address (no memo)\n   ${w}`);
+execFileSync("stellar", ["contract", "invoke", "--id", USDC_SAC, "--source", TESTNET.stellar.submitter, "--network", "testnet", "--", "transfer", "--from", PAYER, "--to", w, "--amount", "5000000"], { stdio: ["ignore", "pipe", "pipe"] });
 proof.push(["W transfer", await lastTx(PAYER)]);
 console.log("   relayer pass (attribution)…");
-execFileSync("npx", ["tsx", "src/relayer.ts", "--once"], { stdio: ["ignore", "pipe", "pipe"], shell: true, env: process.env });
+execFileSync(process.execPath, ["--import", "tsx", "src/relayer.ts", "--once"], { stdio: ["ignore", "pipe", "pipe"], env: process.env });
 proof.push(["attribute (relayer)", await lastTx(OWNER)]);
 show(id);
 
 // 3. CCTP from Base Sepolia with refund route
-step(3, "Base Sepolia payer burns 2.50 USDC via CCTP to Landfall, with a refund route");
+step(3, "Base Sepolia payer burns 1.20 USDC via CCTP to Landfall, with a refund route");
 const { account, pub, wallet } = baseClients();
-const amount = parseUnits("2.5", 6);
+const amount = parseUnits("1.2", 6);
 const usdc = TESTNET.base.usdc as Hex;
 const messenger = TESTNET.base.tokenMessenger as Hex;
 const landfall = strkeyToBytes32(TESTNET.stellar.landfall);

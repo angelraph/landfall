@@ -39,7 +39,7 @@ docs/                 Evidence log, threat model, design research
 
 ```bash
 cargo test -p landfall        # contract tests
-(cd contracts/evm-depot && forge test)   # EVM deposit-address tests (add --fork-url https://sepolia.base.org for the fork test)
+(cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test)   # EVM deposit-address tests (add --fork-url https://sepolia.base.org for the fork test)
 stellar contract build        # wasm (≈21.5 KB)
 cd apps/web && npm install && npm run dev
 ```

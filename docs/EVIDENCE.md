@@ -64,3 +64,17 @@ Finding: a fast CCTP transfer deducts Circle's fee (1.3 bps on Base Sepolia → 
 | 15 Dec | Base Sepolia | `receiveMessage`: payer 1.99844 → 2.49805 USDC; invoice #6 **Paid** | `0xb2be180786da6b999782252b1dc1b90726c2152f3f43fff416c5b132115b9147` |
 
 Test suite: 12 unit and fuzz tests, plus a fork test that burns through Circle's real TokenMessengerV2 on a Base Sepolia fork. The hook bytes are pinned to the hook the TypeScript client produced for invoice #4.
+
+## One-command demo (`npm run demo` in services/relayer)
+
+Run on 15 Dec against Stellar testnet and Base Sepolia; exit code 0. Invoice #7 (1.50 USDC): Open → Partial (W address, attributed by a relayer pass) → Overpaid (CCTP from Base with a refund route) → Paid (surplus 0.19984 refunded and minted on Base, payer 1.29805 → 1.497894).
+
+| Step | Tx |
+|---|---|
+| create_invoice #7 | `c5211676a2cb871209b2ab2e562a66938e39be37309b0463b3599e2471da347d` |
+| W transfer 0.50 (no memo) | `36224bda64e2f0a2f0d0d811b35e4f480852a00a3c968454cfe11c78f3cfdb21` |
+| attribute (relayer) | `e55f9d91a86d46eaa4267663d88d028dfbc83da3029caa6f4898da23df25df5b` |
+| Base Sepolia burn 1.20 | `0x244e160195f758938657e196593e1a2d43c0d5944c63ae709e5f7c3e847d55e5` |
+| settle_cctp | `1a5d3e52d6d473ecf9e58fbe85190d9941e0d4cebd40edb05906c592afec5571` |
+| refund_cctp | `d22cbf1041ef69805954e0aaba52758c02da9bd1c08e26ff538cabcc56a11a5f` |
+| Base Sepolia receiveMessage | `0x6e98482f806a64271711f9884ded13432231aeba90275e2c2679bf2f24159f2b` |
