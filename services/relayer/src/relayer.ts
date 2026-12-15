@@ -17,10 +17,11 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Account, Address, Contract, TransactionBuilder, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk/base";
 import { Api, Server } from "@stellar/stellar-sdk/rpc";
-import { createPublicClient, http, parseAbi, type Hex } from "viem";
+import { createPublicClient, erc20Abi, http, parseAbi, type Hex } from "viem";
 import { baseSepolia } from "viem/chains";
 import { TESTNET } from "./config.js";
-import { stellarInvoke, strkeyToBytes32, waitForAttestation } from "./lib.js";
+import { baseClients, stellarInvoke, strkeyToBytes32, waitForAttestation } from "./lib.js";
+import { DEPOT_FACTORY, FACTORY_ABI, ZERO, depotAddress } from "./depot.js";
 
 const ONCE = process.argv.includes("--once");
 const POLL_MS = Number(process.env.RELAYER_POLL_MS ?? 10_000);
@@ -31,6 +32,7 @@ const USDC_SAC = "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA";
 
 type State = {
   baseBlock: string | null;
+  depotBlock?: string | null;
   stellarLedger: number | null;
   stellarCursor: string | null;
   done: Record<string, string>; // key → outcome
@@ -200,6 +202,79 @@ async function wPass(state: State) {
   }
 }
 
+// ---------- Job 3: flush Base deposit addresses ----------
+const TRANSFER = parseAbi(["event Transfer(address indexed from, address indexed to, uint256 value)"])[0];
+
+async function liveInvoiceIds(): Promise<bigint[]> {
+  const next = BigInt(await view("next_id"));
+  const ids: bigint[] = [];
+  for (let i = next - 1n; i >= 1n && ids.length < 200; i--) {
+    try {
+      const inv = await view("invoice", nativeToScVal(i, { type: "u64" }));
+      const st = Array.isArray(inv.status) ? inv.status[0] : inv.status;
+      if (st !== "Void") ids.push(i); // payments to Paid invoices still flush, as refundable surplus
+    } catch {
+      /* missing */
+    }
+  }
+  return ids;
+}
+
+async function depotPass(state: State) {
+  if (!DEPOT_FACTORY) return;
+  const factory = DEPOT_FACTORY;
+  const head = await base.getBlockNumber();
+  let from = state.depotBlock ? BigInt(state.depotBlock) + 1n : head - 300n;
+  if (from > head) return;
+  const ids = await liveInvoiceIds();
+  const noRefund = new Map(ids.map((id) => [depotAddress(factory, id, ZERO).toLowerCase(), id]));
+  const pending = new Map<string, { id: bigint; refundTo: Hex }>();
+  while (from <= head) {
+    const to = from + 199n < head ? from + 199n : head;
+    const logs = await base.getLogs({ address: TESTNET.base.usdc as Hex, event: TRANSFER, fromBlock: from, toBlock: to });
+    for (const l of logs) {
+      const dest = l.args.to!.toLowerCase();
+      const sender = l.args.from! as Hex;
+      if (noRefund.has(dest)) pending.set(dest, { id: noRefund.get(dest)!, refundTo: ZERO });
+      else
+        for (const id of ids)
+          if (depotAddress(factory, id, sender).toLowerCase() === dest) pending.set(dest, { id, refundTo: sender });
+    }
+    from = to + 1n;
+  }
+  for (const [addr, { id, refundTo }] of pending) {
+    const bal = await base.readContract({ address: TESTNET.base.usdc as Hex, abi: erc20Abi, functionName: "balanceOf", args: [addr as Hex] });
+    if (bal === 0n) continue; // already flushed (by us or anyone)
+    log(`Deposit ${Number(bal) / 1e6} USDC at ${addr} → invoice #${id}${refundTo === ZERO ? "" : ` (refund ${refundTo})`}`);
+    try {
+      const { wallet } = baseClients();
+      const capX100 = await base.readContract({ address: factory, abi: FACTORY_ABI, functionName: "maxFeeBpsX100" });
+      const fees = (await (await fetch(`${TESTNET.iris}/v2/burn/USDC/fees/${TESTNET.base.domain}/${TESTNET.stellar.domain}`)).json()) as {
+        finalityThreshold: number;
+        minimumFee: number;
+      }[];
+      const bps = fees.find((f) => f.finalityThreshold === 1000)?.minimumFee ?? 0;
+      const want = (bal * BigInt(Math.ceil(bps * 100))) / 1_000_000n + 1n;
+      const cap = (bal * capX100) / 1_000_000n;
+      const fast = want <= cap;
+      const hash = await wallet.writeContract({
+        address: factory,
+        abi: FACTORY_ABI,
+        functionName: "flush",
+        args: [id, refundTo, fast ? want : 0n, fast ? 1000 : 2000],
+      });
+      await base.waitForTransactionReceipt({ hash });
+      state.done[`depot:${hash}`] = `flushed #${id}`;
+      log(`  flushed (${fast ? "fast" : "standard"}) ${TESTNET.base.explorer}/tx/${hash}`);
+    } catch (e) {
+      log(`  flush failed, will retry: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+      return; // keep depotBlock; retried next pass
+    }
+  }
+  state.depotBlock = head.toString();
+  saveState(state);
+}
+
 // ---------- loop ----------
 const state = loadState();
 if (process.env.RELAYER_BASE_FROM && !state.baseBlock) state.baseBlock = String(BigInt(process.env.RELAYER_BASE_FROM) - 1n);
@@ -208,6 +283,7 @@ log(`Landfall relayer · contract ${TESTNET.stellar.landfall} · ${ONCE ? "singl
 
 for (;;) {
   for (const [name, job] of [
+    ["depot", depotPass], // flush first, so the resulting burn is settled in the same pass
     ["cctp", cctpPass],
     ["w", wPass],
   ] as const) {

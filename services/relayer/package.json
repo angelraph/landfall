@@ -10,7 +10,9 @@
     "settle": "tsx src/settle.ts",
     "receive:evm": "tsx src/receive-evm.ts",
     "typecheck": "tsc --noEmit",
-    "relayer": "tsx src/relayer.ts"
+    "relayer": "tsx src/relayer.ts",
+    "flush": "tsx src/flush.ts",
+    "demo": "tsx src/demo.ts"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.4.0",

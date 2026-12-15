@@ -293,7 +293,7 @@ export function PayPanel() {
                 <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
                   The USDC transfer event carries <code className="font-mono">to_muxed_id</code>, the invoice number. The invoice&apos;s
                   operator reads it and calls <code className="font-mono">attribute</code>, which credits each transfer exactly once (proven on
-                  testnet with invoice #1). An automatic watcher is being finished now.
+                  testnet). The Landfall relayer does this automatically, usually within seconds.
                 </p>
               </div>
               <div className="flex flex-col items-center gap-2 md:pt-12">
@@ -366,7 +366,7 @@ export function PayPanel() {
               <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-slate">
                 Burn USDC with Circle CCTP v2 <code className="font-mono text-[13px]">depositForBurnWithHook</code> on your chain. Landfall is
                 both the mint recipient and the destination caller, so only the Landfall contract can complete the transfer, and it credits
-                this invoice in the same step. Anyone can submit the attested message to <code className="font-mono text-[13px]">settle_cctp</code>; an automatic relayer is being finished now.
+                this invoice in the same step. Anyone can submit the attested message to <code className="font-mono text-[13px]">settle_cctp</code>; the Landfall relayer does it automatically once Circle attests, usually within a minute.
               </p>
               <div className="mt-6 grid gap-3 sm:grid-cols-2">
                 <label className="block">

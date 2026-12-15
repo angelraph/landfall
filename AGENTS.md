@@ -1,0 +1,28 @@
+# AGENTS.md: working on Landfall
+
+A guide for AI coding agents and new contributors.
+
+## Layout
+- `contracts/landfall/`: Soroban contract (Rust, soroban-sdk 30, `hazmat-address` feature for `MuxedAddress`). Entry points in `src/lib.rs`, CCTP parsing in `src/cctp.rs`, types, errors and events in `src/types.rs`, tests in `src/test.rs` with mocks in `src/mocks.rs`.
+- `contracts/evm-depot/`: Foundry project. `DepotFactory` plus a CREATE2 `InvoiceDepot` per (invoice, refund address).
+- `services/relayer/`: Node/TypeScript (viem, @stellar/stellar-sdk). `npm run relayer` loops through three jobs: flush deposit addresses, settle CCTP burns, attribute W transfers. One-off scripts: `pay:cctp`, `settle`, `receive:evm`, `flush`, `keygen`.
+- `apps/web/`: Next.js 16 App Router with Cache Components. **Read `apps/web/node_modules/next/dist/docs/` before using Next APIs**; this version differs from older Next.js. Every route must stay static: don't use `useSearchParams` (read the URL in `useEffect`), and don't read `Date.now()` during render.
+- `docs/`: `EVIDENCE.md` (every on-chain proof), `THREAT-MODEL.md`, `DESIGN-RESEARCH.md`.
+
+## Commands
+```bash
+cargo test -p landfall && cargo clippy --all-targets   # must be 0 failures, 0 warnings
+stellar contract build
+(cd contracts/evm-depot && forge test -vv)              # add --fork-url base_sepolia for the fork test
+(cd services/relayer && npx tsc --noEmit)
+(cd apps/web && npm run build)                          # all routes must print ○ (Static)
+```
+
+## Rules that matter
+- Amounts: Stellar USDC has 7 decimals, CCTP and EVM USDC have 6. Landfall credits the **measured** balance change, never the message amount.
+- The hook format is shared by Rust (`cctp.rs`), TypeScript (`services/relayer/src/lib.ts`, `apps/web/src/lib/cctp.ts`) and Solidity (`DepotFactory.hookData`). Change all of them together. A Foundry test pins the bytes.
+- Never make `settle_cctp` revert because of hook content: unknown means unassigned.
+- Circle IRIS: EVM-source burns are looked up by `0x…` tx hash, Stellar-source burns by the bare hex hash.
+- Base's public RPC caps `eth_getLogs` at 200 blocks.
+- Keys: the Stellar CLI identities live in the CLI config; the EVM test key is in `~/.config/landfall/`. Never commit keys or `.env` files.
+- Every on-chain action you perform for evidence goes into `docs/EVIDENCE.md`, with the hash.
