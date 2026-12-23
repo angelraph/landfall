@@ -4,7 +4,7 @@
  *        npm run flush -- address <invoiceId> [refundTo]     (just print the deposit address)
  */
 import { erc20Abi, type Hex } from "viem";
-import { TESTNET } from "./config.js";
+import { EVM, NET } from "./config.js";
 import { DEPOT_FACTORY, FACTORY_ABI, ZERO, depotAddress } from "./depot.js";
 import { baseClients } from "./lib.js";
 
@@ -21,13 +21,13 @@ if (onlyAddress) process.exit(0);
 const { pub, wallet } = baseClients();
 const onchain = await pub.readContract({ address: DEPOT_FACTORY, abi: FACTORY_ABI, functionName: "depotAddress", args: [id, refundTo] });
 if (onchain.toLowerCase() !== depot.toLowerCase()) throw new Error(`address mismatch: factory says ${onchain}`);
-const bal = await pub.readContract({ address: TESTNET.base.usdc as Hex, abi: erc20Abi, functionName: "balanceOf", args: [depot] });
+const bal = await pub.readContract({ address: EVM.usdc as Hex, abi: erc20Abi, functionName: "balanceOf", args: [depot] });
 if (bal === 0n) {
   console.log("Nothing to flush.");
   process.exit(0);
 }
 const fast = !args.includes("--standard");
-const fees = (await (await fetch(`${TESTNET.iris}/v2/burn/USDC/fees/${TESTNET.base.domain}/${TESTNET.stellar.domain}`)).json()) as {
+const fees = (await (await fetch(`${NET.iris}/v2/burn/USDC/fees/${EVM.domain}/${NET.stellar.domain}`)).json()) as {
   finalityThreshold: number;
   minimumFee: number;
 }[];
@@ -43,4 +43,4 @@ const hash = await wallet.writeContract({
   args: [id, refundTo, maxFee, fast ? 1000 : 2000],
 });
 const rc = await pub.waitForTransactionReceipt({ hash });
-console.log(`Flushed ${Number(bal) / 1e6} USDC (${rc.status}): ${TESTNET.base.explorer}/tx/${hash}`);
+console.log(`Flushed ${Number(bal) / 1e6} USDC (${rc.status}): ${EVM.explorer}/tx/${hash}`);

@@ -3,7 +3,7 @@
  * Usage: npm run pay:cctp -- <invoiceId> <amountUSDC> [--refund] [--standard]
  */
 import { erc20Abi, parseAbi, parseUnits, type Hex } from "viem";
-import { TESTNET } from "./config.js";
+import { EVM, NET } from "./config.js";
 import { baseClients, evmToBytes32, landfallHook, strkeyToBytes32 } from "./lib.js";
 
 const TOKEN_MESSENGER_ABI = parseAbi([
@@ -21,16 +21,16 @@ const net = parseUnits(amtArg, 6);
 const fast = !flags.includes("--standard");
 
 const { account, pub, wallet } = baseClients();
-const usdc = TESTNET.base.usdc as Hex;
-const messenger = TESTNET.base.tokenMessenger as Hex;
-const landfall = strkeyToBytes32(TESTNET.stellar.landfall);
+const usdc = EVM.usdc as Hex;
+const messenger = EVM.tokenMessenger as Hex;
+const landfall = strkeyToBytes32(NET.stellar.landfall);
 const hook = landfallHook(
   invoiceId,
-  flags.includes("--refund") ? { domain: TESTNET.base.domain, to: evmToBytes32(account.address) } : undefined,
+  flags.includes("--refund") ? { domain: EVM.domain, to: evmToBytes32(account.address) } : undefined,
 );
 
 // Fast transfer fee from IRIS (basis points), with headroom.
-const fees = (await (await fetch(`${TESTNET.iris}/v2/burn/USDC/fees/${TESTNET.base.domain}/${TESTNET.stellar.domain}`)).json()) as {
+const fees = (await (await fetch(`${NET.iris}/v2/burn/USDC/fees/${EVM.domain}/${NET.stellar.domain}`)).json()) as {
   finalityThreshold: number;
   minimumFee: number;
 }[];
@@ -56,15 +56,15 @@ const allowance = await pub.readContract({
 if (allowance < amount) {
   const h = await wallet.writeContract({ address: usdc, abi: erc20Abi, functionName: "approve", args: [messenger, amount] });
   await pub.waitForTransactionReceipt({ hash: h });
-  console.log(`  approve ${TESTNET.base.explorer}/tx/${h}`);
+  console.log(`  approve ${EVM.explorer}/tx/${h}`);
 }
 
 const hash = await wallet.writeContract({
   address: messenger,
   abi: TOKEN_MESSENGER_ABI,
   functionName: "depositForBurnWithHook",
-  args: [amount, TESTNET.stellar.domain, landfall, usdc, landfall, maxFee, fast ? 1000 : 2000, hook],
+  args: [amount, NET.stellar.domain, landfall, usdc, landfall, maxFee, fast ? 1000 : 2000, hook],
 });
 const rc = await pub.waitForTransactionReceipt({ hash });
-console.log(`Burn ${rc.status}: ${TESTNET.base.explorer}/tx/${hash}`);
+console.log(`Burn ${rc.status}: ${EVM.explorer}/tx/${hash}`);
 console.log(`Next: npm run settle -- ${hash}`);

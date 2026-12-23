@@ -4,7 +4,7 @@
  * Usage: npm run receive:evm -- <stellarTxHash>
  */
 import { erc20Abi, parseAbi, type Hex } from "viem";
-import { TESTNET } from "./config.js";
+import { EVM, NET } from "./config.js";
 import { baseClients, waitForAttestation } from "./lib.js";
 
 const ABI = parseAbi(["function receiveMessage(bytes message, bytes attestation) returns (bool)"]);
@@ -16,17 +16,17 @@ if (!tx) {
 // IRIS indexes Stellar transactions by their bare hex hash (no 0x prefix).
 const bare = tx.replace(/^0x/, "");
 console.log(`Waiting for Circle to attest Stellar burn ${bare} …`);
-const m = await waitForAttestation(TESTNET.stellar.domain, bare);
+const m = await waitForAttestation(NET.stellar.domain, bare);
 const { account, pub, wallet } = baseClients();
-const usdc = TESTNET.base.usdc as Hex;
+const usdc = EVM.usdc as Hex;
 const before = await pub.readContract({ address: usdc, abi: erc20Abi, functionName: "balanceOf", args: [account.address] });
 const hash = await wallet.writeContract({
-  address: TESTNET.base.messageTransmitter as Hex,
+  address: EVM.messageTransmitter as Hex,
   abi: ABI,
   functionName: "receiveMessage",
   args: [m.message, m.attestation],
 });
 const rc = await pub.waitForTransactionReceipt({ hash });
 const after = await pub.readContract({ address: usdc, abi: erc20Abi, functionName: "balanceOf", args: [account.address] });
-console.log(`receiveMessage ${rc.status}: ${TESTNET.base.explorer}/tx/${hash}`);
+console.log(`receiveMessage ${rc.status}: ${EVM.explorer}/tx/${hash}`);
 console.log(`USDC on Base Sepolia: ${Number(before) / 1e6} → ${Number(after) / 1e6}`);

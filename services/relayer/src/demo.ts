@@ -11,7 +11,8 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { erc20Abi, parseAbi, parseUnits, type Hex } from "viem";
-import { TESTNET } from "./config.js";
+import { NET, TESTNET } from "./config.js";
+if (NET.name !== "testnet") throw new Error("The demo runs on testnet only (it spends test USDC).");
 import { baseClients, evmToBytes32, landfallHook, stellarInvoke, strkeyToBytes32, waitForAttestation } from "./lib.js";
 
 const OWNER = "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW";

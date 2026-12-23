@@ -1,0 +1,13 @@
+{
+  "factory": "0x5E73C5A43827aB52E9c7eee46Be4c128F9241c57",
+  "contract": "LandfallDepotFactory (same address on every chain; deterministic CREATE2 deployer, salt keccak256(\"landfall.depot-factory.v2\"))",
+  "chains": {
+    "base-sepolia": "0xce40179a40c8b4da921ac6c9605ac0d791c3b9e8dae26176cfbfa86c688b0c89"
+  },
+  "previous": {
+    "factory": "0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F",
+    "chains": {
+      "base-sepolia": "0xbb4ed82591078d569054855bda8d380f20d46442ae0a2df83008fec7bb2f9117"
+    }
+  }
+}

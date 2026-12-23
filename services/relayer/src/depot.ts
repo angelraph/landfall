@@ -1,15 +1,23 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { NET } from "./config.js";
 import { encodeAbiParameters, getContractAddress, keccak256, parseAbi, type Hex } from "viem";
 
-/** Base Sepolia DepotFactory (contracts/evm-depot). Set after deployment. */
-export const DEPOT_FACTORY = (process.env.DEPOT_FACTORY ?? readDeployed()) as Hex | undefined;
+/**
+ * DepotFactory for this network (contracts/evm-depot), from src/depot-deployment.<network>.json:
+ * { factory, chains: { <evm key>: <deploy tx> } }. The same-address factory has one address on every chain.
+ */
+type DepotDeployment = { factory: Hex; chains: Record<string, string> };
+const DEPLOYMENT: DepotDeployment | undefined = readDeployment();
+export const DEPOT_FACTORY = (process.env.DEPOT_FACTORY as Hex | undefined) ?? DEPLOYMENT?.factory;
+/** EVM chains (by key) where the factory is deployed. */
+export const DEPOT_CHAINS = new Set(Object.keys(DEPLOYMENT?.chains ?? {}));
 
-function readDeployed(): string | undefined {
+function readDeployment(): DepotDeployment | undefined {
   try {
-    const p = join(dirname(fileURLToPath(import.meta.url)), "depot-deployment.json");
-    return JSON.parse(readFileSync(p, "utf8")).factory;
+    const p = join(dirname(fileURLToPath(import.meta.url)), `depot-deployment.${NET.name}.json`);
+    return JSON.parse(readFileSync(p, "utf8"));
   } catch {
     return undefined;
   }

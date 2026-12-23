@@ -2,22 +2,28 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { createPublicClient, createWalletClient, http, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
-import { baseSepolia } from "viem/chains";
-import { EVM_KEY_FILE, TESTNET } from "./config.js";
+import { EVM, NET, type EvmChain } from "./config.js";
 
 export function evmAccount() {
-  if (!existsSync(EVM_KEY_FILE)) throw new Error(`No test key at ${EVM_KEY_FILE}. Run: npm run keygen`);
-  return privateKeyToAccount(readFileSync(EVM_KEY_FILE, "utf8").trim() as Hex);
+  const f = NET.evmKeyFile;
+  if (!existsSync(f)) throw new Error(`No EVM key at ${f}. Run: npm run keygen${NET.name === "mainnet" ? " -- --mainnet" : ""}`);
+  return privateKeyToAccount(readFileSync(f, "utf8").trim() as Hex);
 }
 
-export function baseClients() {
+/** Read and write clients for one EVM chain, signing with this network's relayer key. */
+export function evmClients(c: EvmChain) {
   const account = evmAccount();
-  const transport = http(TESTNET.base.rpc);
+  const transport = http(c.rpc);
   return {
     account,
-    pub: createPublicClient({ chain: baseSepolia, transport }),
-    wallet: createWalletClient({ chain: baseSepolia, transport, account }),
+    pub: createPublicClient({ chain: c.chain, transport }),
+    wallet: createWalletClient({ chain: c.chain, transport, account }),
   };
+}
+
+/** Clients for the script's chain (LANDFALL_EVM, default Base). Kept under its old name. */
+export function baseClients() {
+  return evmClients(EVM);
 }
 
 /** Stellar strkey (C… or G…) → 32-byte payload as 0x hex, for CCTP bytes32 fields. */
@@ -58,7 +64,7 @@ export type IrisMessage = { message: Hex; attestation: Hex | "PENDING"; status: 
 
 /** Poll Circle IRIS until the burn in `txHash` on `sourceDomain` is attested. */
 export async function waitForAttestation(sourceDomain: number, txHash: string, timeoutMs = 30 * 60_000) {
-  const url = `${TESTNET.iris}/v2/messages/${sourceDomain}?transactionHash=${txHash}`;
+  const url = `${NET.iris}/v2/messages/${sourceDomain}?transactionHash=${txHash}`;
   const t0 = Date.now();
   let last = "";
   while (Date.now() - t0 < timeoutMs) {
@@ -82,7 +88,7 @@ export async function waitForAttestation(sourceDomain: number, txHash: string, t
 export function stellarInvoke(source: string, fn: string, args: string[]): string {
   const out = execFileSync(
     "stellar",
-    ["contract", "invoke", "--id", TESTNET.stellar.landfall, "--source", source, "--network", "testnet", "--", fn, ...args],
+    ["contract", "invoke", "--id", NET.stellar.landfall, "--source", source, "--network", NET.name, "--", fn, ...args],
     { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
   );
   return out.trim();

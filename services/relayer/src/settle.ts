@@ -3,7 +3,7 @@
  * Anyone can do this: Landfall checks the message itself.
  * Usage: npm run settle -- <baseBurnTxHash>
  */
-import { TESTNET } from "./config.js";
+import { EVM, NET } from "./config.js";
 import { stellarInvoke, waitForAttestation } from "./lib.js";
 
 const tx = process.argv[2];
@@ -12,9 +12,9 @@ if (!tx) {
   process.exit(1);
 }
 console.log(`Waiting for Circle to attest ${tx} …`);
-const m = await waitForAttestation(TESTNET.base.domain, tx);
+const m = await waitForAttestation(EVM.domain, tx);
 console.log(`Attested. message ${(m.message.length - 2) / 2} bytes, attestation ${(m.attestation.length - 2) / 2} bytes`);
-const out = stellarInvoke(TESTNET.stellar.submitter, "settle_cctp", [
+const out = stellarInvoke(NET.stellar.submitter, "settle_cctp", [
   "--message",
   m.message.slice(2),
   "--attestation",
