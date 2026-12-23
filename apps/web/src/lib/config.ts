@@ -25,9 +25,14 @@ export interface NetworkConfig {
     tokenMessengerMinter: string;
     forwarder: string;
   };
-  /** Per-invoice deposit addresses on an EVM chain (contracts/evm-depot). */
-  depot: { chain: string; rpc: string; factory: string; usdc: string; explorer: string } | null;
+  /**
+   * Per-invoice deposit addresses (contracts/evm-depot). The factory has the same address on every chain,
+   * so each invoice's deposit address is identical on all of them. `live` = factory deployed there.
+   */
+  depot: { factory: string; chains: DepotChain[] } | null;
 }
+
+export type DepotChain = { name: string; short: string; rpc: string; usdc: string; explorer: string; live: boolean };
 
 export const NETWORKS: Record<NetworkId, NetworkConfig> = {
   testnet: {
@@ -48,11 +53,12 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       forwarder: "CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ",
     },
     depot: {
-      chain: "Base Sepolia",
-      rpc: "https://sepolia.base.org",
-      factory: "0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F",
-      usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
-      explorer: "https://sepolia.basescan.org",
+      factory: "0x5E73C5A43827aB52E9c7eee46Be4c128F9241c57",
+      chains: [
+        { name: "Base Sepolia", short: "Base", rpc: "https://sepolia.base.org", usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", explorer: "https://sepolia.basescan.org", live: true },
+        { name: "Arbitrum Sepolia", short: "Arbitrum", rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", explorer: "https://sepolia.arbiscan.io", live: false },
+        { name: "Ethereum Sepolia", short: "Ethereum", rpc: "https://ethereum-sepolia-rpc.publicnode.com", usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", explorer: "https://sepolia.etherscan.io", live: false },
+      ],
     },
   },
   mainnet: {

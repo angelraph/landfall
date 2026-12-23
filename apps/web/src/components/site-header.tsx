@@ -12,6 +12,7 @@ export const NAV = [
   { href: "/developers", label: "Developers" },
   { href: "/security", label: "Security" },
   { href: "/network", label: "Live network" },
+  { href: "/verify", label: "Verify" },
   { href: "/faq", label: "FAQ" },
 ];
 

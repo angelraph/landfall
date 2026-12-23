@@ -19,6 +19,7 @@ const COLS = [
     links: [
       { href: "/developers", label: "Developers" },
       { href: "/network", label: "Live network" },
+      { href: "/verify", label: "Verify every claim" },
       { href: "/receipt?id=1", label: "Sample receipt" },
       { href: REPO_URL, label: "Source on GitHub" },
     ],

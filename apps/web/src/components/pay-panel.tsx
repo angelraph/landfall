@@ -78,27 +78,37 @@ export function PayPanel() {
   const [chain, setChain] = useState<number>(6);
   const [refundTo, setRefundTo] = useState("");
   const [depot, setDepot] = useState<string | null>(null);
-  const [depotBal, setDepotBal] = useState<bigint | null>(null);
+  const [depotBals, setDepotBals] = useState<Record<string, bigint | null>>({});
   const [depotErr, setDepotErr] = useState<string | null>(null);
+  const liveChains = net.depot ? net.depot.chains.filter((c) => c.live) : [];
 
   useEffect(() => {
     if (tab !== "base" || !id || !net.depot) return;
     const d = net.depot;
+    const chains = d.chains.filter((c) => c.live);
     let live = true;
     let timer: ReturnType<typeof setInterval> | undefined;
     setDepot(null);
-    setDepotBal(null);
+    setDepotBals({});
     setDepotErr(null);
-    if (refundTo && !isEvmAddress(refundTo)) return;
-    depotAddress(d, id, refundTo)
+    if (refundTo && !isEvmAddress(refundTo) || chains.length === 0) return;
+    // The factory has one address everywhere, so any live chain gives the deposit address for all of them.
+    depotAddress(chains[0], d.factory, id, refundTo)
       .then(async (a) => {
         if (!live) return;
         setDepot(a);
-        const poll = () => evmUsdcBalance(d, a).then((b) => live && setDepotBal(b)).catch(() => {});
+        const poll = () =>
+          Promise.all(
+            chains.map((c) =>
+              evmUsdcBalance(c, a)
+                .then((b) => live && setDepotBals((m) => ({ ...m, [c.name]: b })))
+                .catch(() => {}),
+            ),
+          );
         await poll();
         timer = setInterval(poll, 8000);
       })
-      .catch(() => live && setDepotErr(`Could not reach ${d.chain}. Try again in a moment.`));
+      .catch(() => live && setDepotErr(`Could not reach ${chains[0].name}. Try again in a moment.`));
     return () => {
       live = false;
       if (timer) clearInterval(timer);
@@ -262,7 +272,7 @@ export function PayPanel() {
           {(
             [
               ["w", "Stellar wallet or exchange"],
-              ...(net.depot ? ([["base", `Send on ${net.depot.chain.split(" ")[0]}`]] as [Tab, string][]) : []),
+              ...(liveChains.length ? ([["base", liveChains.length > 1 ? "Send from any EVM chain" : `Send on ${liveChains[0].short}`]] as [Tab, string][]) : []),
               ["wallet", "Connect Freighter"],
               ["cctp", "From another chain"],
             ] as [Tab, string][]
@@ -332,17 +342,38 @@ export function PayPanel() {
             </div>
           ) : null}
 
-          {tab === "base" && id && net.depot ? (
+          {tab === "base" && id && net.depot && liveChains.length ? (
             <div className="grid gap-8 md:grid-cols-[1fr_auto]">
               <div>
-                <h2 className="text-[20px] font-semibold tracking-tight text-ink">Send USDC on {net.depot.chain}. That&apos;s all.</h2>
+                <h2 className="text-[20px] font-semibold tracking-tight text-ink">One address. Send USDC from any chain listed. That&apos;s all.</h2>
                 <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
-                  This address belongs to invoice #{id} alone. Send USDC to it from any wallet or exchange, as an ordinary transfer: no
-                  bridge, no contract call, no Stellar account. The Landfall relayer (or anyone) then moves it through Circle CCTP to the
-                  invoice on Stellar, usually within a minute.
+                  This address belongs to invoice #{id} alone, and it is <strong className="font-medium text-ink">the same address on every chain below</strong>.
+                  Send USDC to it from any wallet or exchange as an ordinary transfer: no bridge, no contract call, no Stellar account. The
+                  Landfall relayer (or anyone) then moves it through Circle CCTP to the invoice on Stellar, usually within a minute.
                 </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {net.depot.chains.map((c) => (
+                    <span
+                      key={c.name}
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] ${
+                        c.live ? "border-teal/40 bg-teal/10 text-[#067a64]" : "border-line bg-mist text-slate"
+                      }`}
+                      title={c.live ? `Live on ${c.name}` : `Factory not yet deployed on ${c.name}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${c.live ? "bg-teal" : "bg-slate/50"}`} />
+                      {c.name}
+                      {c.live ? (
+                        <span className="tabular-nums text-ink/80">
+                          · {depotBals[c.name] === undefined || depotBals[c.name] === null ? "…" : (Number(depotBals[c.name]) / 1e6).toFixed(2)} USDC
+                        </span>
+                      ) : (
+                        <span>· soon</span>
+                      )}
+                    </span>
+                  ))}
+                </div>
                 <label className="mt-5 block">
-                  <span className="text-[12.5px] font-medium text-ink">Your address on {net.depot.chain}, for refunds (optional)</span>
+                  <span className="text-[12.5px] font-medium text-ink">Your EVM address, for refunds (optional)</span>
                   <input
                     value={refundTo}
                     onChange={(e) => setRefundTo(e.target.value.trim())}
@@ -353,34 +384,37 @@ export function PayPanel() {
                     <span className="mt-1 block text-[12px] text-rose">That is not a valid 0x address.</span>
                   ) : (
                     <span className="mt-1 block text-[12px] text-slate">
-                      With it, any overpayment goes back to you on {net.depot.chain}, and you can recover funds yourself before they are moved.
-                      It gives you a different deposit address.
+                      With it, any overpayment goes back to you on the chain it came from, and you can recover funds yourself before they are
+                      moved. It gives you a different deposit address.
                     </span>
                   )}
                 </label>
                 <div className="mt-4 rounded-2xl bg-mist p-4">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="text-[12px] text-slate">Deposit address · {net.depot.chain} · USDC only</span>
+                    <span className="text-[12px] text-slate">Deposit address · USDC only · {liveChains.map((c) => c.short).join(", ")}</span>
                     {depot ? <Copy text={depot} /> : null}
                   </div>
                   <p className="mt-2 break-all font-mono text-[13px] leading-relaxed text-ink">
                     {depot ?? depotErr ?? (refundTo && !isEvmAddress(refundTo) ? "—" : "Reading from the factory…")}
                   </p>
                   {depot ? (
-                    <p className="mt-2 text-[12px] text-slate">
-                      Waiting at this address now:{" "}
-                      <span className="tabular-nums text-ink">{depotBal === null ? "…" : (Number(depotBal) / 1e6).toFixed(2)} USDC</span> ·{" "}
-                      <a href={`${net.depot.explorer}/address/${depot}`} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
-                        view on explorer
-                      </a>
+                    <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-slate">
+                      {liveChains.map((c) => (
+                        <a key={c.name} href={`${c.explorer}/address/${depot}`} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
+                          View on {c.short} explorer
+                        </a>
+                      ))}
                     </p>
                   ) : null}
                 </div>
                 <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
                   Circle&apos;s fast-transfer fee (about 0.013%) comes out of the amount, so send slightly more than{" "}
-                  {inv ? usdc(due > 0n ? due : 0n, 2) : "the amount due"} USDC; any extra is held as refundable surplus. The address is
-                  computed by an immutable, ownerless factory (<a href={`${net.depot.explorer}/address/${net.depot.factory}`} target="_blank" rel="noreferrer" className="font-mono text-navy-700 hover:underline">{net.depot.factory.slice(0, 10)}…</a>)
-                  and can only send to Landfall for this invoice.
+                  {inv ? usdc(due > 0n ? due : 0n, 2) : "the amount due"} USDC; any extra is held as refundable surplus. The address comes from an
+                  immutable, ownerless factory at{" "}
+                  <a href={`${liveChains[0].explorer}/address/${net.depot.factory}`} target="_blank" rel="noreferrer" className="font-mono text-navy-700 hover:underline">
+                    {net.depot.factory.slice(0, 10)}…
+                  </a>{" "}
+                  (the same on every chain) and can only send to Landfall for this invoice.
                 </p>
               </div>
               <div className="flex flex-col items-center gap-2 md:pt-12">
@@ -497,7 +531,7 @@ export function PayPanel() {
               </div>
               <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
                 Amounts must be whole multiples of 0.000001 USDC. If you add a refund address, any overpayment can be sent back to it on
-                your chain. Prefer not to call a contract? Use the <button type="button" onClick={() => setTab("base")} className="text-navy-700 hover:underline">Send on Base</button> tab.
+                your chain. Prefer not to call a contract? Use the <button type="button" onClick={() => setTab("base")} className="text-navy-700 hover:underline">deposit address</button> tab.
               </p>
             </div>
           ) : null}

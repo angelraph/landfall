@@ -1,0 +1,74 @@
+/**
+ * Every on-chain claim Landfall makes, in one place. The /verify page re-checks each one live in the
+ * visitor's browser; docs/EVIDENCE.md holds the same hashes with more context.
+ */
+export type Chain = "stellar-testnet" | "stellar-mainnet" | "base-sepolia" | "base" | "arbitrum-sepolia" | "arbitrum";
+
+export type Check =
+  | { kind: "tx"; chain: Chain; hash: string }
+  | { kind: "invoice"; network: "testnet" | "mainnet"; id: number; status: string }
+  | { kind: "code"; chain: Chain; address: string };
+
+export type Claim = { group: string; claim: string; check: Check };
+
+export const CHAINS: Record<Chain, { label: string; explorerTx: string; explorerAddr: string; rpc?: string; horizon?: string }> = {
+  "stellar-testnet": {
+    label: "Stellar testnet",
+    explorerTx: "https://stellar.expert/explorer/testnet/tx/",
+    explorerAddr: "https://stellar.expert/explorer/testnet/contract/",
+    horizon: "https://horizon-testnet.stellar.org",
+  },
+  "stellar-mainnet": {
+    label: "Stellar mainnet",
+    explorerTx: "https://stellar.expert/explorer/public/tx/",
+    explorerAddr: "https://stellar.expert/explorer/public/contract/",
+    horizon: "https://horizon.stellar.org",
+  },
+  "base-sepolia": { label: "Base Sepolia", explorerTx: "https://sepolia.basescan.org/tx/", explorerAddr: "https://sepolia.basescan.org/address/", rpc: "https://sepolia.base.org" },
+  base: { label: "Base", explorerTx: "https://basescan.org/tx/", explorerAddr: "https://basescan.org/address/", rpc: "https://mainnet.base.org" },
+  "arbitrum-sepolia": {
+    label: "Arbitrum Sepolia",
+    explorerTx: "https://sepolia.arbiscan.io/tx/",
+    explorerAddr: "https://sepolia.arbiscan.io/address/",
+    rpc: "https://sepolia-rollup.arbitrum.io/rpc",
+  },
+  arbitrum: { label: "Arbitrum One", explorerTx: "https://arbiscan.io/tx/", explorerAddr: "https://arbiscan.io/address/", rpc: "https://arb1.arbitrum.io/rpc" },
+};
+
+const st = (hash: string): Check => ({ kind: "tx", chain: "stellar-testnet", hash });
+const bs = (hash: string): Check => ({ kind: "tx", chain: "base-sepolia", hash });
+
+export const CLAIMS: Claim[] = [
+  // Contract
+  { group: "Landfall contract", claim: "Deployed on Stellar testnet, wired to Circle CCTP", check: st("05e5fcaf9ad264294d8b947fb64738a1616bf856bd16c89b48429c85c7386011") },
+  { group: "Landfall contract", claim: "Invoice #3 paid in full with pay()", check: st("96dfed9702de796430ecd259cdd97bc0f3eb61233dd1df1ef1880aa835aa4e6d") },
+  { group: "Landfall contract", claim: "Invoice #3 is Paid on-chain right now", check: { kind: "invoice", network: "testnet", id: 3, status: "Paid" } },
+
+  // W addresses
+  { group: "W address per invoice (CAP-84)", claim: "Plain USDC transfer to invoice #1's W address, no memo", check: st("8aef0fdde7279ec30f5612cad3f20b4bf034a5634374a086dc137b75981cd6a3") },
+  { group: "W address per invoice (CAP-84)", claim: "attribute() credits it once; a replay is rejected", check: st("55e9adc4ded8f332c768dc59b4395eee21b396fd9d5c4b828772de8d17f6569b") },
+  { group: "W address per invoice (CAP-84)", claim: "Relayer attributes a 70 USDC W transfer by itself", check: st("c81200d2f4dbfcb28e643afbe0b989e944d6699f8dc860443e1023d26779dad7") },
+  { group: "W address per invoice (CAP-84)", claim: "Invoice #2 is Paid (50 direct + 70 by W address)", check: { kind: "invoice", network: "testnet", id: 2, status: "Paid" } },
+
+  // CCTP
+  { group: "Cross-chain with Circle CCTP", claim: "Base Sepolia: 12 USDC burned to invoice #4 with a refund route", check: bs("0x4aaf1e499606dc62dbeed0d765561d782e708205d3e316a3ccae0bc9c178cccf") },
+  { group: "Cross-chain with Circle CCTP", claim: "settle_cctp: minted and credited in one call → Overpaid", check: st("cba6c084963eb8065250f0779640e0bc3ae7dd83847dea90c5d9bc24ed3dc022") },
+  { group: "Cross-chain with Circle CCTP", claim: "refund_cctp: the contract burns the surplus back to Base", check: st("045dc72b09b346aab5da774897c7e1b7bd7c01f3a6448e5378e9381065e78d99") },
+  { group: "Cross-chain with Circle CCTP", claim: "Base Sepolia: refund minted to the payer", check: bs("0xc8afacac0319e131b81f6145a4458cad2e1ca369aeabc78223e45826c4d38cf6") },
+  { group: "Cross-chain with Circle CCTP", claim: "Invoice #4 is Paid, surplus refunded", check: { kind: "invoice", network: "testnet", id: 4, status: "Paid" } },
+  { group: "Cross-chain with Circle CCTP", claim: "Relayer settles a 5 USDC Base burn by itself", check: st("b693e9720328a5a39677453fea83cef0483a74163b589f6089fffe5eb3f884bd") },
+
+  // Deposit addresses
+  { group: "Deposit address on any EVM chain", claim: "Same-address factory live on Base Sepolia", check: { kind: "code", chain: "base-sepolia", address: "0x5E73C5A43827aB52E9c7eee46Be4c128F9241c57" } },
+  { group: "Deposit address on any EVM chain", claim: "Payer sends plain USDC to invoice #6's deposit address", check: bs("0xcaac43bc82152c7bbd469b75bc751995ab6feb67a545b995fd59d43d8b9362b0") },
+  { group: "Deposit address on any EVM chain", claim: "Relayer flushes it through CCTP two seconds later", check: bs("0x552fa91992664bef6912a33e65ac661da07ffc44315a789a56f69bb83fb9154a") },
+  { group: "Deposit address on any EVM chain", claim: "Relayer settles it on Stellar → Overpaid", check: st("f0a966db7738de79ff0684e3205309ab9f4b28e2002d63132a2f0e6bb9738da4") },
+  { group: "Deposit address on any EVM chain", claim: "Surplus refunded and minted back on Base", check: bs("0xb2be180786da6b999782252b1dc1b90726c2152f3f43fff416c5b132115b9147") },
+  { group: "Deposit address on any EVM chain", claim: "Invoice #6 is Paid", check: { kind: "invoice", network: "testnet", id: 6, status: "Paid" } },
+
+  // Demo
+  { group: "One-command demo (npm run demo)", claim: "W transfer, attributed by the relayer", check: st("e55f9d91a86d46eaa4267663d88d028dfbc83da3029caa6f4898da23df25df5b") },
+  { group: "One-command demo (npm run demo)", claim: "CCTP from Base settled", check: st("1a5d3e52d6d473ecf9e58fbe85190d9941e0d4cebd40edb05906c592afec5571") },
+  { group: "One-command demo (npm run demo)", claim: "Refund minted on Base", check: bs("0x6e98482f806a64271711f9884ded13432231aeba90275e2c2679bf2f24159f2b") },
+  { group: "One-command demo (npm run demo)", claim: "Invoice #7: Open → Partial → Overpaid → Paid", check: { kind: "invoice", network: "testnet", id: 7, status: "Paid" } },
+];
