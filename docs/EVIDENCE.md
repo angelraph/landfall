@@ -29,6 +29,7 @@ The payer sent 1.10 USDC on Base to invoice #1's deposit address `0x903B8FeE41e1
 | 09:15:08 | Stellar | Relayer calls `settle_cctp`: 1.099857 received (Circle's fast fee was 0.000143), 1.00 applied, 0.099857 surplus → **Overpaid** | `46c478a591307ab2c427104c8be450dfbc27c40347781f0f3d5ffd4ee061019d` |
 | 09:15:38 | Stellar | Operator calls `refund_cctp`: 0.099857 burned to Base; invoice → **Paid** | `4cf9a05e493ee8e9173c4dd376cddea7cbf7fc55709161592e4377058eda8ebd` |
 | 09:16:07 | Base | `receiveMessage` mints the refund: payer balance 0.905204 → 1.005061 USDC | `0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef` |
+| 09:20:48 | Stellar | Owner signs `withdraw` on Desk: 1.00 USDC to the owner's wallet, contract back to 0 | `6afeeb145bd58867e2ca6894dd9b4d49ba621395c5ac231a3583b657a6c74f5e` |
 
 ### Rehearsal of the exact mainnet build on testnet
 
@@ -55,6 +56,19 @@ The main testnet contract below was built just before a lint auto-fix, so its by
 | Arbitrum Sepolia | v3 (current) | `0xcFAC1b7A…2CBd59` | `0x40a8e6b20a6df8a08caefb7c7dc3a556e73828d78a175b0ae44db9a1d1d1a831` |
 | Base Sepolia | v2 (superseded: no mainnet id) | `0x5E73C5A4…241c57` | `0xce40179a40c8b4da921ac6c9605ac0d791c3b9e8dae26176cfbfa86c688b0c89` |
 | Arbitrum Sepolia | v2 (superseded) | `0x5E73C5A4…241c57` | `0x8439757c667527a4c5531c99766026261174226c32b8dfe38ecbcecd44494464` |
+
+### Paid from Arbitrum Sepolia, refunded to Arbitrum Sepolia (testnet invoice #8)
+
+The same factory address on a second chain. The payer sent a plain 1.10 USDC transfer to `0x98DA7cF1d61bd30042596117Ef5f6755D768bAf4` (`npm run pay:depot`), one relayer pass flushed and settled it, and the operator started the refund.
+
+| 24 Dec (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 09:23:54 | Stellar testnet | Invoice #8 created: 1 USDC | `aab0747c5be36fecb32b365b0f36c413e333513d36b221b7d6f6873abdab5d85` |
+| 09:24:11 | Arbitrum Sepolia | 1.10 USDC sent to the deposit address | `0x5f23888891febb388dcc5bbe5f8b66a07d2f69ffb15085fe8d5bc9c7b73e9306` |
+| 09:24:38 | Arbitrum Sepolia | Relayer flushes it into Circle CCTP | `0x5004921e37c60941b832da3089a129b4175840d4bbde109a8a86e8934c5c8718` |
+| 09:24:54 | Stellar testnet | Relayer settles it → **Overpaid**, 0.099857 surplus | `f1dec3992174a7da7ac77857e1012811b9de40b409aa5dc6456f786b2ed76bd6` |
+| 09:25:14 | Stellar testnet | `refund_cctp` to CCTP domain 3 (Arbitrum); invoice → **Paid** | `2c16fbab4b7cb921705e01200fe2e93ed467f9c0bf09328779292daeff9039a4` |
+| 09:25:28 | Arbitrum Sepolia | Refund minted: 38.9 → 38.999857 USDC | `0x131d0b42b4acb6db46f7f2b36cd6556bb0289ad2cd128269a9fad9161be3fdcd` |
 
 ## Stellar testnet: first payments
 

@@ -45,12 +45,21 @@ export const CLAIMS: Claim[] = [
   { group: "Mainnet payment, Base to Stellar and back", claim: "The 0.099857 USDC overpayment is burned back to Base", check: { kind: "tx", chain: "stellar-mainnet", hash: "4cf9a05e493ee8e9173c4dd376cddea7cbf7fc55709161592e4377058eda8ebd" } },
   { group: "Mainnet payment, Base to Stellar and back", claim: "Refund arrives in the payer's wallet on Base", check: { kind: "tx", chain: "base", hash: "0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef" } },
   { group: "Mainnet payment, Base to Stellar and back", claim: "Invoice #1 is Paid on mainnet right now", check: { kind: "invoice", network: "mainnet", id: 1, status: "Paid" } },
+  { group: "Mainnet payment, Base to Stellar and back", claim: "Owner withdraws the 1.00 USDC to their own wallet", check: { kind: "tx", chain: "stellar-mainnet", hash: "6afeeb145bd58867e2ca6894dd9b4d49ba621395c5ac231a3583b657a6c74f5e" } },
 
   // Mainnet
   { group: "Stellar mainnet", claim: "Landfall contract created on Stellar mainnet", check: { kind: "tx", chain: "stellar-mainnet", hash: "ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e" } },
   { group: "Stellar mainnet", claim: "Owner authorises the relayer as operator", check: { kind: "tx", chain: "stellar-mainnet", hash: "a76f52691e66d6798aaf864d2457a3459f1649bc481c882700e4e68ed99ea3f1" } },
   { group: "Stellar mainnet", claim: "Invoice #1 issued for 1 USDC", check: { kind: "tx", chain: "stellar-mainnet", hash: "0f2cae4a805e47b104c92d223756a9c83ccccf66d103513ad87ed092a0dbcf4e" } },
   { group: "Stellar mainnet", claim: "Deposit-address factory live on Base mainnet, at the same address as on testnet", check: { kind: "code", chain: "base", address: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59" } },
+
+  // Second EVM chain
+  { group: "Paid from Arbitrum, refunded to Arbitrum", claim: "Payer sends 1.10 USDC on Arbitrum Sepolia to invoice #8's deposit address", check: { kind: "tx", chain: "arbitrum-sepolia", hash: "0x5f23888891febb388dcc5bbe5f8b66a07d2f69ffb15085fe8d5bc9c7b73e9306" } },
+  { group: "Paid from Arbitrum, refunded to Arbitrum", claim: "Relayer moves it into Circle CCTP", check: { kind: "tx", chain: "arbitrum-sepolia", hash: "0x5004921e37c60941b832da3089a129b4175840d4bbde109a8a86e8934c5c8718" } },
+  { group: "Paid from Arbitrum, refunded to Arbitrum", claim: "Settled on Stellar → Overpaid", check: { kind: "tx", chain: "stellar-testnet", hash: "f1dec3992174a7da7ac77857e1012811b9de40b409aa5dc6456f786b2ed76bd6" } },
+  { group: "Paid from Arbitrum, refunded to Arbitrum", claim: "The overpayment is burned back to Arbitrum", check: { kind: "tx", chain: "stellar-testnet", hash: "2c16fbab4b7cb921705e01200fe2e93ed467f9c0bf09328779292daeff9039a4" } },
+  { group: "Paid from Arbitrum, refunded to Arbitrum", claim: "Refund arrives on Arbitrum Sepolia", check: { kind: "tx", chain: "arbitrum-sepolia", hash: "0x131d0b42b4acb6db46f7f2b36cd6556bb0289ad2cd128269a9fad9161be3fdcd" } },
+  { group: "Paid from Arbitrum, refunded to Arbitrum", claim: "Invoice #8 is Paid, surplus refunded", check: { kind: "invoice", network: "testnet", id: 8, status: "Paid" } },
 
   // Contract
   { group: "Landfall contract", claim: "Deployed on Stellar testnet, wired to Circle CCTP", check: st("05e5fcaf9ad264294d8b947fb64738a1616bf856bd16c89b48429c85c7386011") },

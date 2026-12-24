@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit",
     "relayer": "tsx src/relayer.ts",
     "flush": "tsx src/flush.ts",
+    "pay:depot": "tsx src/pay-depot.ts",
     "demo": "tsx src/demo.ts"
   },
   "dependencies": {
