@@ -265,10 +265,14 @@ async function wPass(state: State) {
       res = await rpc.getEvents({ cursor: state.stellarCursor, filters, limit: 100 });
       resumed = true;
     } catch (e) {
-      // RPC keeps about 7 days of events; an older cursor is rejected, so restart near the tip.
-      log(`w: saved cursor no longer served (${e instanceof Error ? e.message.split("\n")[0] : e}); restarting near the latest ledger`);
+      // RPC keeps about 7 days of events and rejects an older cursor, naming the range it still has.
+      // Only that error drops our place: a rate limit or outage must not, or transfers could be skipped.
+      const why = (e as { message?: string })?.message ?? String(e);
+      const oldest = why.match(/ledger range: (\d+)/)?.[1];
+      if (!oldest) throw new Error(why.split("\n")[0]);
+      log(`w: saved cursor has expired; re-reading everything the RPC still has, from ledger ${oldest}`);
       state.stellarCursor = null;
-      state.stellarLedger = null;
+      state.stellarLedger = Number(oldest) + 100; // the window moves while we read
     }
   }
   if (!resumed) {
