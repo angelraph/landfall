@@ -300,3 +300,7 @@ On the live site, in a phone-sized browser, with Stellar's public **test** ancho
 | Passkey, business `CDGMQV5EHOZ35EE7ZG4EAZ4TZIDVTMDIZGANXYKBUGJDZRHCN5JPX223` | The same, through a payout account made for it | `87487e85419adb98bdb0a7d99a363a8c2f9d94b8b2367039dd49b95b50afd56d` |
 
 A direct payment from the contract to the anchor (`914aae2b3eb8e7eb59fae6c4fd92fb71f2546dc933a63238103d337b01fc8cde`) arrived, but the test anchor reported an error for it, so the site pays the anchor from an ordinary account.
+
+## A payment whose page was closed (24 December, testnet)
+
+The demo customer paid 0.15 USDC on Base Sepolia (`0x35b4caff57202a4ed7e46dd45df43c2c509db2af386b58f529e1c53609712108`) for invoice #1 of `CCN3BHXPIZHO2SVV6BQMSRZIRMSJ2XDGVDCTJ4Q3SCVH4D6CYJOKWF3C`, and no page or script asked about it again. The sweep found the deposit from the chain alone and sent it to Circle; its next run settled it. Until this change, money waiting at an address with a refund route stayed there until someone opened the invoice again.

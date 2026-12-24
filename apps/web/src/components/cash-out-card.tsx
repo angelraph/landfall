@@ -23,6 +23,8 @@ export function CashOutCard({ owner, available }: { owner: string; available: bi
   const [paid, setPaid] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [unfinished, setUnfinished] = useState(false);
+  /** The money has left the business, so this has to be finished, not forgotten. */
+  const [moved, setMoved] = useState(false);
   const session = useRef<Session | null>(null);
   const business = net.landfall!;
 
@@ -76,6 +78,7 @@ export function CashOutCard({ owner, available }: { owner: string; available: bi
     setError(null);
     setQuote(null);
     setPaid(null);
+    setMoved(false);
     let popup: Window | null = null;
     try {
       const value = toStroops(amount);
@@ -104,6 +107,7 @@ export function CashOutCard({ owner, available }: { owner: string; available: bi
     try {
       session.current = await resumeCashOut(net, saved);
       setPaid(saved.paid ?? null);
+      setMoved(!!saved.withdrawn);
       const q = await readCashOut(session.current);
       setQuote(q);
       if (q.status === "pending_user_transfer_start") return setStage("ready");
@@ -130,12 +134,12 @@ export function CashOutCard({ owner, available }: { owner: string; available: bi
       setStage("bank");
     } catch (e) {
       setStage("ready");
+      setMoved(!!session.current?.cashOut.withdrawn);
       setError(e instanceof Error ? e.message : String(e));
     }
   }
 
   function stop() {
-    if (session.current?.cashOut.withdrawn) return; // the money is on its way: it has to be finished, not forgotten
     saveCashOut(null);
     setUnfinished(false);
     setStage("idle");
@@ -226,7 +230,7 @@ export function CashOutCard({ owner, available }: { owner: string; available: bi
           <button type="button" onClick={send} disabled={working} className={button}>
             {stage === "withdrawing" ? "Taking it out of your business…" : stage === "paying" ? "Sending it to the partner…" : "Send to the bank"}
           </button>
-          {working || session.current?.cashOut.withdrawn ? null : (
+          {working || moved ? null : (
             <button type="button" onClick={stop} className="w-full text-[13px] font-medium text-slate hover:text-ink">
               Cancel
             </button>

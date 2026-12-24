@@ -6,7 +6,7 @@ import { Reveal } from "@/components/reveal";
 import { ArrowRight, ButtonLink, Check, Container, Eyebrow, TwoTone } from "@/components/ui";
 import { ContractLink, NetworkLabel } from "@/components/network-gate";
 import { NETWORKS } from "@/lib/config";
-import { invoiceWAddress, shortAddr } from "@/lib/strkey";
+import { invoiceWAddress } from "@/lib/strkey";
 
 const CHAINS = [
   "Base",
