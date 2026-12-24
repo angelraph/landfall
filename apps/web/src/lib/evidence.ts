@@ -47,6 +47,11 @@ export const CLAIMS: Claim[] = [
   { group: "Mainnet payment, Base to Stellar and back", claim: "Invoice #1 is Paid on mainnet right now", check: { kind: "invoice", network: "mainnet", id: 1, status: "Paid" } },
   { group: "Mainnet payment, Base to Stellar and back", claim: "Owner withdraws the 1.00 USDC to their own wallet", check: { kind: "tx", chain: "stellar-mainnet", hash: "6afeeb145bd58867e2ca6894dd9b4d49ba621395c5ac231a3583b657a6c74f5e" } },
 
+  { group: "Mainnet payment to a W address, no memo", claim: "Invoice #2 issued for 1 USDC", check: { kind: "tx", chain: "stellar-mainnet", hash: "cd9721894a28cfc8b4802c5b5d321f5a903a42a206d1fb9850a0434f312964ab" } },
+  { group: "Mainnet payment to a W address, no memo", claim: "Plain 1 USDC transfer to invoice #2's W address", check: { kind: "tx", chain: "stellar-mainnet", hash: "9bc6d311dd5f5362dd2313a9c7de74ebb121a86bb48ee8b23539643a0baaf932" } },
+  { group: "Mainnet payment to a W address, no memo", claim: "Relayer credits it by itself 10 seconds later", check: { kind: "tx", chain: "stellar-mainnet", hash: "069ac5fe790e894f880fe6ecdd6bbc25986d5ff0059db723d4cd404357b084b1" } },
+  { group: "Mainnet payment to a W address, no memo", claim: "Invoice #2 is Paid on mainnet right now", check: { kind: "invoice", network: "mainnet", id: 2, status: "Paid" } },
+
   // Mainnet
   { group: "Stellar mainnet", claim: "Landfall contract created on Stellar mainnet", check: { kind: "tx", chain: "stellar-mainnet", hash: "ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e" } },
   { group: "Stellar mainnet", claim: "Owner authorises the relayer as operator", check: { kind: "tx", chain: "stellar-mainnet", hash: "a76f52691e66d6798aaf864d2457a3459f1649bc481c882700e4e68ed99ea3f1" } },

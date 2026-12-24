@@ -63,6 +63,8 @@ const STEP_LABEL: Record<TxStep, string> = {
 export function PayPanel() {
   const q = useQueryParam("id");
   const [idInput, setIdInput] = useState("");
+  /** The invoice a W-address transfer was just sent to. */
+  const [sentW, setSentW] = useState<number | null>(null);
   const [id, setId] = useState<number | null>(null);
   const [inv, setInv] = useState<InvoiceView | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -180,6 +182,18 @@ export function PayPanel() {
     }
   }
 
+  // The W transfer has landed but the invoice isn't credited yet: block a second payment and watch for the credit.
+  const crediting = sentW !== null && sentW === id && !!payable;
+  useEffect(() => {
+    if (!crediting || !id) return;
+    const t = setInterval(() => {
+      readInvoice(net, id)
+        .then(setInv)
+        .catch(() => {});
+    }, 4000);
+    return () => clearInterval(t);
+  }, [crediting, id]);
+
   /** A plain USDC transfer to the W address: no Landfall call, so the invoice updates once it is attributed. */
   async function sendToW() {
     if (!id) return;
@@ -197,7 +211,7 @@ export function PayPanel() {
         setStep,
       );
       setTxHash(hash);
-      for (const s of [8, 20, 40]) setTimeout(() => load(id), s * 1000);
+      setSentW(id);
     } catch (e) {
       setStep(null);
       setTxErr(e instanceof Error ? e.message : String(e));
@@ -208,14 +222,14 @@ export function PayPanel() {
     <>
       {step ? (
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-line p-4 text-[14px] text-ink">
-          {step === "done" ? (
+          {step === "done" && !crediting ? (
             <span className="grid h-6 w-6 place-items-center rounded-full bg-teal text-navy-900">
               <Check className="h-3.5 w-3.5" />
             </span>
           ) : (
             <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-teal" />
           )}
-          {STEP_LABEL[step]}
+          {crediting ? "Payment sent. Crediting the invoice…" : STEP_LABEL[step]}
           {txHash ? (
             <a
               className="ml-auto font-mono text-[12px] text-navy-700 hover:underline"
@@ -250,6 +264,11 @@ export function PayPanel() {
             e.preventDefault();
             const n = Number(idInput);
             if (Number.isInteger(n) && n > 0) {
+              if (n !== id && (!step || step === "done")) {
+                setStep(null);
+                setTxHash(null);
+                setTxErr(null);
+              }
               setId(n);
               window.history.replaceState(null, "", withNetwork(`/pay?id=${n}`));
             }
@@ -379,10 +398,10 @@ export function PayPanel() {
                   <button
                     type="button"
                     onClick={sendToW}
-                    disabled={!payable || (!!step && step !== "done")}
+                    disabled={!payable || crediting || (!!step && step !== "done")}
                     className="h-11 rounded-full bg-teal px-5 text-[14px] font-semibold text-navy-900 transition-colors hover:bg-[#3fe3c3] disabled:opacity-60"
                   >
-                    {payable ? `Send ${usdc(due, 2)} USDC with Freighter` : "Nothing due"}
+                    {crediting ? "Payment sent" : payable ? `Send ${usdc(due, 2)} USDC with Freighter` : "Nothing due"}
                   </button>
                   <a
                     href={sep7}
@@ -394,8 +413,7 @@ export function PayPanel() {
                 {txStatus}
                 <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
                   The USDC transfer event carries <code className="font-mono">to_muxed_id</code>, the invoice number. The invoice&apos;s
-                  operator reads it and calls <code className="font-mono">attribute</code>, which credits each transfer exactly once (proven on
-                  testnet). The Landfall relayer does this automatically, usually within seconds.
+                  operator reads it and calls <code className="font-mono">attribute</code>, which credits each transfer exactly once. The Landfall relayer does this automatically, usually within seconds.
                 </p>
               </div>
               <div className="flex flex-col items-center gap-2 md:pt-12">
@@ -518,7 +536,7 @@ export function PayPanel() {
               {txStatus}
               <p className="mt-6 text-[12.5px] leading-relaxed text-slate">
                 {net.id === "mainnet"
-                  ? "This pays with real USDC. You need a USDC trustline in Freighter."
+                  ? "This payment uses live USDC. Your Freighter account needs a USDC trustline."
                   : "You need testnet USDC and a USDC trustline in Freighter. Circle's faucet at faucet.circle.com gives free testnet USDC."}
               </p>
             </div>

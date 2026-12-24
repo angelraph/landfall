@@ -72,8 +72,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-[12.5px] leading-relaxed text-slate sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Landfall is open-source software, not a bank or money transmitter. The contracts are unaudited: use small
-            amounts. USDC and CCTP are Circle products; Landfall is independent of Circle and the Stellar Development
+            Landfall is open-source software, not a bank or money transmitter. The contracts have not been independently audited, so we recommend modest amounts. USDC and CCTP are Circle products; Landfall is independent of Circle and the Stellar Development
             Foundation.
           </p>
           <p className="shrink-0">Built for Stellar Hacks: Full Orbit · 2026</p>

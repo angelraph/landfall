@@ -23,7 +23,7 @@ const TRUSTED = [
 ];
 
 const LIMITS = [
-  "The contracts have not been audited. Mainnet use should stay at small amounts.",
+  "The contracts have not been independently audited. Until they are, we recommend modest amounts on mainnet.",
   "CCTP refunds need a refund route in the hook. Payments without one can only be refunded on Stellar.",
   "Amounts below CCTP's 6-decimal unit (dust under 0.000001 USDC) stay on Stellar.",
   "Testnet and mainnet are separate deployments with separate addresses; check the network badge.",

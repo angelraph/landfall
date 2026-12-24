@@ -12,7 +12,7 @@ const ROADMAP: [string, string, string][] = [
   ["Done", "End-to-end CCTP on testnet", "12 USDC from Base Sepolia settled into an invoice on Stellar, surplus refunded back to Base Sepolia"],
   ["Done", "Automatic relayer", "Settled a Base burn and attributed a W transfer on testnet with no manual step"],
   ["Done", "Per-invoice deposit address on Base", "The payer just sends USDC; the relayer (or anyone) flushes it to Stellar"],
-  ["Done", "Contracts on Stellar and Base mainnet", "Unaudited, small amounts only, every address published"],
+  ["Done", "Contracts on Stellar and Base mainnet", "In beta ahead of an independent audit, with every address published"],
   ["Done", "First mainnet payment", "1.10 USDC from Base settled into an invoice on Stellar, with the overpayment refunded to Base"],
 ];
 

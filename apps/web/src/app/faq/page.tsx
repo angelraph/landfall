@@ -85,13 +85,13 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
           <Link href="/verify" className="text-navy-700 underline">
             verify page
           </Link>
-          . Mainnet is unaudited: use small amounts.
+          . Mainnet is in beta: an independent audit has not been completed, so we recommend modest amounts.
         </>,
       ],
       [
         "Has it been audited?",
         <>
-          Not yet. Use small amounts on mainnet. The{" "}
+          Not yet. Until an independent audit is completed, we recommend modest amounts on mainnet. The{" "}
           <Link href="/security" className="text-navy-700 underline">
             trust model
           </Link>{" "}

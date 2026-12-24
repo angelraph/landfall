@@ -31,6 +31,16 @@ The payer sent 1.10 USDC on Base to invoice #1's deposit address `0x903B8FeE41e1
 | 09:16:07 | Base | `receiveMessage` mints the refund: payer balance 0.905204 → 1.005061 USDC | `0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef` |
 | 09:20:48 | Stellar | Owner signs `withdraw` on Desk: 1.00 USDC to the owner's wallet, contract back to 0 | `6afeeb145bd58867e2ca6894dd9b4d49ba621395c5ac231a3583b657a6c74f5e` |
 
+### Real USDC to a W address, no memo (invoice #2)
+
+An ordinary USDC transfer from Freighter to invoice #2's W address `WDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K2AAAAAAAAAAAAIKXE`. The relayer read the invoice number from the transfer event and credited it by itself, 10 seconds later.
+
+| 24 Dec (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 09:31:48 | Stellar | Owner issues invoice #2: 1 USDC | `cd9721894a28cfc8b4802c5b5d321f5a903a42a206d1fb9850a0434f312964ab` |
+| 09:32:53 | Stellar | 1.00 USDC sent to the W address | `9bc6d311dd5f5362dd2313a9c7de74ebb121a86bb48ee8b23539643a0baaf932` |
+| 09:33:03 | Stellar | Relayer calls `attribute`; invoice → **Paid** | `069ac5fe790e894f880fe6ecdd6bbc25986d5ff0059db723d4cd404357b084b1` |
+
 ### Rehearsal of the exact mainnet build on testnet
 
 The main testnet contract below was built just before a lint auto-fix, so its bytes differ from the published source (wasm `789fcaba…`; identical interface). The mainnet wasm was therefore deployed to testnet as `CALY5ZZCN4QLFLQDSNRZRSD4K54AYAL2PFNU4KGQZFBLLODB4FIRDEEY` and put through the full demo first.

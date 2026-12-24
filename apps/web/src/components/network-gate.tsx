@@ -64,7 +64,7 @@ export function NetworkScope({ children }: { children: ReactNode }) {
     <>
       {id === "mainnet" ? (
         <p className="border-b border-amber/30 bg-amber/10 px-5 py-2 text-center text-[12.5px] text-[#7a4d0c]" role="status">
-          <strong className="font-medium">Mainnet: real USDC.</strong> The contracts are unaudited. Use small amounts.
+          <strong className="font-medium">Mainnet beta.</strong> Payments settle in live USDC. An independent audit has not been completed, so we recommend modest amounts.
         </p>
       ) : null}
       <Fragment key={id}>{children}</Fragment>
