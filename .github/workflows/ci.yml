@@ -31,6 +31,10 @@ jobs:
       - run: stellar contract build
       - name: Show the built contracts' hashes
         run: sha256sum target/wasm32v1-none/release/*.wasm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: contracts
+          path: target/wasm32v1-none/release/*.wasm
 
   evm:
     name: EVM contracts
