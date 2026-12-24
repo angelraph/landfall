@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { useContract, activeNetwork as net } from "@/lib/hooks";
-import { usdc } from "@/lib/stellar";
+import { useEffect, useState, type FormEvent } from "react";
+import { businessFor } from "@/lib/business";
+import { activeAccount, activeNetwork as net, refreshContract, useContract } from "@/lib/hooks";
+import { createInvoice, invoiceLink, rememberWords } from "@/lib/invoice-link";
+import { settle } from "@/lib/progress";
+import { readOperator, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress, shortAddr } from "@/lib/strkey";
-import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@/lib/wallet";
+import { connectWallet, signAndSend, toStroops } from "@/lib/wallet";
 import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
 import { OperatorCard } from "./operator-card";
@@ -21,105 +24,198 @@ function Stat({ label, value, hint }: { label: string; value: string; hint: stri
   );
 }
 
-async function sha256Hex(s: string) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
-  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-function CreateInvoice({ owner, onDone }: { owner: string; onDone: () => void }) {
-  const [addr, setAddr] = useState<string | null>(null);
-  const [amount, setAmount] = useState("100");
-  const [ref, setRef] = useState("");
+function CreateInvoice({ owner }: { owner: string }) {
+  const [what, setWhat] = useState("");
+  const [from, setFrom] = useState("");
+  const [amount, setAmount] = useState("");
   const [due, setDue] = useState("");
-  const [step, setStep] = useState<TxStep | null>(null);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [made, setMade] = useState<{ id: number; link: string; hash: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
-  async function connect() {
-    setMsg(null);
+  useEffect(() => setFrom(businessFor(net.landfall)?.name ?? ""), []);
+
+  async function create(e: FormEvent) {
+    e.preventDefault();
+    setErr(null);
+    setMade(null);
+    setBusy(true);
     try {
-      setAddr(await connectFreighter(net));
+      const value = toStroops(amount);
+      if (value <= 0n) throw new Error("Enter an amount above zero.");
+      const signer = await connectWallet(net);
+      if (signer !== owner) throw new Error(`Only this business's owner can create invoices. Switch your wallet to ${shortAddr(owner, 5, 5)}.`);
+      const words = { from: from.trim(), what: what.trim() };
+      // A due date means the end of that day where the business is.
+      const dueAt = due ? Math.floor(new Date(`${due}T23:59:59`).getTime() / 1000) : 0;
+      const { id, hash } = await createInvoice(net, owner, net.landfall!, value, dueAt, words);
+      rememberWords(net.landfall!, id, words);
+      setMade({ id, hash, link: `${window.location.origin}${invoiceLink("/pay", net, activeAccount(), id, words)}` });
+      setWhat("");
+      setAmount("");
+      setDue("");
+      refreshContract();
     } catch (e) {
-      setMsg(e instanceof Error ? e.message : String(e));
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
     }
   }
 
-  async function create() {
-    if (!addr) return;
-    setMsg(null);
-    try {
-      const amt = toStroops(amount);
-      const refHex = await sha256Hex(ref || `invoice-${Date.now()}`);
-      const dueTs = due ? Math.floor(new Date(due).getTime() / 1000) : 0;
-      const hash = await invokeWithFreighter(
-        net,
-        addr,
-        net.landfall!,
-        "create_invoice",
-        (b) => [
-          b.nativeToScVal(amt, { type: "i128" }),
-          b.nativeToScVal(dueTs, { type: "u64" }),
-          b.xdr.ScVal.scvBytes(Uint8Array.from(refHex.match(/../g)!.map((h) => parseInt(h, 16)))),
-        ],
-        setStep,
-      );
-      setMsg(`Invoice created · ${hash.slice(0, 10)}…`);
-      onDone();
-    } catch (e) {
-      setStep(null);
-      setMsg(e instanceof Error ? e.message : String(e));
-    }
-  }
-
-  const isOwner = addr === owner;
+  const field = "mt-1.5 h-10 w-full rounded-full border border-line bg-mist px-4 text-[14px] text-ink outline-none focus:border-navy-700";
   return (
     <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
       <h3 className="text-[15px] font-semibold text-ink">Create an invoice</h3>
-      <p className="mt-1 text-[13px] leading-relaxed text-slate">
-        Only the contract owner can issue invoices. Connect the owner wallet in Freighter.
-      </p>
-      {!addr ? (
-        <button onClick={connect} className="mt-4 h-10 rounded-full bg-ink px-4 text-[13.5px] font-medium text-white">
-          Connect owner wallet
+      <form onSubmit={create} className="mt-3 grid gap-3 text-[12.5px] font-medium text-ink">
+        <label>
+          Your business name
+          <input value={from} onChange={(e) => setFrom(e.target.value)} required maxLength={60} placeholder="Ada Design Studio" className={field} />
+        </label>
+        <label>
+          What is it for?
+          <input value={what} onChange={(e) => setWhat(e.target.value)} required maxLength={120} placeholder="Website design" className={field} />
+        </label>
+        <div className="grid grid-cols-2 gap-3 [&>*]:min-w-0">
+          <label>
+            Amount in dollars
+            <input value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))} required inputMode="decimal" placeholder="50.00" className={field} />
+          </label>
+          <label>
+            Due date (optional)
+            <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={field} />
+          </label>
+        </div>
+        <button disabled={busy} className="mt-1 h-11 rounded-full bg-teal text-[14px] font-semibold text-navy-900 hover:bg-[#3fe3c3] disabled:opacity-60">
+          {busy ? "Creating…" : "Create invoice"}
         </button>
-      ) : !isOwner ? (
-        <p className="mt-4 rounded-xl bg-mist p-3 text-[12.5px] text-slate">
-          Connected {shortAddr(addr, 5, 5)} is not the owner ({shortAddr(owner, 5, 5)}). You can still pay invoices from the Pay page.
+      </form>
+      {made ? (
+        <div className="mt-4 rounded-xl bg-teal/10 p-3.5" role="status">
+          <p className="text-[13.5px] font-medium text-ink">Invoice {made.id} is ready. Send this link to your customer:</p>
+          <p className="mt-1.5 break-all font-mono text-[11.5px] leading-relaxed text-slate">{made.link}</p>
+          <div className="mt-2.5 flex items-center gap-4 text-[13px] font-medium">
+            <button
+              type="button"
+              onClick={() =>
+                navigator.clipboard?.writeText(made.link).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1500);
+                })
+              }
+              className="h-9 rounded-full bg-ink px-4 text-white"
+            >
+              {copied ? "Copied" : "Copy link"}
+            </button>
+            <a href={`${net.explorer}/tx/${made.hash}`} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
+              Transaction ↗
+            </a>
+          </div>
+        </div>
+      ) : null}
+      {err ? (
+        <p role="alert" className="mt-3 text-[12.5px] text-rose">
+          {err}
         </p>
       ) : (
-        <div className="mt-4 grid gap-2.5">
-          <input
-            value={amount}
-            onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
-            placeholder="Amount in USDC"
-            className="h-10 rounded-full border border-line bg-mist px-4 text-[14px] outline-none"
-          />
-          <input
-            value={ref}
-            onChange={(e) => setRef(e.target.value)}
-            placeholder="Your reference (hashed on-chain)"
-            className="h-10 rounded-full border border-line bg-mist px-4 text-[14px] outline-none"
-          />
-          <input
-            type="date"
-            value={due}
-            onChange={(e) => setDue(e.target.value)}
-            className="h-10 rounded-full border border-line bg-mist px-4 text-[14px] outline-none"
-          />
-          <button
-            onClick={create}
-            disabled={!!step && step !== "done"}
-            className="h-10 rounded-full bg-teal text-[13.5px] font-semibold text-navy-900 disabled:opacity-60"
-          >
-            {step && step !== "done" ? "Working…" : "Create invoice"}
-          </button>
-        </div>
+        <p className="mt-3 text-[12px] leading-relaxed text-slate">
+          The names stay in the link. Only a fingerprint of them, and the amount, go on the public record.
+        </p>
       )}
-      {msg ? <p className="mt-3 text-[12.5px] text-slate">{msg}</p> : null}
     </div>
   );
 }
 
-function exportCsv(rows: import("@/lib/stellar").InvoiceView[]) {
+/** Extra money customers sent, and one click to return it. Shown only when there is some. */
+function SendBack({ invoices, owner }: { invoices: InvoiceView[]; owner: string }) {
+  const [busy, setBusy] = useState<number | null>(null);
+  const [to, setTo] = useState<Record<number, string>>({});
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; hash?: string } | null>(null);
+  const over = invoices.filter((i) => i.surplus > 0n);
+  if (!over.length && !msg) return null;
+
+  async function send(inv: InvoiceView) {
+    setMsg(null);
+    setBusy(inv.id);
+    try {
+      const signer = await connectWallet(net);
+      const operator = signer === owner ? null : await readOperator(net);
+      if (signer !== owner && signer !== operator) throw new Error(`Switch your wallet to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
+      const dest = (to[inv.id] ?? "").trim();
+      if (!inv.hasRefundRoute && !/^[GCMW][A-Z2-7]{55,}$/.test(dest)) throw new Error("Enter the customer's Stellar address (it starts with G).");
+      const { hash } = await signAndSend(net, signer, net.landfall!, inv.hasRefundRoute ? "refund_cctp" : "refund_stellar", (b) => {
+        const head = [new b.Address(signer).toScVal(), b.nativeToScVal(inv.id, { type: "u64" })];
+        return inv.hasRefundRoute
+          ? [...head, b.nativeToScVal(0n, { type: "i128" })]
+          : [...head, new b.Address(dest).toScVal(), b.nativeToScVal(inv.surplus, { type: "i128" })];
+      });
+      refreshContract();
+      const amount = usdc(inv.surplus);
+      setMsg({ ok: true, hash, text: inv.hasRefundRoute ? `$${amount} is on its way back to the network it came from.` : `$${amount} was sent back.` });
+      if (inv.hasRefundRoute && net.accounts) {
+        // Deliver it on the customer's network. If this page closes first, the scheduled job does it.
+        for (let i = 0; i < 20; i++) {
+          const p = await settle({ account: net.landfall!, id: inv.id }).catch(() => null);
+          if (p?.refunds.some((r) => r.startTx === hash && r.stage === "returned")) {
+            setMsg({ ok: true, hash, text: `$${amount} is back in the customer's wallet.` });
+            break;
+          }
+          await new Promise((r) => setTimeout(r, 4000));
+        }
+      }
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-cyan/40 bg-cyan/8 p-4 sm:p-5">
+      <h3 className="text-[15px] font-semibold text-ink">Customers paid too much</h3>
+      <p className="mt-1 text-[13px] leading-relaxed text-slate">Extra money is kept apart from yours until you send it back.</p>
+      <ul className="mt-3 space-y-3">
+        {over.map((i) => (
+          <li key={i.id} className="rounded-xl bg-white p-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13.5px] text-ink">
+                Invoice {i.id}: <strong className="font-semibold tabular-nums">${usdc(i.surplus)}</strong> extra
+              </span>
+              <button
+                type="button"
+                onClick={() => send(i)}
+                disabled={busy !== null}
+                className="h-9 shrink-0 rounded-full bg-ink px-4 text-[13px] font-medium text-white disabled:opacity-60"
+              >
+                {busy === i.id ? "Sending…" : "Send it back"}
+              </button>
+            </div>
+            {i.hasRefundRoute ? null : (
+              <input
+                aria-label={`Customer's Stellar address for invoice ${i.id}`}
+                value={to[i.id] ?? ""}
+                onChange={(e) => setTo((m) => ({ ...m, [i.id]: e.target.value }))}
+                placeholder="Customer's Stellar address (G…)"
+                className="mt-2 h-9 w-full rounded-full border border-line bg-mist px-4 font-mono text-[12px] text-ink outline-none"
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+      {msg ? (
+        <p role="status" className={`mt-3 text-[12.5px] ${msg.ok ? "text-ink" : "text-rose"}`}>
+          {msg.text}{" "}
+          {msg.hash ? (
+            <a href={`${net.explorer}/tx/${msg.hash}`} target="_blank" rel="noreferrer" className="font-medium text-navy-700 hover:underline">
+              Transaction ↗
+            </a>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+function exportCsv(rows: InvoiceView[]) {
   const head = ["id", "status", "amount", "received", "applied", "surplus", "refunded", "due", "reference", "pay_in_address"];
   const lines = rows.map((i) =>
     [
@@ -150,17 +246,17 @@ export function Desk() {
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
-          label="USDC in contract"
+          label="Total held"
           value={data ? usdc(data.balance) : "—"}
-          hint="Live SAC balance of the Landfall contract"
+          hint="All the digital dollars in this account"
         />
-        <Stat label="Available to withdraw" value={data ? usdc(data.available) : "—"} hint="Applied to invoices, owner-withdrawable" />
-        <Stat label="Surplus held" value={data ? usdc(data.held) : "—"} hint="Overpayments reserved for refunds" />
-        <Stat label="Unassigned" value={data ? usdc(data.unassigned) : "—"} hint="Received but not yet matched to an invoice" />
+        <Stat label="Yours to withdraw" value={data ? usdc(data.available) : "—"} hint="Money that paid your invoices" />
+        <Stat label="Extra from customers" value={data ? usdc(data.held) : "—"} hint="Paid by mistake, ready to send back" />
+        <Stat label="Not matched yet" value={data ? usdc(data.unassigned) : "—"} hint="Arrived without an invoice" />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
-        <div className="overflow-hidden rounded-3xl border border-line bg-white">
+        <div className="h-fit overflow-hidden rounded-3xl border border-line bg-white">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
             <div>
               <h2 className="text-[16px] font-semibold text-ink">Invoices</h2>
@@ -186,13 +282,14 @@ export function Desk() {
         </div>
 
         <div className="space-y-6">
-          {data ? <CreateInvoice owner={data.owner} onDone={() => {}} /> : null}
+          {data ? <CreateInvoice owner={data.owner} /> : null}
+          {data ? <SendBack invoices={data.invoices} owner={data.owner} /> : null}
           {data ? <WithdrawCard owner={data.owner} available={data.available} /> : null}
           {data ? <OperatorCard owner={data.owner} /> : null}
           <div className="overflow-hidden rounded-3xl border border-line bg-white">
             <div className="border-b border-line px-5 py-4">
               <h2 className="text-[16px] font-semibold text-ink">Activity</h2>
-              <p className="text-[12.5px] text-slate">Contract events from Stellar RPC</p>
+              <p className="text-[12.5px] text-slate">Every change, with its transaction</p>
             </div>
             <div className="max-h-[560px] overflow-y-auto">
               <ActivityFeed limit={30} />

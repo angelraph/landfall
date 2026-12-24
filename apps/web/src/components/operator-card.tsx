@@ -4,11 +4,11 @@ import { useEffect, useState } from "react";
 import { activeNetwork as net } from "@/lib/hooks";
 import { readOperator } from "@/lib/stellar";
 import { shortAddr } from "@/lib/strkey";
-import { connectFreighter, invokeWithFreighter, type TxStep } from "@/lib/wallet";
+import { connectWallet, signAndSend, type TxStep } from "@/lib/wallet";
 
 const STEP: Record<TxStep, string> = {
   building: "Preparing…",
-  signing: "Approve in Freighter…",
+  signing: "Approve in your wallet…",
   submitting: "Sending…",
   confirming: "Confirming…",
   done: "Done",
@@ -35,9 +35,9 @@ export function OperatorCard({ owner }: { owner: string }) {
   async function authorise() {
     setMsg(null);
     try {
-      const addr = await connectFreighter(net);
-      if (addr !== owner) throw new Error(`Switch Freighter to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
-      const h = await invokeWithFreighter(net, addr, net.landfall!, "set_operator", (b) => [new b.Address(wanted).toScVal()], setStep);
+      const addr = await connectWallet(net);
+      if (addr !== owner) throw new Error(`Switch your wallet to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
+      const { hash: h } = await signAndSend(net, addr, net.landfall!, "set_operator", (b) => [new b.Address(wanted).toScVal()], setStep);
       setHash(h);
       setCurrent(await readOperator(net));
       setStep(null);
@@ -57,7 +57,7 @@ export function OperatorCard({ owner }: { owner: string }) {
         </span>
       </div>
       <p className="mt-1 text-[13px] leading-relaxed text-slate">
-        The operator matches payments to invoices and sends refunds. It cannot withdraw, create invoices or change the owner.
+        Landfall's service matches payments to invoices and can send extra money back. It can never withdraw, create invoices or change the owner.
       </p>
       <p className="mt-3 break-all font-mono text-[11.5px] leading-relaxed text-slate">{wanted}</p>
       {current !== undefined && !active ? (

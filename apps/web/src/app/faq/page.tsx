@@ -29,7 +29,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
       ],
       [
         "My exchange doesn't support W addresses yet. What now?",
-        "Use a wallet that supports Protocol 30, pay through CCTP from another chain, or connect Freighter and pay directly. Support for W addresses is spreading after the Protocol 30 upgrade.",
+        "Use a wallet that supports Protocol 30, pay through CCTP from another chain, or connect Varial (formerly Freighter) and pay directly. Support for W addresses is spreading after the Protocol 30 upgrade.",
       ],
     ],
   },

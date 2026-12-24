@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Desk } from "@/components/desk";
 import { Container, Eyebrow, TwoTone } from "@/components/ui";
-import { ContractLink, NetworkLabel } from "@/components/network-gate";
+import { BusinessSwitch, ContractLink, NetworkLabel } from "@/components/network-gate";
 
 export const metadata: Metadata = {
   title: "Desk",
@@ -18,11 +18,14 @@ export default function DeskPage() {
             <TwoTone
               as="h1"
               className="mt-4 text-[34px] sm:text-[46px]"
-              strong="Receivables, live."
-              muted="Straight from the contract."
+              strong="Your invoices, live."
+              muted="Who paid, and who hasn't."
             />
           </div>
-          <ContractLink className="self-start break-all rounded-full border border-line bg-white px-4 py-2 font-mono text-[12px] text-slate hover:text-ink md:self-auto" />
+          <div className="flex flex-col gap-3 md:items-end">
+            <BusinessSwitch />
+            <ContractLink short className="self-start break-all rounded-full border border-line bg-white px-4 py-2 font-mono text-[12px] text-slate hover:text-ink md:self-auto" />
+          </div>
         </div>
         <div className="mt-10">
           <Desk />

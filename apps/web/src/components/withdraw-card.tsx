@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { activeNetwork as net } from "@/lib/hooks";
+import { activeNetwork as net, refreshContract } from "@/lib/hooks";
 import { usdc } from "@/lib/stellar";
 import { shortAddr } from "@/lib/strkey";
-import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@/lib/wallet";
+import { acceptUsdc, connectWallet, signAndSend, toStroops, type TxStep } from "@/lib/wallet";
 
 /** Owner-only: moves settled USDC from the contract to the owner's own wallet. */
 export function WithdrawCard({ owner, available }: { owner: string; available: bigint }) {
@@ -21,9 +21,11 @@ export function WithdrawCard({ owner, available }: { owner: string; available: b
       const value = toStroops(amount);
       if (value <= 0n) throw new Error("Enter an amount above zero.");
       if (value > available) throw new Error(`Only ${usdc(available, 7)} USDC is available to withdraw.`);
-      const addr = await connectFreighter(net);
-      if (addr !== owner) throw new Error(`Switch Freighter to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
-      const h = await invokeWithFreighter(
+      const addr = await connectWallet(net);
+      if (addr !== owner) throw new Error(`Switch your wallet to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
+      setStep("building");
+      await acceptUsdc(net, addr);
+      const { hash: h } = await signAndSend(
         net,
         addr,
         net.landfall!,
@@ -33,6 +35,7 @@ export function WithdrawCard({ owner, available }: { owner: string; available: b
       );
       setHash(h);
       setAmount("");
+      refreshContract();
       setMsg(`Sent to ${shortAddr(owner, 5, 5)}. The balance above updates in a few seconds.`);
     } catch (e) {
       setStep(null);
@@ -44,7 +47,7 @@ export function WithdrawCard({ owner, available }: { owner: string; available: b
     <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
       <h3 className="text-[15px] font-semibold text-ink">Withdraw</h3>
       <p className="mt-1 text-[13px] leading-relaxed text-slate">
-        Sends settled USDC to the owner wallet {shortAddr(owner, 5, 5)}. Overpayments stay reserved for refunds.
+        Moves your money to the owner&apos;s own wallet, {shortAddr(owner, 5, 5)}. Extra money from customers stays put until you send it back.
       </p>
       <div className="mt-4 flex gap-2">
         <input
@@ -70,7 +73,7 @@ export function WithdrawCard({ owner, available }: { owner: string; available: b
         disabled={busy || available === 0n}
         className="mt-2.5 h-10 w-full rounded-full bg-ink px-4 text-[13.5px] font-medium text-white disabled:opacity-50"
       >
-        {busy ? "Working…" : available === 0n ? "Nothing to withdraw yet" : "Withdraw to owner"}
+        {busy ? "Working…" : available === 0n ? "Nothing to withdraw yet" : "Withdraw to my wallet"}
       </button>
       {msg ? (
         <p className="mt-3 text-[12.5px] text-slate" role="status">

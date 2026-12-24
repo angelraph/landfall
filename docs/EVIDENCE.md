@@ -167,3 +167,57 @@ The published commands were run on 24 December to check they work. The local bui
 |---|---|
 | Deploy a fresh contract `CARVOHKU6H7UAI3GBHODK6ZNEZTNCTF43YVFJXN2Y3UOHX6T5AYQV4YD` | `0e92eb5777abe1b0acda31974ead6139e39752e8a2b5296697f301ec774651a6` |
 | `create_invoice`: 25 USDC, returned id 1 | `746adcce6c1b0a791c2b559f73c5c2777fb7afa766d47852c01b4b065dd39983` |
+
+## Any business can open an account (24 December, testnet)
+
+`contracts/landfall-factory` opens a separate Landfall contract for each owner, from the same wasm as mainnet (`5565240c...`). `DepotFactoryV4` gives every business its own deposit addresses from one factory per chain.
+
+| Chain | What | Tx |
+|---|---|---|
+| Stellar | `landfall-factory` deployed at `CAIPV4PN5N5IRYGMV3EP5ADDFBYCLBQ2QB3I3ABXLIXDFPOMRSH4YHWY` | `13be52225d3f71b7d60bd35a6abd52b8ae3700f5ec2ff10b1cb79e62eb3f64a4` |
+| Base Sepolia | `DepotFactoryV4` deployed at `0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c` | `0xad60dd0800a34dd7617ffd67197ffb6da650d49d8897bf60cb1bef1ac7531333` |
+| Arbitrum Sepolia | The same factory, at the same address | `0x96dee82adf577e3b0b4ecf2b761f609003e6932849cb545257a138a63b393400` |
+| Base Sepolia | 30 test USDC to the hosted test wallet `0x7e823f16E619efFBEb888BFC3d1763A8ed1C4830` | `0x2912743fa4ab510e4a63228526928a7f145d5a4d13ac544320451a35ad240d70` |
+| Stellar | `set_operator`: the project's testnet contract now uses the hosted service | `7429c022810bcaddd13ae8c6bbcb10cd53c9ecd4c44eb46fe26291680b1e384a` |
+
+## Settlement without anyone's computer: two businesses, hosted service only (24 December, testnet)
+
+Ann's contract is `CDNIJDP7VTRFBV662ZO6M5NS55XQMYMM573YTIBOJRHQMBHUGGG3SHGL`, Bob's is `CAIHFLMOP2UIOS7LENTWA6XJI5NYQ6575B3O7OQGPZFPMGHQ7IJHPKKZ`. Each customer payment is a plain USDC transfer on Base Sepolia to the invoice's own address. Everything after it was done by the site's API routes; the relayer was not running on testnet.
+
+| What | Tx |
+|---|---|
+| Ann opens her account (one signature) | `b1ef8307815a7983843eaee669333aa8036c4156bb2749849decb5581b6249cc` |
+| Bob opens his account | `1e1671a482406ad811751d21a4316cc41b09cbc211e34fc4c35fb06f5c4d5e04` |
+| Ann #1 (0.10): customer sends 0.15 | `0x97b94922477b2f0ca548ad4ab2ac422a7c9e740c3e5a548c1ed7acfed56a310e` |
+| Ann #1 credited, once, with two tabs asking at the same time | `51ad58be0bcf3869b0b11feee3a6651da7d569c09f01a7faf96c748aabb8ae4f` |
+| Ann sends back the extra 0.049981 | `1854e8ae603f3b71c4876a4f5facf5eaf4ae48a3d6ab01c882abf23dba56aa5b` |
+| It arrives on Base Sepolia | `0x66caf8323df931398aed81a5e814aaaa39f843334b495172bc843ed31260b96f` |
+| Ann withdraws 0.01 | `46f9b93258a9c034c2fc86292daf1c194ff8bb4897d136a8fdf5bd8f3bb724ef` |
+| Bob #1 (0.20): customer sends 0.25 | `0x7a35575d10082fbb79543c734847979e5089624a00e66318fbdb29bc552ba514` |
+| Bob #1 credited | `874090930425c57684180cd22eea31090d410d13da81bd10ce67b478a3322d19` |
+| Ann #2 and Bob #2 paid at the same moment: customer sends 0.20 | `0x87afbaa60c9eb64bab9fa0cd66c73eb0bc19321608cc4e9b4ae738c1115b0b5f` |
+| ... and 0.17 | `0x1aa3e41cc7033fb1d2bfead167a5b4df3860f4ddc9b533575e37561b9fec7174` |
+| Ann #2 credited 22 s after the payment | `ac41eafea9d410e5af7d28feb89224c3d19ae881e6fac3fe0ce83aae4b00e696` |
+| Bob #2 credited 25 s after the payment | `46fbda9e627be805ece9ca062fc6b263a080b857af8633b7e6dc1d5964cc58d5` |
+| Bob #3, on the live site: customer sends 0.15, then the page is closed | `0xed7a4005dd19be6c7d3f896991f31dd2308d8ebe85c559bccbacc3390d46a12b` |
+| Bob #3 finished by the scheduled sweep (`/api/sweep`) | `e578c167796347f4adfdaa91eaaf2910061964c3a405ac6dc7d4ab36a5fd06ad` |
+
+Isolation: with Ann's contract, Bob's refund call failed with `Error(Contract, #15)` (not authorised), and his withdrawal could not be signed because it needs Ann's key.
+
+Bug found and fixed here: the first version of the demo customer only remembered its last hour of payments, and paid Bob #1 a second time (`0xb3657421a97cb4b09516010c8b5399034054f3c3089ff991e48249647b6400c7`, credited as extra money in `d15d857b7adae8a89889bd98367093a997fcf75e88b9a4b8c1d7a4a88de1d642`). It now checks a full day for the exact invoice.
+
+## /try in a browser with no wallet (24 December, testnet)
+
+"Amara Studio", contract `CDEL7GMY3BOTK76YNF2ZAZBOKWWC47R5R4XIGTYQHFIM67NSUUBZNI7Y`.
+
+| Step on the page | Tx |
+|---|---|
+| Your business account | `afb3a4d7913076cb56ea68a2bb1abd48e671e195f86cd79d6a96f1e8c7dfdada` |
+| Your invoice (0.25) | `2f8f8327ccc5069daba3f9b975d3390dbd512016906ba34fc2b44a357250ab86` |
+| Customer sent 0.30 on Base | `0x6862b21d4fb1547725c409a739532eaa116d1133d7b1452a4c0e5c8fd5517e0e` |
+| Crossing to Stellar | `0xa4f00b66015eeff77efbd5955f5e6c1e0c93397579034dcd2dd3fd58a3272dd3` |
+| Invoice paid | `fee092e6a5f16e971f2302f82f1817c130a5506da0dd3831e30bcd589a4092d5` |
+| Extra money sent back, from Stellar | `0c2b3cbf9ecdb787bd3ec3f5b8479d52091881066fe409ef06ec3c74861c20a8` |
+| Extra money arrived on Base | `0x83e88e855ad98e02bf0feef852aec8be9ea8513f6c1b13d39ed6d4af3907b6c2` |
+| Invoice #2 (0.40), from Desk: a plain transfer of 0.41 on **Arbitrum Sepolia**, noticed by the open pay page | `0x8c9faa80679721c93ce2ee307768c73083a8ca825d9216384eafe8f9ea5169d5` |
+| ... and moved to Stellar | `0x3052c8a05ca72cfdc0d96ed9fe47455c523c74ec24103a3fa27d5a0d7beb3082` |

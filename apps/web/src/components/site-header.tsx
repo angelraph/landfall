@@ -7,6 +7,7 @@ import { Logo } from "./logo";
 import { NetworkSwitch } from "./network-gate";
 
 export const NAV = [
+  { href: "/try", label: "Try it" },
   { href: "/product", label: "Product" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/use-cases", label: "Use cases" },
@@ -47,7 +48,7 @@ export function SiteHeader() {
         </Link>
 
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main">
-          {NAV.map((n) => {
+          {NAV.filter((n) => n.href !== "/try").map((n) => {
             const active = pathname === n.href;
             return (
               <Link
@@ -79,10 +80,10 @@ export function SiteHeader() {
             Desk
           </Link>
           <Link
-            href="/pay"
+            href="/try"
             className="whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-white transition-transform hover:-translate-y-px hover:bg-navy-700"
           >
-            Pay
+            Try it now
           </Link>
         </div>
 
@@ -114,7 +115,7 @@ export function SiteHeader() {
         }`}
       >
         <nav className="flex flex-col divide-y divide-line border-y border-line" aria-label="Mobile">
-          {[...NAV, { href: "/compare", label: "Compare" }, { href: "/integrate", label: "Integrate" }, { href: "/desk", label: "Desk" }, { href: "/changelog", label: "Changelog" }, { href: "/about", label: "About" }].map((n) => (
+          {[...NAV, { href: "/compare", label: "Compare" }, { href: "/integrate", label: "Integrate" }, { href: "/desk", label: "Desk" }, { href: "/pay", label: "Pay an invoice" }, { href: "/changelog", label: "Changelog" }, { href: "/about", label: "About" }].map((n) => (
             <Link
               key={n.href}
               href={n.href}
@@ -129,11 +130,11 @@ export function SiteHeader() {
           ))}
         </nav>
         <Link
-          href="/pay"
+          href="/try"
           onClick={() => setOpen(false)}
           className="mt-6 flex h-12 items-center justify-center rounded-full bg-ink text-[15px] font-medium text-white"
         >
-          Pay an invoice
+          Try it now
         </Link>
       </div>
     </header>

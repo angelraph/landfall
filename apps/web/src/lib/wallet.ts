@@ -1,75 +1,132 @@
 "use client";
 
 /**
- * Freighter wallet integration: connect, then sign and submit real Soroban calls to Landfall.
- * Nothing here holds keys; the wallet signs.
+ * Signing. A visitor's own wallet (Varial, formerly Freighter) signs, unless the account is a trial business
+ * made in this browser on testnet, whose test key signs here.
  */
+import { myBusinesses } from "./business";
 import type { NetworkConfig } from "./config";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
 
-export async function connectFreighter(net: NetworkConfig): Promise<string> {
+export const WALLET = "Varial (formerly Freighter)";
+
+const trialKey = (net: NetworkConfig, match: (b: { account: string; owner: string }) => boolean) =>
+  net.id === "testnet" ? myBusinesses().find(match) : undefined;
+
+/** The account that will sign: the trial business's owner when one is open, otherwise the visitor's wallet. */
+export async function connectWallet(net: NetworkConfig): Promise<string> {
+  const trial = trialKey(net, (b) => b.account === net.landfall);
+  return trial ? trial.owner : connectExtension(net);
+}
+
+/** Always the visitor's own wallet, for paying. */
+export async function connectExtension(net: NetworkConfig): Promise<string> {
   const f = await import("@stellar/freighter-api");
   const c = await f.isConnected();
-  if (!c.isConnected) {
-    throw new Error("Freighter is not installed. Get it at freighter.app, or pay with the W address instead.");
-  }
+  if (!c.isConnected) throw new Error(`No Stellar wallet found in this browser. Install ${WALLET}, or send to the address instead.`);
   const acc = await f.requestAccess();
   if (acc.error) throw new Error(String(acc.error.message ?? acc.error));
   const n = await f.getNetwork();
   if (!n.error && n.networkPassphrase && n.networkPassphrase !== net.passphrase) {
-    throw new Error(`Switch Freighter to ${net.label} and try again.`);
+    throw new Error(`Switch your wallet to ${net.label} and try again.`);
   }
   return acc.address;
 }
 
 export type TxStep = "building" | "signing" | "submitting" | "confirming" | "done";
 
-/** Build, simulate, sign with Freighter, submit and wait. Returns the tx hash. */
-export async function invokeWithFreighter(
+/** Contract errors a person can act on (contracts/landfall/src/types.rs). */
+const REASONS: Record<number, string> = {
+  1: "That invoice does not exist.",
+  2: "That amount is not valid.",
+  3: "This invoice can't take a payment any more.",
+  6: "That is more than is available.",
+  8: "There is no extra money to send back on this invoice.",
+  9: "This payment came without a return address, so choose where to send the extra.",
+  15: "Only the owner of this business can do that.",
+};
+function explain(e: unknown): Error {
+  const m = e instanceof Error ? e.message : String(e);
+  const code = m.match(/Error\(Contract, #(\d+)\)/)?.[1];
+  return new Error((code && REASONS[Number(code)]) || (m.length > 200 ? "Stellar refused this transaction. Nothing was sent." : m));
+}
+
+/** Build, simulate, sign, submit and wait. Returns the transaction hash and what the contract returned. */
+export async function signAndSend(
   net: NetworkConfig,
   source: string,
   contractId: string,
   method: string,
   args: (base: Any) => Any[],
   onStep?: (s: TxStep) => void,
-): Promise<string> {
-  const [base, rpc, f] = await Promise.all([
-    import("@stellar/stellar-sdk/base"),
-    import("@stellar/stellar-sdk/rpc"),
-    import("@stellar/freighter-api"),
-  ]);
+  secret?: string,
+): Promise<{ hash: string; value: Any }> {
+  const [base, rpc] = await Promise.all([import("@stellar/stellar-sdk/base"), import("@stellar/stellar-sdk/rpc")]);
   const server = new rpc.Server(net.rpc);
   onStep?.("building");
-  const account = await server.getAccount(source);
-  const tx = new base.TransactionBuilder(account, { fee: "1000000", networkPassphrase: net.passphrase })
-    .addOperation(new base.Contract(contractId).call(method, ...args(base)))
+  let prepared: Any;
+  try {
+    const account = await server.getAccount(source);
+    const tx = new base.TransactionBuilder(account, { fee: "1000000", networkPassphrase: net.passphrase })
+      .addOperation(new base.Contract(contractId).call(method, ...args(base)))
+      .setTimeout(120)
+      .build();
+    prepared = await server.prepareTransaction(tx);
+  } catch (e) {
+    throw explain(e);
+  }
+
+  return signAndSubmit(net, source, prepared, server, onStep, secret);
+}
+
+/** Make sure an account can hold USDC, which Stellar asks each classic account to accept once. */
+export async function acceptUsdc(net: NetworkConfig, account: string): Promise<void> {
+  const r = await fetch(`${net.horizon}/accounts/${account}`);
+  if (!r.ok) throw new Error("This wallet's account isn't open on Stellar yet. It needs a small amount of XLM first.");
+  const { balances } = (await r.json()) as { balances: { asset_code?: string; asset_issuer?: string }[] };
+  if (balances.some((b) => b.asset_code === "USDC" && b.asset_issuer === net.usdcIssuer)) return;
+  const [base, rpc] = await Promise.all([import("@stellar/stellar-sdk/base"), import("@stellar/stellar-sdk/rpc")]);
+  const server = new rpc.Server(net.rpc);
+  const tx = new base.TransactionBuilder(await server.getAccount(account), { fee: "100000", networkPassphrase: net.passphrase })
+    .addOperation(base.Operation.changeTrust({ asset: new base.Asset("USDC", net.usdcIssuer) }))
     .setTimeout(120)
     .build();
-  const prepared = await server.prepareTransaction(tx);
+  await signAndSubmit(net, account, tx, server);
+}
+
+async function signAndSubmit(net: NetworkConfig, source: string, tx: Any, server: Any, onStep?: (s: TxStep) => void, secret?: string) {
+  const base = await import("@stellar/stellar-sdk/base");
   onStep?.("signing");
-  const signed = await f.signTransaction(prepared.toXDR(), { networkPassphrase: net.passphrase, address: source });
-  if (signed.error) throw new Error(String(signed.error.message ?? signed.error));
+  const key = secret ?? trialKey(net, (b) => b.owner === source)?.secret;
+  let ready: Any = tx;
+  if (key) {
+    tx.sign(base.Keypair.fromSecret(key));
+  } else {
+    const f = await import("@stellar/freighter-api");
+    const signed = await f.signTransaction(tx.toXDR(), { networkPassphrase: net.passphrase, address: source });
+    if (signed.error) throw new Error(String(signed.error.message ?? signed.error));
+    ready = base.TransactionBuilder.fromXDR(signed.signedTxXdr, net.passphrase);
+  }
+
   onStep?.("submitting");
-  const ready = base.TransactionBuilder.fromXDR(signed.signedTxXdr, net.passphrase);
   const sent: Any = await server.sendTransaction(ready);
   if (sent.status === "ERROR") throw new Error("The network rejected the transaction.");
   onStep?.("confirming");
   const hash: string = sent.hash;
-  for (let i = 0; i < 30; i++) {
-    await new Promise((r) => setTimeout(r, 1500));
-    const g: Any = await server.getTransaction(hash);
+  for (let i = 0; i < 45; i++) {
+    await new Promise((r) => setTimeout(r, 1000));
+    const g: Any = await server.getTransaction(hash).catch(() => ({ status: "NOT_FOUND" }));
     if (g.status === "SUCCESS") {
       onStep?.("done");
-      return hash;
+      return { hash, value: g.returnValue ? base.scValToNative(g.returnValue) : null };
     }
     if (g.status === "FAILED") throw new Error(`Transaction failed on-chain (${hash.slice(0, 10)}…).`);
   }
   throw new Error("Timed out waiting for confirmation.");
 }
-
-/** Convert a decimal USDC string to 7-decimal stroops. */
+/** Convert a decimal USDC string to 7-decimal units. */
 export function toStroops(v: string): bigint {
   const [w, f = ""] = v.trim().split(".");
   if (!/^\d+$/.test(w || "0") || !/^\d*$/.test(f)) throw new Error("Enter a valid amount");

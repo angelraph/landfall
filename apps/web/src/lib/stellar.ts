@@ -268,8 +268,8 @@ export function eventLabel(name: string): string {
     invoice_created: "Invoice created",
     invoice_voided: "Invoice voided",
     payment_credited: "Payment credited",
-    cctp_settled: "Cross-chain settlement",
-    surplus_refunded: "Surplus refunded",
+    cctp_settled: "Arrived from another network",
+    surplus_refunded: "Extra sent back",
     withdrawn: "Withdrawal",
     operator_set: "Operator changed",
   };

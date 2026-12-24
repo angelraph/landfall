@@ -4,7 +4,7 @@ import { Container, Eyebrow, TwoTone } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Pay an invoice",
-  description: "Pay a Landfall invoice from any Stellar wallet, an exchange, Freighter, or another chain through Circle CCTP.",
+  description: "Pay an invoice in digital dollars (USDC) from an exchange, a wallet on Base or Arbitrum, or a Stellar wallet.",
 };
 
 export default function PayPage() {
@@ -16,7 +16,7 @@ export default function PayPage() {
           as="h1"
           className="mt-4 text-[34px] sm:text-[46px]"
           strong="Pay an invoice."
-          muted="From wherever your USDC is."
+          muted="From wherever your dollars are."
         />
         <div className="mt-10">
           <PayPanel />

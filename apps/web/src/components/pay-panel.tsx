@@ -1,17 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
-import { activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { contractBytes32, encodeHook } from "@/lib/cctp";
+import type { DepotChain } from "@/lib/config";
+import { depotAddress, evmUsdcBalance, isEvmAddress } from "@/lib/depot";
+import { payFromEvmWallet } from "@/lib/evm-wallet";
+import { activeAccount, activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
+import { useVerifiedWords } from "@/lib/invoice-link";
+import { settle, type Progress } from "@/lib/progress";
 import { readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
-import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@/lib/wallet";
-import { contractBytes32, encodeHook } from "@/lib/cctp";
-import { SOURCE_CHAINS } from "@/lib/config";
-import { depotAddress, evmUsdcBalance, isEvmAddress } from "@/lib/depot";
-import { Check, StatusPill } from "./ui";
+import { WALLET, connectExtension, signAndSend, type TxStep } from "@/lib/wallet";
+import { ArrowRight, Check, StatusPill } from "./ui";
 
-type Tab = "w" | "base" | "wallet" | "cctp";
+/** Where the payer's money is. */
+type Place = "app" | "wallet" | "stellar";
 
 function Copy({ text, label = "Copy" }: { text: string; label?: string }) {
   const [ok, setOk] = useState(false);
@@ -24,7 +28,7 @@ function Copy({ text, label = "Copy" }: { text: string; label?: string }) {
           setTimeout(() => setOk(false), 1400);
         });
       }}
-      className="shrink-0 rounded-full border border-line bg-white px-3.5 py-2 text-[12px] font-medium text-ink hover:bg-mist sm:py-1"
+      className="h-9 shrink-0 rounded-full border border-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-white/60"
     >
       {ok ? "Copied" : label}
     </button>
@@ -46,232 +50,392 @@ function Qr({ value }: { value: string }) {
   }, [value]);
   return (
     <div
-      className="aspect-square w-full max-w-[180px] rounded-xl bg-white p-3 ring-1 ring-line [&_svg]:h-full [&_svg]:w-full"
+      role="img"
+      aria-label="QR code of the address"
+      className="aspect-square w-[156px] shrink-0 rounded-xl bg-white p-3 ring-1 ring-line [&_svg]:h-full [&_svg]:w-full"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   );
 }
 
 const STEP_LABEL: Record<TxStep, string> = {
-  building: "Simulating the call…",
-  signing: "Confirm in Freighter…",
-  submitting: "Submitting to Stellar…",
-  confirming: "Waiting for the ledger…",
-  done: "Settled",
+  building: "Preparing the payment…",
+  signing: "Approve it in your wallet…",
+  submitting: "Sending…",
+  confirming: "Confirming…",
+  done: "Payment sent",
 };
+
+/** One of the three things a payer needs to know. */
+function Part({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+  return (
+    <section className="border-t border-line pt-6 first:border-0 first:pt-0">
+      <h3 className="flex items-center gap-3 text-[15px] font-semibold text-ink">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-ink text-[12px] font-medium text-white">{n}</span>
+        {title}
+      </h3>
+      <div className="mt-3 sm:pl-9">{children}</div>
+    </section>
+  );
+}
+
+function AddressBox({ label, address, problem }: { label: string; address: string | null; problem?: string | null }) {
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl bg-mist p-4 sm:flex-row sm:items-center">
+      <div className="min-w-0 flex-1">
+        <p className="text-[12.5px] text-slate">{label}</p>
+        <p className={`mt-1.5 break-all font-mono text-[14px] leading-relaxed ${problem ? "text-rose" : "text-ink"}`}>
+          {problem ?? address ?? "Getting the address…"}
+        </p>
+        {address ? (
+          <div className="mt-3">
+            <Copy text={address} label="Copy address" />
+          </div>
+        ) : null}
+      </div>
+      {address ? <Qr value={address} /> : null}
+    </div>
+  );
+}
+
+function Details({ rows, children }: { rows: [string, string][]; children: ReactNode }) {
+  return (
+    <details className="group mt-8 rounded-2xl border border-line">
+      <summary className="cursor-pointer list-none px-5 py-3.5 text-[13.5px] font-medium text-slate hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span className="mr-2 inline-block transition-transform group-open:rotate-90">›</span>Technical details
+      </summary>
+      <div className="border-t border-line px-5 py-4">
+        <div className="text-[13px] leading-relaxed text-slate">{children}</div>
+        <dl className="mt-4 divide-y divide-line border-y border-line">
+          {rows.map(([k, v]) => (
+            <div key={k} className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-4">
+              <dt className="w-44 shrink-0 text-[12.5px] text-slate">{k}</dt>
+              <dd className="min-w-0 flex-1 break-all font-mono text-[12px] text-ink">{v}</dd>
+              {/^0x|^[CW][A-Z2-7]{50}/.test(v) ? <Copy text={v} /> : null}
+            </div>
+          ))}
+        </dl>
+      </div>
+    </details>
+  );
+}
+
+/** Rounded up to the next cent, with Circle's transfer fee (about 0.013%) covered. */
+function crossChainAmount(due: bigint): string {
+  if (due <= 0n) return "0.00";
+  const cents = (due + due / 5000n + 99_999n) / 100_000n;
+  return `${cents / 100n}.${String(cents % 100n).padStart(2, "0")}`;
+}
 
 export function PayPanel() {
   const q = useQueryParam("id");
   const [idInput, setIdInput] = useState("");
-  /** The invoice a W-address transfer was just sent to. */
-  const [sentW, setSentW] = useState<number | null>(null);
   const [id, setId] = useState<number | null>(null);
   const [inv, setInv] = useState<InvoiceView | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [tab, setTab] = useState<Tab>("w");
-
-  const [addr, setAddr] = useState<string | null>(null);
-  const [amount, setAmount] = useState("");
-  const [step, setStep] = useState<TxStep | null>(null);
-  const [txErr, setTxErr] = useState<string | null>(null);
-  const [txHash, setTxHash] = useState<string | null>(null);
-
-  const [chain, setChain] = useState<number>(6);
+  const [place, setPlace] = useState<Place | null>(null);
+  const [chainName, setChainName] = useState<string | null>(null);
   const [refundTo, setRefundTo] = useState("");
   const [depot, setDepot] = useState<string | null>(null);
-  const [depotBals, setDepotBals] = useState<Record<string, bigint | null>>({});
   const [depotErr, setDepotErr] = useState<string | null>(null);
-  const liveChains = net.depot ? net.depot.chains.filter((c) => c.live) : [];
 
-  useEffect(() => {
-    if (tab !== "base" || !id || !net.depot) return;
-    const d = net.depot;
-    const chains = d.chains.filter((c) => c.live);
-    let live = true;
-    let timer: ReturnType<typeof setInterval> | undefined;
-    setDepot(null);
-    setDepotBals({});
-    setDepotErr(null);
-    if (refundTo && !isEvmAddress(refundTo) || chains.length === 0) return;
-    // The factory has one address everywhere, so any live chain gives the deposit address for all of them.
-    depotAddress(net, chains[0], id, refundTo)
-      .then(async (a) => {
-        if (!live) return;
-        setDepot(a);
-        const poll = () =>
-          Promise.all(
-            chains.map((c) =>
-              evmUsdcBalance(c, a)
-                .then((b) => live && setDepotBals((m) => ({ ...m, [c.name]: b })))
-                .catch(() => {}),
-            ),
-          );
-        await poll();
-        timer = setInterval(poll, 8000);
-      })
-      .catch(() => live && setDepotErr(`Could not reach ${chains[0].name}. Try again in a moment.`));
-    return () => {
-      live = false;
-      if (timer) clearInterval(timer);
-    };
-  }, [tab, id, refundTo]);
+  const [step, setStep] = useState<TxStep | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [txErr, setTxErr] = useState<string | null>(null);
+  const [tx, setTx] = useState<{ url: string } | null>(null);
+  /** The payer has sent something, or money was seen at the address: watch until it is credited. */
+  const [watching, setWatching] = useState(false);
+  const [progress, setProgress] = useState<Progress | null>(null);
+
+  const words = useVerifiedWords(inv?.reference);
+  const chains = net.depot ? net.depot.chains.filter((c) => c.live) : [];
+  const chain: DepotChain | undefined = chains.find((c) => c.name === chainName) ?? chains[0];
+  const test = net.id === "testnet";
 
   useEffect(() => {
     if (q === undefined) return;
-    const n = q ? Number(q) : 2;
-    if (Number.isInteger(n) && n > 0) {
+    const n = q ? Number(q) : activeAccount() ? null : 2;
+    if (n && Number.isInteger(n) && n > 0) {
       setId(n);
       setIdInput(String(n));
     }
   }, [q]);
 
   const load = useCallback(async (n: number) => {
-    setLoading(true);
     setErr(null);
     try {
-      const v = await readInvoice(net, n);
-      setInv(v);
-      const due = v.amount - v.applied;
-      setAmount(due > 0n ? usdc(due, 2).replace(/,/g, "") : "");
+      setInv(await readInvoice(net, n));
     } catch {
       setInv(null);
-      setErr(`Invoice #${n} was not found on ${net.label.toLowerCase()}.`);
-    } finally {
-      setLoading(false);
+      setErr(`We couldn't find invoice ${n} on ${net.label.toLowerCase()}. Check the link you were sent.`);
     }
   }, []);
-
   useEffect(() => {
-    if (id) load(id);
+    if (id) void load(id);
   }, [id, load]);
 
-  const w = id ? invoiceWAddress(net.landfall!, id) : "";
   const due = inv ? inv.amount - inv.applied : 0n;
-  const payable = inv && (inv.status === "Open" || inv.status === "Partial");
-  const sep7 = inv
-    ? `web+stellar:pay?destination=${w}&amount=${usdc(due > 0n ? due : 0n, 7).replace(/,/g, "")}&asset_code=USDC&asset_issuer=${net.usdcIssuer}&network_passphrase=${encodeURIComponent(net.passphrase)}`
-    : "";
+  const payable = !!inv && (inv.status === "Open" || inv.status === "Partial");
 
-  async function payWithWallet() {
-    if (!id) return;
+  // The deposit address, and any money waiting there.
+  const goodRefund = place === "wallet" && isEvmAddress(refundTo) ? refundTo : "";
+  const wantDepot = !!place && place !== "stellar";
+  const firstChain = chains[0];
+  useEffect(() => {
+    if (!wantDepot || !id || !firstChain) return;
+    let live = true;
+    let timer: ReturnType<typeof setInterval> | undefined;
+    setDepot(null);
+    setDepotErr(null);
+    depotAddress(net, firstChain, id, goodRefund)
+      .then((a) => {
+        if (!live) return;
+        setDepot(a);
+        const poll = () =>
+          net.depot!.chains
+            .filter((c) => c.live)
+            .forEach((c) =>
+              evmUsdcBalance(c, a)
+                .then((b) => live && b >= 10_000n && setWatching(true))
+                .catch(() => {}),
+            );
+        poll();
+        timer = setInterval(poll, 8000);
+      })
+      .catch(() => live && setDepotErr(`${firstChain.name} did not answer. Please reload in a moment.`));
+    return () => {
+      live = false;
+      clearInterval(timer);
+    };
+  }, [wantDepot, id, goodRefund, firstChain]);
+
+  // While a payment is on its way: ask the hosted service to move it along (testnet), or watch the invoice (mainnet).
+  useEffect(() => {
+    if (!watching || !id || !payable) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      try {
+        if (net.accounts) {
+          const p = await settle({ account: net.landfall!, id, refundTo: goodRefund || undefined });
+          if (alive) setProgress(p);
+        }
+        const v = await readInvoice(net, id);
+        if (alive) setInv(v);
+      } catch {
+        /* a network was busy; ask again */
+      }
+      if (alive) timer = setTimeout(tick, 3500);
+    };
+    void tick();
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [watching, id, payable, goodRefund]);
+
+  // The page gets much shorter when it changes to a status, so bring the status into view.
+  const panel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (watching) panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [watching, payable]);
+
+  const w = id ? invoiceWAddress(net.landfall!, id) : "";
+  const cross = crossChainAmount(due);
+  const exact = usdc(due > 0n ? due : 0n, 7).replace(/,/g, "").replace(/0{1,5}$/, "");
+
+  async function attempt(work: () => Promise<string>) {
     setTxErr(null);
-    setTxHash(null);
+    setTx(null);
+    setBusy(true);
     try {
-      const from = addr ?? (await connectFreighter(net));
-      setAddr(from);
-      const stroops = toStroops(amount);
-      if (stroops <= 0n) throw new Error("Enter an amount above zero.");
-      const hash = await invokeWithFreighter(
+      setTx({ url: await work() });
+      setWatching(true);
+    } catch (e) {
+      setStep(null);
+      setTxErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** One contract call: the invoice updates in the same transaction. */
+  const payStellar = () =>
+    attempt(async () => {
+      const from = await connectExtension(net);
+      const { hash } = await signAndSend(
         net,
         from,
         net.landfall!,
         "pay",
-        (b) => [
-          new b.Address(from).toScVal(),
-          b.nativeToScVal(id, { type: "u64" }),
-          b.nativeToScVal(stroops, { type: "i128" }),
-        ],
+        (b) => [new b.Address(from).toScVal(), b.nativeToScVal(id, { type: "u64" }), b.nativeToScVal(due, { type: "i128" })],
         setStep,
       );
-      setTxHash(hash);
-      load(id);
-    } catch (e) {
-      setStep(null);
-      setTxErr(e instanceof Error ? e.message : String(e));
-    }
-  }
+      return `${net.explorer}/tx/${hash}`;
+    });
 
-  // The W transfer has landed but the invoice isn't credited yet: block a second payment and watch for the credit.
-  const crediting = sentW !== null && sentW === id && !!payable;
-  useEffect(() => {
-    if (!crediting || !id) return;
-    const t = setInterval(() => {
-      readInvoice(net, id)
-        .then(setInv)
-        .catch(() => {});
-    }, 4000);
-    return () => clearInterval(t);
-  }, [crediting, id]);
+  /** A plain transfer from a browser wallet, with that wallet as the address for refunds. */
+  const payEvm = () =>
+    attempt(async () => {
+      const { hash } = await payFromEvmWallet(chain!, cross, async (payer) => {
+        setRefundTo(payer);
+        return depotAddress(net, chain!, id!, payer);
+      });
+      return `${chain!.explorer}/tx/${hash}`;
+    });
 
-  /** A plain USDC transfer to the W address: no Landfall call, so the invoice updates once it is attributed. */
-  async function sendToW() {
-    if (!id) return;
-    setTxErr(null);
-    setTxHash(null);
-    try {
-      const from = addr ?? (await connectFreighter(net));
-      setAddr(from);
-      const hash = await invokeWithFreighter(
-        net,
-        from,
-        net.usdc,
-        "transfer",
-        (b) => [new b.Address(from).toScVal(), new b.Address(w).toScVal(), b.nativeToScVal(due, { type: "i128" })],
-        setStep,
-      );
-      setTxHash(hash);
-      setSentW(id);
-    } catch (e) {
-      setStep(null);
-      setTxErr(e instanceof Error ? e.message : String(e));
-    }
-  }
+  const places: { k: Place; t: string; d: string }[] = [
+    ...(chains.length
+      ? ([
+          { k: "app", t: "In an exchange or app", d: "Such as Coinbase, Binance or any app that can send USDC" },
+          { k: "wallet", t: `In a wallet on ${chains.map((c) => c.short).join(" or ")}`, d: "Such as MetaMask, Rabby or Coinbase Wallet" },
+        ] as const)
+      : []),
+    { k: "stellar", t: "In a Stellar wallet", d: "Such as Varial or Lobstr" },
+  ];
 
-  const txStatus = (
-    <>
-      {step ? (
-        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-line p-4 text-[14px] text-ink">
-          {step === "done" && !crediting ? (
-            <span className="grid h-6 w-6 place-items-center rounded-full bg-teal text-navy-900">
-              <Check className="h-3.5 w-3.5" />
-            </span>
-          ) : (
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-teal" />
-          )}
-          {crediting ? "Payment sent. Crediting the invoice…" : STEP_LABEL[step]}
-          {txHash ? (
-            <a
-              className="ml-auto font-mono text-[12px] text-navy-700 hover:underline"
-              href={`${net.explorer}/tx/${txHash}`}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {txHash.slice(0, 10)}… ↗
-            </a>
-          ) : null}
-        </div>
-      ) : null}
-      {txErr ? <p className="mt-4 text-[13.5px] text-rose">{txErr}</p> : null}
-    </>
+  const stage = progress?.moves.some((m) => m.stage !== "moving") ? 2 : progress?.moves.length ? 1 : 0;
+  const onTheWay = (
+    <div className="rounded-3xl border border-line bg-white p-6 sm:p-9" aria-live="polite">
+      <div className="flex items-center gap-4">
+        <span className="h-9 w-9 animate-spin rounded-full border-[3px] border-line border-t-teal motion-reduce:animate-none" />
+        <h2 className="text-[22px] font-semibold tracking-tight text-ink">
+          {["Looking for your payment", "Your payment is on its way", "Almost there"][stage]}
+        </h2>
+      </div>
+      <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-slate">
+        {stage === 0
+          ? "As soon as the money reaches the address, this page moves on by itself. Exchanges can take a few minutes to send."
+          : "It usually takes under a minute from here. You can close this page: the payment finishes without it."}
+      </p>
+      <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[13.5px] font-medium">
+        {tx ? (
+          <a href={tx.url} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
+            See your transaction ↗
+          </a>
+        ) : null}
+        {progress?.moves[0] ? (
+          <a href={progress.moves[0].moveUrl} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
+            See it moving to Stellar ↗
+          </a>
+        ) : null}
+        {stage === 0 && !tx ? (
+          <button type="button" onClick={() => setWatching(false)} className="text-navy-700 hover:underline">
+            Show the address again
+          </button>
+        ) : null}
+      </div>
+    </div>
   );
 
-  let hook = "";
-  try {
-    hook = id ? encodeHook(id, /^0x[0-9a-fA-F]{40}$/.test(refundTo) ? { domain: chain, evmAddress: refundTo } : undefined) : "";
-  } catch {
-    hook = "";
-  }
-  const recipient = contractBytes32(net.landfall!);
+  const done = inv ? (
+    <div className="rounded-3xl border border-line bg-white p-6 sm:p-9">
+      <div className="flex items-center gap-4">
+        <span className={`grid h-11 w-11 place-items-center rounded-full ${inv.status === "Void" ? "bg-line text-slate" : "bg-teal text-navy-900"}`}>
+          <Check className="h-5 w-5" />
+        </span>
+        <h2 className="text-[24px] font-semibold tracking-tight text-ink">
+          {inv.status === "Void" ? "This invoice was cancelled" : "This invoice is paid"}
+        </h2>
+      </div>
+      <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-slate">
+        {inv.status === "Void"
+          ? "Please don't send money to it. Ask the business for a new invoice."
+          : inv.surplus > 0n
+            ? `${usdc(inv.surplus)} more than the invoice was received. It is kept apart, and the business can send it back.`
+            : "There is nothing more to do. Please don't send money to it again."}
+      </p>
+      <Link href={withNetwork(`/receipt?id=${inv.id}`)} className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-[14.5px] font-medium text-white hover:bg-navy-700">
+        View the receipt <ArrowRight />
+      </Link>
+    </div>
+  ) : null;
+
+  const failure = txErr ? (
+    <p role="alert" className="mt-4 rounded-2xl bg-rose/10 px-4 py-3 text-[13.5px] text-[#a52c40]">
+      {txErr}
+    </p>
+  ) : null;
+  const sentButton = (
+    <button
+      type="button"
+      onClick={() => setWatching(true)}
+      className="mt-4 h-11 rounded-full border border-line px-5 text-[14px] font-medium text-ink hover:bg-mist"
+    >
+      I&apos;ve sent it
+    </button>
+  );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[380px_1fr] [&>*]:min-w-0">
-      {/* Invoice summary */}
+    <div className="grid gap-6 lg:grid-cols-[360px_1fr] [&>*]:min-w-0">
       <aside className="h-fit rounded-3xl border border-line bg-white p-6 lg:sticky lg:top-24">
+        {err ? (
+          <p className="text-[14px] text-rose">{err}</p>
+        ) : inv ? (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] text-slate">Invoice {inv.id}</span>
+              <StatusPill status={inv.status} />
+            </div>
+            {words ? (
+              <div className="mt-5">
+                <p className="break-words text-[18px] font-semibold tracking-tight text-ink">{words.what}</p>
+                <p className="mt-1 break-words text-[14px] text-slate">From {words.from}</p>
+              </div>
+            ) : null}
+            <p className="mt-5 text-[13px] text-slate">{payable ? "To pay" : "Invoice total"}</p>
+            <p className="mt-1 text-[38px] font-semibold tracking-tight text-ink tabular-nums">${usdc(payable ? due : inv.amount)}</p>
+            <p className="text-[12.5px] leading-relaxed text-slate">
+              in digital dollars (USDC), a token designed to be worth one US dollar{test ? ". This is a test invoice: the money has no value" : ""}.
+            </p>
+            {inv.applied > 0n && payable ? (
+              <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-cyan to-teal transition-[width] duration-700"
+                  style={{ width: `${inv.amount > 0n ? Number((inv.applied * 1000n) / inv.amount) / 10 : 0}%` }}
+                />
+              </div>
+            ) : null}
+            <dl className="mt-5 grid grid-cols-2 gap-y-2 border-t border-line pt-4 text-[13px]">
+              {inv.applied > 0n && payable ? (
+                <>
+                  <dt className="text-slate">Already paid</dt>
+                  <dd className="text-right tabular-nums text-ink">${usdc(inv.applied)}</dd>
+                </>
+              ) : null}
+              <dt className="text-slate">Due date</dt>
+              <dd className="text-right text-ink">
+                {inv.due ? new Date(inv.due * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "None"}
+              </dd>
+            </dl>
+            <Link href={withNetwork(`/receipt?id=${inv.id}`)} className="mt-4 inline-block text-[13px] font-medium text-navy-700 hover:underline">
+              Receipt and history →
+            </Link>
+          </>
+        ) : id ? (
+          <div className="space-y-3" aria-label="Loading the invoice">
+            <div className="h-4 w-24 animate-pulse rounded bg-line" />
+            <div className="h-9 w-40 animate-pulse rounded bg-line" />
+            <div className="h-24 w-full animate-pulse rounded bg-line/60" />
+          </div>
+        ) : (
+          <p className="text-[14px] leading-relaxed text-slate">Open the payment link you were sent, or type the invoice number.</p>
+        )}
         <form
-          className="flex gap-2"
+          className="mt-6 flex gap-2 border-t border-line pt-5"
           onSubmit={(e) => {
             e.preventDefault();
             const n = Number(idInput);
-            if (Number.isInteger(n) && n > 0) {
-              if (n !== id && (!step || step === "done")) {
-                setStep(null);
-                setTxHash(null);
-                setTxErr(null);
-              }
-              setId(n);
-              window.history.replaceState(null, "", withNetwork(`/pay?id=${n}`));
-            }
+            if (!Number.isInteger(n) || n < 1 || n === id || busy) return;
+            setPlace(null);
+            setWatching(false);
+            setProgress(null);
+            setTx(null);
+            setTxErr(null);
+            setStep(null);
+            setInv(null);
+            setId(n);
+            window.history.replaceState(null, "", withNetwork(`/pay?id=${n}`));
           }}
         >
           <label className="sr-only" htmlFor="inv">
@@ -282,322 +446,221 @@ export function PayPanel() {
             inputMode="numeric"
             value={idInput}
             onChange={(e) => setIdInput(e.target.value.replace(/\D/g, ""))}
-            placeholder="Invoice #"
-            className="h-10 min-w-0 flex-1 rounded-full border border-line bg-mist px-4 font-mono text-[14px] text-ink outline-none focus:border-navy-700"
+            placeholder="Another invoice number"
+            className="h-10 min-w-0 flex-1 rounded-full border border-line bg-mist px-4 text-[14px] text-ink outline-none focus:border-navy-700"
           />
-          <button className="h-10 rounded-full bg-ink px-4 text-[13.5px] font-medium text-white">Load</button>
+          <button className="h-10 rounded-full border border-line px-4 text-[13.5px] font-medium text-ink hover:bg-mist">Open</button>
         </form>
-
-        <div className="mt-6 min-h-[190px]">
-          {loading && !inv ? (
-            <div className="space-y-3">
-              <div className="h-4 w-24 animate-pulse rounded bg-line" />
-              <div className="h-9 w-40 animate-pulse rounded bg-line" />
-              <div className="h-2 w-full animate-pulse rounded bg-line" />
-            </div>
-          ) : err ? (
-            <p className="text-[14px] text-rose">{err}</p>
-          ) : inv ? (
-            <>
-              <div className="flex items-center justify-between">
-                <span className="font-mono text-[13px] text-slate">Invoice #{String(inv.id).padStart(4, "0")}</span>
-                <StatusPill status={inv.status} />
-              </div>
-              <p className="mt-4 text-[13px] text-slate">Amount due</p>
-              <p className="mt-1 text-[36px] font-semibold tracking-tight text-ink tabular-nums">
-                {usdc(due > 0n ? due : 0n)} <span className="text-[16px] font-medium text-slate">USDC</span>
-              </p>
-              <div className="mt-4 h-2 overflow-hidden rounded-full bg-line">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-cyan to-teal transition-[width] duration-700"
-                  style={{ width: `${inv.amount > 0n ? Number((inv.applied * 1000n) / inv.amount) / 10 : 0}%` }}
-                />
-              </div>
-              <dl className="mt-4 grid grid-cols-2 gap-y-2 text-[13px]">
-                <dt className="text-slate">Invoice total</dt>
-                <dd className="text-right tabular-nums text-ink">{usdc(inv.amount)}</dd>
-                <dt className="text-slate">Received</dt>
-                <dd className="text-right tabular-nums text-ink">{usdc(inv.received)}</dd>
-                {inv.surplus > 0n ? (
-                  <>
-                    <dt className="text-slate">Surplus held</dt>
-                    <dd className="text-right tabular-nums text-ink">{usdc(inv.surplus)}</dd>
-                  </>
-                ) : null}
-                <dt className="text-slate">Due date</dt>
-                <dd className="text-right text-ink">
-                  {inv.due ? new Date(inv.due * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
-                </dd>
-              </dl>
-              <Link href={withNetwork(`/receipt?id=${inv.id}`)} className="mt-5 inline-block text-[13px] font-medium text-navy-700 hover:underline">
-                View receipt and on-chain history →
-              </Link>
-            </>
-          ) : null}
-        </div>
       </aside>
 
-      {/* Methods */}
-      <section className="rounded-3xl border border-line bg-white">
-        <div className="flex gap-1 overflow-x-auto border-b border-line p-2" role="tablist">
-          {(
-            [
-              ["w", "Stellar wallet or exchange"],
-              ...(liveChains.length ? ([["base", liveChains.length > 1 ? "Send from any EVM chain" : `Send on ${liveChains[0].short}`]] as [Tab, string][]) : []),
-              ["wallet", "Connect Freighter"],
-              ["cctp", "From another chain"],
-            ] as [Tab, string][]
-          ).map(([k, l]) => (
-            <button
-              key={k}
-              role="tab"
-              aria-selected={tab === k}
-              onClick={() => setTab(k)}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors ${
-                tab === k ? "bg-ink text-white" : "text-slate hover:bg-mist hover:text-ink"
-              }`}
-            >
-              {l}
-            </button>
-          ))}
-        </div>
+      <div ref={panel} className="scroll-mt-24">
+      {inv && !payable ? (
+        done
+      ) : watching ? (
+        onTheWay
+      ) : (
+        <section className="rounded-3xl border border-line bg-white p-6 sm:p-9">
+          <h2 className="text-[24px] font-semibold tracking-tight text-ink">Where is your money?</h2>
+          <div className="mt-5 grid gap-3 sm:grid-cols-3" role="group" aria-label="Where is your money?">
+            {places.map((p) => (
+              <button
+                key={p.k}
+                type="button"
+                aria-pressed={place === p.k}
+                disabled={!payable || busy}
+                onClick={() => {
+                  setPlace(p.k);
+                  setTxErr(null);
+                }}
+                className={`rounded-2xl border p-4 text-left transition-colors disabled:opacity-60 ${
+                  place === p.k ? "border-teal bg-teal/8 ring-1 ring-teal" : "border-line hover:border-navy-700/40 hover:bg-mist"
+                }`}
+              >
+                <span className="block text-[15px] font-semibold text-ink">{p.t}</span>
+                <span className="mt-1 block text-[12.5px] leading-snug text-slate">{p.d}</span>
+              </button>
+            ))}
+          </div>
 
-        <div className="p-6 sm:p-8">
-          {!payable && inv ? (
-            <div className="mb-6 flex items-center gap-2 rounded-2xl bg-teal/10 px-4 py-3 text-[14px] text-[#067a64]">
-              <Check /> This invoice is {inv.status.toLowerCase()}. New payments to it are held as surplus for refund.
-            </div>
-          ) : null}
-
-          {tab === "w" && id ? (
-            <div className="grid gap-8 md:grid-cols-[1fr_auto]">
-              <div>
-                <h2 className="text-[20px] font-semibold tracking-tight text-ink">Send USDC to this invoice&apos;s own address</h2>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
-                  This W address is the Landfall contract with the invoice number built in (CAP-84). Any wallet or exchange that supports
-                  Protocol 30 can send to it. No memo is needed, and the transfer cannot be confused with another invoice.
-                </p>
-                <div className="mt-5 rounded-2xl bg-mist p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[12px] text-slate">Pay-in address · {net.label}</span>
-                    <Copy text={w} />
-                  </div>
-                  <p className="mt-2 break-all font-mono text-[13px] leading-relaxed text-ink">{w}</p>
-                </div>
-                <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  <div className="rounded-2xl border border-line p-4">
-                    <p className="text-[12px] text-slate">Asset</p>
-                    <p className="mt-1 text-[14px] font-medium text-ink">USDC (Circle)</p>
-                  </div>
-                  <div className="rounded-2xl border border-line p-4">
-                    <p className="text-[12px] text-slate">Memo</p>
-                    <p className="mt-1 text-[14px] font-medium text-ink">None needed</p>
-                  </div>
-                </div>
-                <div className="mt-5 flex flex-wrap gap-2.5">
-                  <button
-                    type="button"
-                    onClick={sendToW}
-                    disabled={!payable || crediting || (!!step && step !== "done")}
-                    className="h-11 rounded-full bg-teal px-5 text-[14px] font-semibold text-navy-900 transition-colors hover:bg-[#3fe3c3] disabled:opacity-60"
-                  >
-                    {crediting ? "Payment sent" : payable ? `Send ${usdc(due, 2)} USDC with Freighter` : "Nothing due"}
-                  </button>
-                  <a
-                    href={sep7}
-                    className="inline-flex h-11 items-center rounded-full border border-line px-5 text-[14px] font-medium text-ink hover:bg-mist"
-                  >
-                    Open in a SEP-7 wallet
-                  </a>
-                </div>
-                {txStatus}
-                <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
-                  The USDC transfer event carries <code className="font-mono">to_muxed_id</code>, the invoice number. The invoice&apos;s
-                  operator reads it and calls <code className="font-mono">attribute</code>, which credits each transfer exactly once. The Landfall relayer does this automatically, usually within seconds.
-                </p>
-              </div>
-              <div className="flex flex-col items-center gap-2 md:pt-12">
-                <Qr value={w} />
-                <span className="text-[11.5px] text-slate">Scan to copy the address</span>
-              </div>
-            </div>
-          ) : null}
-
-          {tab === "base" && id && net.depot && liveChains.length ? (
-            <div className="grid gap-8 md:grid-cols-[1fr_auto]">
-              <div>
-                <h2 className="text-[20px] font-semibold tracking-tight text-ink">One address. Send USDC from any chain listed. That&apos;s all.</h2>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
-                  This address belongs to invoice #{id} alone, and it is <strong className="font-medium text-ink">the same address on every chain below</strong>.
-                  Send USDC to it from any wallet or exchange as an ordinary transfer: no bridge, no contract call, no Stellar account. The
-                  Landfall relayer (or anyone) then moves it through Circle CCTP to the invoice on Stellar, usually within a minute.
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {net.depot.chains.map((c) => (
-                    <span
-                      key={c.name}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12.5px] ${
-                        c.live ? "border-teal/40 bg-teal/10 text-[#067a64]" : "border-line bg-mist text-slate"
-                      }`}
-                      title={c.live ? `Live on ${c.name}` : `Factory not yet deployed on ${c.name}`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${c.live ? "bg-teal" : "bg-slate/50"}`} />
-                      {c.name}
-                      {c.live ? (
-                        <span className="tabular-nums text-ink/80">
-                          · {depotBals[c.name] === undefined || depotBals[c.name] === null ? "…" : (Number(depotBals[c.name]) / 1e6).toFixed(2)} USDC
-                        </span>
-                      ) : (
-                        <span>· soon</span>
-                      )}
-                    </span>
-                  ))}
-                </div>
-                <label className="mt-5 block">
-                  <span className="text-[12.5px] font-medium text-ink">Your EVM address, for refunds (optional)</span>
-                  <input
-                    value={refundTo}
-                    onChange={(e) => setRefundTo(e.target.value.trim())}
-                    placeholder="0x…"
-                    className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 font-mono text-[13px] text-ink outline-none"
-                  />
-                  {refundTo && !isEvmAddress(refundTo) ? (
-                    <span className="mt-1 block text-[12px] text-rose">That is not a valid 0x address.</span>
-                  ) : (
-                    <span className="mt-1 block text-[12px] text-slate">
-                      With it, any overpayment goes back to you on the chain it came from, and you can recover funds yourself before they are
-                      moved. It gives you a different deposit address.
-                    </span>
-                  )}
-                </label>
-                <div className="mt-4 rounded-2xl bg-mist p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="text-[12px] text-slate">Deposit address · USDC only · {liveChains.map((c) => c.short).join(", ")}</span>
-                    {depot ? <Copy text={depot} /> : null}
-                  </div>
-                  <p className="mt-2 break-all font-mono text-[13px] leading-relaxed text-ink">
-                    {depot ?? depotErr ?? (refundTo && !isEvmAddress(refundTo) ? "—" : "Reading from the factory…")}
+          {place && wantDepot && chain ? (
+            <div className="mt-8 space-y-6">
+              {place === "wallet" ? (
+                <div className="rounded-2xl border border-teal/40 bg-teal/8 p-5">
+                  <p className="text-[15px] font-medium text-ink">The quickest way</p>
+                  <p className="mt-1 text-[13.5px] leading-relaxed text-slate">
+                    Your wallet opens with everything filled in. You check it and approve one transfer.
                   </p>
-                  {depot ? (
-                    <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[12px] text-slate">
-                      {liveChains.map((c) => (
-                        <a key={c.name} href={`${c.explorer}/address/${depot}`} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
-                          View on {c.short} explorer
-                        </a>
-                      ))}
-                    </p>
-                  ) : null}
+                  <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={payEvm}
+                      disabled={busy}
+                      className="h-12 rounded-full bg-teal px-6 text-[15px] font-semibold text-navy-900 transition-colors hover:bg-[#3fe3c3] disabled:opacity-60"
+                    >
+                      {busy ? "Check your wallet…" : `Pay $${cross} with my wallet`}
+                    </button>
+                    {chains.length > 1 ? (
+                      <select
+                        aria-label="Network to pay from"
+                        value={chain.name}
+                        onChange={(e) => setChainName(e.target.value)}
+                        className="h-12 rounded-full border border-line bg-white px-4 text-[14px] text-ink outline-none"
+                      >
+                        {chains.map((c) => (
+                          <option key={c.name} value={c.name}>
+                            on {c.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : null}
+                  </div>
+                  {failure}
                 </div>
-                <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
-                  Circle&apos;s fast-transfer fee (about 0.013%) comes out of the amount, so send slightly more than{" "}
-                  {inv ? usdc(due > 0n ? due : 0n, 2) : "the amount due"} USDC; any extra is held as refundable surplus. The address comes from an
-                  immutable, ownerless factory at{" "}
-                  <a href={`${liveChains[0].explorer}/address/${net.depot.factory}`} target="_blank" rel="noreferrer" className="font-mono text-navy-700 hover:underline">
-                    {net.depot.factory.slice(0, 10)}…
-                  </a>{" "}
-                  (the same on every chain) and can only send to Landfall for this invoice.
+              ) : null}
+              <Part n={1} title="How much to send">
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-[24px] font-semibold tracking-tight text-ink tabular-nums">{cross} USDC</p>
+                  <Copy text={cross} label="Copy amount" />
+                </div>
+                <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate">
+                  This covers the invoice and the transfer fee (about 0.02%), rounded up to the next cent.
+                  {place === "app" ? " If your exchange takes its own fee out of the amount, add that on top." : ""}
                 </p>
-              </div>
-              <div className="flex flex-col items-center gap-2 md:pt-12">
-                {depot ? <Qr value={depot} /> : <div className="h-[168px] w-[168px] rounded-2xl bg-mist" />}
-                <span className="text-[11.5px] text-slate">Scan to copy the address</span>
-              </div>
+              </Part>
+              <Part n={2} title="Where to send it">
+                {place === "wallet" ? (
+                  <label className="mb-4 block">
+                    <span className="text-[13.5px] text-ink">Your wallet address, so extra money can come back to you (optional)</span>
+                    <input
+                      value={refundTo}
+                      onChange={(e) => setRefundTo(e.target.value.trim())}
+                      placeholder="0x…"
+                      className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 font-mono text-[13px] text-ink outline-none focus:border-navy-700"
+                    />
+                    <span className={`mt-1.5 block text-[12.5px] ${refundTo && !goodRefund ? "text-rose" : "text-slate"}`}>
+                      {refundTo && !goodRefund ? "That doesn't look like a wallet address yet." : "Fill this in first: it changes the address below."}
+                    </span>
+                  </label>
+                ) : null}
+                <AddressBox label={`This invoice's own address on ${chains.map((c) => c.short).join(" and ")}`} address={refundTo && !goodRefund && place === "wallet" ? null : depot} problem={depotErr} />
+                <ul className="mt-3 space-y-1.5 text-[13.5px] leading-relaxed text-ink">
+                  <li>
+                    <strong className="font-semibold">Coin:</strong> USDC only. Any other coin could be lost.
+                  </li>
+                  <li>
+                    <strong className="font-semibold">Network:</strong> {chains.map((c) => c.name).join(" or ")} only. When{" "}
+                    {place === "app" ? "your exchange asks for a network" : "you send"}, choose {chains.length > 1 ? "one of these" : "this one"}.
+                  </li>
+                  <li>
+                    <strong className="font-semibold">Memo or tag:</strong> leave it empty. The address already belongs to this invoice.
+                  </li>
+                </ul>
+              </Part>
+              <Part n={3} title="What happens next">
+                <p className="text-[13.5px] leading-relaxed text-slate">
+                  This page notices the money by itself, and the invoice is usually marked paid about a minute after it arrives. If you send too
+                  much, the extra is kept apart
+                  {place === "app"
+                    ? " and the business can return it. Exchanges often can't receive returns at the address they send from, so ask the business if that happens."
+                    : " and the business can send it back to you."}
+                </p>
+                {sentButton}
+              </Part>
+              <Details
+                rows={[
+                  ["Deposit address", depot ?? "—"],
+                  ["Factory (same on every chain)", net.depot!.factory],
+                  ["Circle domain of Stellar", String(net.cctp.domain)],
+                  ["mintRecipient", contractBytes32(net.landfall!)],
+                  ["hookData", id ? encodeHook(id, goodRefund ? { domain: 6, evmAddress: goodRefund } : undefined) : "—"],
+                ]}
+              >
+                The deposit address is a CREATE2 contract address worked out from the business&apos;s Landfall contract, the invoice number and the
+                refund address. It is immutable, has no owner and can only send to this invoice. Anyone may flush it into Circle CCTP v2, which burns
+                the USDC there and mints it on Stellar, where the contract credits the amount that really arrived. The hook shown is for Base; it
+                carries domain 3 when the payment comes from Arbitrum. A contract can also skip the address and call{" "}
+                <code className="font-mono">depositForBurnWithHook</code> with these values, using the recipient as the destination caller too.
+              </Details>
             </div>
           ) : null}
 
-          {tab === "wallet" ? (
-            <div className="max-w-xl">
-              <h2 className="text-[20px] font-semibold tracking-tight text-ink">Pay with one signature</h2>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
-                Freighter signs a call to the contract&apos;s <code className="font-mono text-[13px]">pay</code> function. USDC moves
-                from your account to Landfall and the invoice updates in the same transaction.
-              </p>
-              <label className="mt-6 block text-[12.5px] font-medium text-ink" htmlFor="amt">
-                Amount (USDC)
-              </label>
-              <div className="mt-2 flex gap-2">
-                <input
-                  id="amt"
-                  inputMode="decimal"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
-                  className="h-12 min-w-0 flex-1 rounded-full border border-line bg-mist px-5 text-[16px] tabular-nums text-ink outline-none focus:border-navy-700"
-                />
+          {place === "stellar" && id ? (
+            <div className="mt-8 space-y-6">
+              <div className="rounded-2xl border border-teal/40 bg-teal/8 p-5">
+                <p className="text-[15px] font-medium text-ink">Using {WALLET}? Pay with one approval</p>
                 <button
                   type="button"
-                  disabled={!!step && step !== "done"}
-                  onClick={payWithWallet}
-                  className="h-12 rounded-full bg-teal px-6 text-[14.5px] font-semibold text-navy-900 transition-colors hover:bg-[#3fe3c3] disabled:opacity-60"
+                  onClick={payStellar}
+                  disabled={busy}
+                  className="mt-4 h-12 rounded-full bg-teal px-6 text-[15px] font-semibold text-navy-900 transition-colors hover:bg-[#3fe3c3] disabled:opacity-60"
                 >
-                  {addr ? "Pay" : "Connect & pay"}
+                  {busy ? (step ? STEP_LABEL[step] : "Check your wallet…") : `Pay $${usdc(due)} with my wallet`}
                 </button>
+                {failure}
+                {test ? (
+                  <p className="mt-3 text-[12.5px] text-slate">
+                    This needs test USDC, free from{" "}
+                    <a href="https://faucet.circle.com" target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
+                      Circle&apos;s faucet
+                    </a>
+                    .
+                  </p>
+                ) : null}
               </div>
-              {addr ? <p className="mt-2 font-mono text-[12px] text-slate">From {addr.slice(0, 6)}…{addr.slice(-6)}</p> : null}
-              {txStatus}
-              <p className="mt-6 text-[12.5px] leading-relaxed text-slate">
-                {net.id === "mainnet"
-                  ? "This payment uses live USDC. Your Freighter account needs a USDC trustline."
-                  : "You need testnet USDC and a USDC trustline in Freighter. Circle's faucet at faucet.circle.com gives free testnet USDC."}
-              </p>
+              <Part n={1} title="Or send it yourself. How much">
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-[24px] font-semibold tracking-tight text-ink tabular-nums">{exact} USDC</p>
+                  <Copy text={exact} label="Copy amount" />
+                </div>
+              </Part>
+              <Part n={2} title="Where to send it">
+                <AddressBox label="This invoice's own address on Stellar" address={w} />
+                <ul className="mt-3 space-y-1.5 text-[13.5px] leading-relaxed text-ink">
+                  <li>
+                    <strong className="font-semibold">Coin:</strong> USDC only, on {test ? "Stellar's test network" : "Stellar"}.
+                  </li>
+                  <li>
+                    <strong className="font-semibold">Memo:</strong> leave it empty. The invoice number is built into the address.
+                  </li>
+                  <li>
+                    <strong className="font-semibold">If your wallet says the address is not valid:</strong> it doesn&apos;t support this newer kind
+                    yet. Use one of the other options above.
+                  </li>
+                </ul>
+              </Part>
+              <Part n={3} title="What happens next">
+                <p className="text-[13.5px] leading-relaxed text-slate">The invoice is usually marked paid within seconds. This page updates by itself.</p>
+                {sentButton}
+              </Part>
+              <Details
+                rows={[
+                  ["Invoice address (W…)", w],
+                  ["Landfall contract", net.landfall!],
+                  ["USDC contract", net.usdc],
+                ]}
+              >
+                The address is a CAP-84 muxed contract address: the Landfall contract with the invoice number inside. A plain USDC transfer to it emits
+                the number as <code className="font-mono">to_muxed_id</code>; the business&apos;s operator then calls{" "}
+                <code className="font-mono">attribute</code>, which accepts each transfer once. The wallet button calls{" "}
+                <code className="font-mono">pay</code> instead, which credits the invoice in the same transaction.{" "}
+                <a
+                  className="text-navy-700 hover:underline"
+                  href={`web+stellar:pay?destination=${w}&amount=${exact}&asset_code=USDC&asset_issuer=${net.usdcIssuer}&network_passphrase=${encodeURIComponent(net.passphrase)}`}
+                >
+                  Open in a SEP-7 wallet
+                </a>
+              </Details>
             </div>
           ) : null}
 
-          {tab === "cctp" && id ? (
-            <div>
-              <h2 className="text-[20px] font-semibold tracking-tight text-ink">Pay from Base, Ethereum, Arbitrum and more</h2>
-              <p className="mt-2 max-w-2xl text-[14.5px] leading-relaxed text-slate">
-                Burn USDC with Circle CCTP v2 <code className="font-mono text-[13px]">depositForBurnWithHook</code> on your chain. Landfall is
-                both the mint recipient and the destination caller, so only the Landfall contract can complete the transfer, and it credits
-                this invoice in the same step. Anyone can submit the attested message to <code className="font-mono text-[13px]">settle_cctp</code>; the Landfall relayer does it automatically once Circle attests, usually within a minute.
-              </p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <span className="text-[12.5px] font-medium text-ink">Your chain</span>
-                  <select
-                    value={chain}
-                    onChange={(e) => setChain(Number(e.target.value))}
-                    className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 text-[14px] text-ink outline-none"
-                  >
-                    {SOURCE_CHAINS.filter((c) => c.name !== "Solana").map((c) => (
-                      <option key={c.domain} value={c.domain}>
-                        {c.name} (domain {c.domain})
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block">
-                  <span className="text-[12.5px] font-medium text-ink">Refund address on that chain (optional)</span>
-                  <input
-                    value={refundTo}
-                    onChange={(e) => setRefundTo(e.target.value.trim())}
-                    placeholder="0x…"
-                    className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 font-mono text-[13px] text-ink outline-none"
-                  />
-                </label>
-              </div>
-              <div className="mt-6 overflow-hidden rounded-2xl border border-line">
-                {[
-                  ["destinationDomain", String(net.cctp.domain)],
-                  ["mintRecipient", recipient],
-                  ["destinationCaller", recipient],
-                  ["burnToken", "USDC on your chain"],
-                  ["hookData", hook],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex flex-col gap-1 border-b border-line px-4 py-3 last:border-0 sm:flex-row sm:items-center sm:gap-4">
-                    <span className="w-40 shrink-0 font-mono text-[12px] text-slate">{k}</span>
-                    <span className="min-w-0 flex-1 break-all font-mono text-[12px] text-ink">{v}</span>
-                    {v.startsWith("0x") ? <Copy text={v} /> : null}
-                  </div>
-                ))}
-              </div>
-              <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
-                Amounts must be whole multiples of 0.000001 USDC. If you add a refund address, any overpayment can be sent back to it on
-                your chain. Prefer not to call a contract? Use the <button type="button" onClick={() => setTab("base")} className="text-navy-700 hover:underline">deposit address</button> tab.
-              </p>
-            </div>
+          {!place && payable ? (
+            <p className="mt-6 text-[13.5px] leading-relaxed text-slate">
+              Not sure? If you bought USDC on an exchange and haven&apos;t moved it, choose the first one.
+            </p>
           ) : null}
-        </div>
-      </section>
+        </section>
+      )}
+      </div>
     </div>
   );
 }

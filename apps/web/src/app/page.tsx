@@ -35,34 +35,33 @@ export default function Home() {
           <Container className="relative grid items-center gap-10 pb-12 pt-12 sm:pt-16 lg:grid-cols-[1.02fr_1fr] lg:gap-6 lg:pb-16 lg:pt-20">
             <div>
               <Link
-                href="/how-it-works#w-addresses"
+                href="/verify"
                 className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] py-1 pl-1 pr-3 text-[12.5px] text-white/75 transition-colors hover:border-white/25"
               >
-                <span className="rounded-full bg-teal px-2 py-0.5 text-[11px] font-semibold text-navy-900">New</span>
-                Live on Protocol 30: pay an invoice to its own W address
-                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                <span className="rounded-full bg-teal px-2 py-0.5 text-[11px] font-semibold text-navy-900">Live</span>
+                Already moving real dollars from Base to Stellar and back
+                <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
               </Link>
 
-              <h1 className="display mt-7 text-balance text-[44px] sm:text-[64px] lg:text-[76px]">
-                One invoice.
-                <br />
-                <span className="text-arrival">Every chain.</span>
+              <h1 className="display mt-7 text-balance text-[42px] sm:text-[60px] lg:text-[70px]">
+                Get paid in dollars <span className="text-arrival">from anywhere.</span>
               </h1>
-              <p className="mt-5 text-[22px] font-medium tracking-tight text-white/55 sm:text-[26px]">
-                No memo. Just settled.
+              <p className="mt-5 text-balance text-[21px] font-medium tracking-tight text-white/60 sm:text-[25px]">
+                Know who paid. Send back what&apos;s extra.
               </p>
               <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">
-                Landfall turns an invoice into an on-chain object on Stellar. Your client pays in USDC from Base, Ethereum,
-                Arbitrum, Solana or any Stellar wallet. The money lands, reconciles itself, and refunds to the chain it came from.
+                Send your customer a link. They pay in digital dollars from the app or network they already use. The money lands in your
+                account on Stellar, and the right invoice marks itself paid. No reference numbers, no spreadsheets.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/desk" variant="teal">
-                  Open the live Desk <ArrowRight />
+                <ButtonLink href="/try" variant="teal" className="h-12 px-6 text-[15.5px]">
+                  Try it now <ArrowRight />
                 </ButtonLink>
-                <ButtonLink href="/pay?id=2&net=testnet" variant="ghost-dark">
-                  Pay a testnet invoice
+                <ButtonLink href="/how-it-works" variant="ghost-dark" className="h-12 px-6 text-[15.5px]">
+                  See how it works
                 </ButtonLink>
               </div>
+              <p className="mt-3 text-[13px] text-white/45">About a minute. No wallet, no sign-up, test money.</p>
               <div className="mt-10 border-t border-white/10 pt-5">
                 <LiveStrip />
               </div>
@@ -227,7 +226,7 @@ export default function Home() {
                 <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-navy-700">From a connected wallet</p>
                 <h3 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight text-ink">One signature, settled.</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-slate">
-                  Freighter, xBull, Lobstr or a passkey wallet call <code className="font-mono text-[13px]">pay</code> directly. Part
+                  Varial (formerly Freighter), xBull, Lobstr or a passkey wallet call <code className="font-mono text-[13px]">pay</code> directly. Part
                   payments and overpayments are tracked to the stroop.
                 </p>
                 <div className="mt-auto pt-6">

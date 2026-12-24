@@ -18,7 +18,7 @@ const MODULES = [
     tag: "Pay-in",
     t: "Three routes, one destination",
     d: "CCTP from other chains, a W address for any Stellar wallet or exchange, and direct pay for connected wallets.",
-    points: ["CCTP v2 with Landfall as the only caller", "CAP-84 muxed address per invoice", "One-signature pay from Freighter"],
+    points: ["CCTP v2 with Landfall as the only caller", "CAP-84 muxed address per invoice", "One-signature pay from Varial (formerly Freighter)"],
   },
   {
     tag: "Exceptions",

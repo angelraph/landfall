@@ -43,7 +43,7 @@ export interface NetworkConfig {
   accounts: { factory: string; operator: string } | null;
 }
 
-export type DepotChain = { name: string; short: string; rpc: string; usdc: string; explorer: string; live: boolean };
+export type DepotChain = { id: number; name: string; short: string; rpc: string; usdc: string; explorer: string; live: boolean };
 
 export const NETWORKS: Record<NetworkId, NetworkConfig> = {
   testnet: {
@@ -69,9 +69,9 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       factory: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c",
       perAccount: true,
       chains: [
-        { name: "Base Sepolia", short: "Base", rpc: "https://sepolia.base.org", usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", explorer: "https://sepolia.basescan.org", live: true },
-        { name: "Arbitrum Sepolia", short: "Arbitrum", rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", explorer: "https://sepolia.arbiscan.io", live: true },
-        { name: "Ethereum Sepolia", short: "Ethereum", rpc: "https://ethereum-sepolia-rpc.publicnode.com", usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", explorer: "https://sepolia.etherscan.io", live: false },
+        { id: 84532, name: "Base Sepolia", short: "Base", rpc: "https://sepolia.base.org", usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", explorer: "https://sepolia.basescan.org", live: true },
+        { id: 421614, name: "Arbitrum Sepolia", short: "Arbitrum", rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", explorer: "https://sepolia.arbiscan.io", live: true },
+        { id: 11155111, name: "Ethereum Sepolia", short: "Ethereum", rpc: "https://ethereum-sepolia-rpc.publicnode.com", usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", explorer: "https://sepolia.etherscan.io", live: false },
       ],
     },
     accounts: {
@@ -102,8 +102,8 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       factory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
       perAccount: false,
       chains: [
-        { name: "Base", short: "Base", rpc: "https://base-rpc.publicnode.com", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", explorer: "https://basescan.org", live: true },
-        { name: "Arbitrum One", short: "Arbitrum", rpc: "https://arb1.arbitrum.io/rpc", usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", explorer: "https://arbiscan.io", live: false },
+        { id: 8453, name: "Base", short: "Base", rpc: "https://base-rpc.publicnode.com", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", explorer: "https://basescan.org", live: true },
+        { id: 42161, name: "Arbitrum One", short: "Arbitrum", rpc: "https://arb1.arbitrum.io/rpc", usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", explorer: "https://arbiscan.io", live: false },
       ],
     },
     accounts: null,

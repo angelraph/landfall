@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, Fragment, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { businessFor, myBusinesses } from "@/lib/business";
 import { DEFAULT_NETWORK, NETWORKS, type NetworkId } from "@/lib/config";
 import { setActiveNetwork } from "@/lib/hooks";
 import { shortAddr } from "@/lib/strkey";
@@ -9,19 +10,26 @@ import { shortAddr } from "@/lib/strkey";
 const KEY = "landfall.network";
 const isNetwork = (v: string | null): v is NetworkId => v === "testnet" || v === "mainnet";
 
-const Ctx = createContext<{ id: NetworkId; choose: (id: NetworkId) => void }>({ id: DEFAULT_NETWORK, choose: () => {} });
+type Chosen = { id: NetworkId; account: string | null };
+const Ctx = createContext<Chosen & { choose: (id: NetworkId) => void; open: (account: string | null) => void }>({
+  id: DEFAULT_NETWORK,
+  account: null,
+  choose: () => {},
+  open: () => {},
+});
 
 /**
- * Chooses the network for every live component. Pages are prerendered for testnet; a visitor's choice
- * (?net= in the URL first, then the last one used) is applied after mount by remounting the subtree.
+ * Chooses the network, and the business, for every live component. Pages are prerendered for the project's testnet
+ * contract; a visitor's choice (?net= and ?m= in the URL first, then the last network used) is applied after mount by
+ * remounting the subtree.
  */
 export function NetworkProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [id, setId] = useState<NetworkId>(DEFAULT_NETWORK);
+  const [{ id, account }, setChosen] = useState<Chosen>({ id: DEFAULT_NETWORK, account: null });
 
-  const apply = useCallback((next: NetworkId) => {
-    setActiveNetwork(next);
-    setId(next);
+  const apply = useCallback((next: NetworkId, business: string | null) => {
+    setActiveNetwork(next, business);
+    setChosen({ id: next, account: business });
     try {
       localStorage.setItem(KEY, next);
     } catch {
@@ -30,36 +38,72 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    let next = new URLSearchParams(window.location.search).get("net");
+    const q = new URLSearchParams(window.location.search);
+    const m = q.get("m");
+    let business = m && /^C[A-Z2-7]{55}$/.test(m) ? m : null;
+    let next = q.get("net");
     if (!isNetwork(next)) {
       try {
-        next = localStorage.getItem(KEY);
+        next = business ? "testnet" : localStorage.getItem(KEY);
       } catch {
         next = null;
       }
     }
-    if (isNetwork(next)) apply(next);
+    const network = isNetwork(next) ? next : DEFAULT_NETWORK;
+    // Desk opens on the visitor's own trial business when they have one.
+    if (!business && !q.has("net") && network === "testnet" && pathname === "/desk") business = myBusinesses()[0]?.account ?? null;
+    apply(network, business);
   }, [pathname, apply]);
 
-  const choose = useCallback(
-    (next: NetworkId) => {
-      // Invoice numbers differ between networks, so a chosen invoice doesn't carry over.
+  const show = useCallback(
+    (next: NetworkId, business: string | null) => {
+      // Invoice numbers differ between contracts, so a chosen invoice doesn't carry over.
       const url = new URL(window.location.href);
       url.searchParams.delete("id");
-      if (next === DEFAULT_NETWORK) url.searchParams.delete("net");
-      else url.searchParams.set("net", next);
+      url.searchParams.delete("m");
+      url.searchParams.set("net", next);
+      if (business) url.searchParams.set("m", business);
+      url.hash = "";
       window.history.replaceState(null, "", url);
-      apply(next);
+      apply(next, business);
     },
     [apply],
   );
+  const choose = useCallback((next: NetworkId) => show(next, null), [show]);
+  const open = useCallback((business: string | null) => show("testnet", business), [show]);
 
-  return <Ctx.Provider value={{ id, choose }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ id, account, choose, open }}>{children}</Ctx.Provider>;
 }
 
+/** On Desk: which business this is, and the visitor's others. */
+export function BusinessSwitch() {
+  const { account, id, open } = useContext(Ctx);
+  const [mine, setMine] = useState<{ name: string; account: string }[]>([]);
+  useEffect(() => setMine(myBusinesses()), [account]);
+  if (id !== "testnet" || (!mine.length && !account)) return null;
+  const known = !account || businessFor(account);
+  return (
+    <label className="inline-flex items-center gap-2 text-[13px] text-slate">
+      Business
+      <select
+        value={account ?? ""}
+        onChange={(e) => open(e.target.value || null)}
+        className="h-10 max-w-[240px] rounded-full border border-line bg-white px-4 text-[14px] font-medium text-ink outline-none"
+      >
+        {mine.map((b) => (
+          <option key={b.account} value={b.account}>
+            {b.name}
+          </option>
+        ))}
+        {known ? null : <option value={account!}>{shortAddr(account!, 5, 5)}</option>}
+        <option value="">Landfall&apos;s own demo</option>
+      </select>
+    </label>
+  );
+}
 /** Remounts its children when the network changes, so every live read starts again on the new one. */
 export function NetworkScope({ children }: { children: ReactNode }) {
-  const { id } = useContext(Ctx);
+  const { id, account } = useContext(Ctx);
   return (
     <>
       {id === "mainnet" ? (
@@ -67,7 +111,7 @@ export function NetworkScope({ children }: { children: ReactNode }) {
           <strong className="font-medium">Mainnet beta.</strong> Payments settle in live USDC. An independent audit has not been completed, so we recommend modest amounts.
         </p>
       ) : null}
-      <Fragment key={id}>{children}</Fragment>
+      <Fragment key={`${id}:${account}`}>{children}</Fragment>
     </>
   );
 }
@@ -100,11 +144,13 @@ export function NetworkLabel({ lower = false }: { lower?: boolean }) {
 
 /** The Landfall contract on the chosen network, linked to the explorer. */
 export function ContractLink({ short = false, className = "" }: { short?: boolean; className?: string }) {
-  const n = NETWORKS[useContext(Ctx).id];
-  if (!n.landfall) return null;
+  const { id, account } = useContext(Ctx);
+  const n = NETWORKS[id];
+  const contract = account ?? n.landfall;
+  if (!contract) return null;
   return (
-    <a href={`${n.explorer}/contract/${n.landfall}`} target="_blank" rel="noreferrer" className={className}>
-      {short ? shortAddr(n.landfall, 6, 6) : n.landfall} ↗
+    <a href={`${n.explorer}/contract/${contract}`} target="_blank" rel="noreferrer" className={className}>
+      {short ? shortAddr(contract, 6, 6) : contract} ↗
     </a>
   );
 }
