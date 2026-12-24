@@ -22,8 +22,6 @@ export type EvmChain = {
   messageTransmitter: Hex;
   /** Max block range one eth_getLogs call may span on this RPC. */
   logRange: bigint;
-  /** How far back to look on a cold start. */
-  startBack: bigint;
 };
 
 export type Network = {
@@ -76,7 +74,6 @@ const testnetEvm: EvmChain[] = [
     tokenMessenger: TESTNET_TM,
     messageTransmitter: TESTNET_MT,
     logRange: 199n, // Base's public RPC caps eth_getLogs at 200 blocks
-    startBack: 1500n,
   },
   {
     key: "arbitrum-sepolia",
@@ -89,7 +86,6 @@ const testnetEvm: EvmChain[] = [
     tokenMessenger: TESTNET_TM,
     messageTransmitter: TESTNET_MT,
     logRange: 2000n,
-    startBack: 12000n,
   },
   {
     key: "ethereum-sepolia",
@@ -102,7 +98,6 @@ const testnetEvm: EvmChain[] = [
     tokenMessenger: TESTNET_TM,
     messageTransmitter: TESTNET_MT,
     logRange: 500n,
-    startBack: 300n,
   },
 ];
 
@@ -119,7 +114,6 @@ const mainnetEvm: EvmChain[] = [
     tokenMessenger: MAINNET_TM,
     messageTransmitter: MAINNET_MT,
     logRange: 199n,
-    startBack: 1500n,
   },
   {
     key: "arbitrum",
@@ -132,7 +126,6 @@ const mainnetEvm: EvmChain[] = [
     tokenMessenger: MAINNET_TM,
     messageTransmitter: MAINNET_MT,
     logRange: 2000n,
-    startBack: 12000n,
   },
 ];
 

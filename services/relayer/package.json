@@ -10,13 +10,14 @@
     "settle": "tsx src/settle.ts",
     "receive:evm": "tsx src/receive-evm.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test src/webhooks.test.ts",
+    "test": "node --import tsx --test src/*.test.ts",
     "relayer": "tsx src/relayer.ts",
     "flush": "tsx src/flush.ts",
     "pay:depot": "tsx src/pay-depot.ts",
     "demo": "tsx src/demo.ts"
   },
   "dependencies": {
+    "@noble/hashes": "^2.5.0",
     "@stellar/stellar-sdk": "^17.4.0",
     "viem": "^2.58.13"
   },

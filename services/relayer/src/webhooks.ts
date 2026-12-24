@@ -1,64 +1,61 @@
 /**
- * Merchant webhooks. Set WEBHOOK_URL (and WEBHOOK_SECRET) and the relayer POSTs one JSON event
- * each time it credits an invoice:
+ * Merchant notifications. Set WEBHOOK_URL and WEBHOOK_SECRET, and the relayer posts one signed event for every payment
+ * and every refund, however it was made. They are read from the contract's own events rather than from what this relayer
+ * did, so direct payments and refunds started on Desk are included. The format and signature are in
+ * packages/sdk/src/webhooks.js.
  *
- *   POST WEBHOOK_URL
- *   Landfall-Event-Id: <sha256 of the cause>         same id on every retry: use it to deduplicate
- *   Landfall-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, `${t}.${body}`)>
- *   { "id", "type": "invoice.paid" | "invoice.partial" | "invoice.overpaid" | …, "created", "data": { … } }
- *
- * Merchants verify it with verifyWebhook() (webhooks.test.ts, and the /integrate page). Delivery is retried 5 times with
- * backoff (1, 2, 4, 8, 16 s) without holding up the relayer loop.
+ * An event that no try could deliver is kept: the saved place only moves past it once the merchant's server accepts it.
  */
-import { createHash, createHmac } from "node:crypto";
+import { scValToNative, xdr } from "@stellar/stellar-sdk/base";
+import type { Server } from "@stellar/stellar-sdk/rpc";
+import { TOPICS, invoiceEvent } from "../../../packages/sdk/src/events.js";
+import { deliver } from "../../../packages/sdk/src/webhooks.js";
 
-const URL_ = process.env.WEBHOOK_URL;
+export const WEBHOOK_URL = process.env.WEBHOOK_URL;
 const SECRET = process.env.WEBHOOK_SECRET ?? "";
-if (URL_ && !SECRET) throw new Error("WEBHOOK_URL is set without WEBHOOK_SECRET: unsigned events could be forged.");
+if (WEBHOOK_URL && !SECRET) throw new Error("WEBHOOK_URL is set without WEBHOOK_SECRET: unsigned events could be forged.");
 
-export type InvoiceEvent = {
-  network: string;
-  invoice: string;
-  status: string;
-  received: string;
-  applied: string;
-  surplus: string;
-  refunded: string;
-  via: string;
-  [k: string]: unknown;
-};
+type Reader = Pick<Server, "getEvents" | "getLatestLedger">;
+type Options = { contract: string; network: string; cursor: string | null; log: (m: string) => void; save: (cursor: string) => void };
 
-export function signPayload(secret: string, body: string, t = Math.floor(Date.now() / 1000)): string {
-  return `t=${t},v1=${createHmac("sha256", secret).update(`${t}.${body}`).digest("hex")}`;
-}
+const cursorLedger = (cursor: string) => Number(BigInt(cursor.split("-")[0]) >> 32n);
 
-export function notify(data: InvoiceEvent): Promise<void> {
-  if (!URL_) return Promise.resolve();
-  const id = createHash("sha256").update(JSON.stringify([data.network, data.invoice, data.via, data.sourceTx ?? data.stellarTx ?? ""])).digest("hex");
-  const body = JSON.stringify({ id, type: `invoice.${String(data.status).toLowerCase()}`, created: new Date().toISOString(), data });
-  void deliver(id, body, 0);
-  return Promise.resolve();
-}
-
-async function deliver(id: string, body: string, attempt: number): Promise<void> {
-  try {
-    const r = await fetch(URL_!, {
-      method: "POST",
-      headers: { "content-type": "application/json", "landfall-event-id": id, "landfall-signature": signPayload(SECRET, body) },
-      body,
-      signal: AbortSignal.timeout(10_000),
-    });
-    if (r.ok) {
-      console.log(`  webhook delivered (${r.status}) ${id.slice(0, 12)}…`);
-      return;
+/** Deliver everything new since `cursor`, in order. Throws, keeping the place, if one can't be delivered. */
+export async function notifyPass(rpc: Reader, { contract, network, cursor, log, save }: Options) {
+  const topics = TOPICS.map((t) => [xdr.ScVal.scvSymbol(t).toXDR("base64"), "*"]);
+  const filters = [{ type: "contract" as const, contractIds: [contract], topics }];
+  const from = async (startLedger: number) => rpc.getEvents({ startLedger, filters, limit: 100 });
+  let res;
+  if (cursor) {
+    try {
+      res = await rpc.getEvents({ cursor, filters, limit: 100 });
+    } catch (e) {
+      // Only an expired cursor loses our place; a rate limit or outage must not.
+      const oldest = /ledger range: (\d+)/.exec((e as { message?: string })?.message ?? "")?.[1];
+      if (!oldest) throw e;
+      log(`webhooks: saved place has expired; re-reading from ledger ${oldest}`);
+      res = await from(Number(oldest) + 100);
     }
-    throw new Error(`http ${r.status}`);
-  } catch (e) {
-    if (attempt >= 4) {
-      console.log(`  webhook failed after 5 tries: ${e instanceof Error ? e.message : e}`);
-      return;
+  } else {
+    res = await from((await rpc.getLatestLedger()).sequence - 60);
+  }
+  for (;;) {
+    for (const ev of res.events) {
+      const event = invoiceEvent(network, {
+        id: ev.id,
+        contract,
+        tx: ev.txHash,
+        at: ev.ledgerClosedAt,
+        topic: ev.topic.map((t) => scValToNative(t)),
+        value: scValToNative(ev.value),
+      });
+      if (!event) continue;
+      await deliver(WEBHOOK_URL!, SECRET, event);
+      log(`webhook delivered: ${event.type} #${event.data.invoice} ${event.id}`);
+      save(ev.id); // an event's id is also a cursor, so a restart in the middle of a page repeats nothing
     }
-    await new Promise((res) => setTimeout(res, 1000 * 2 ** attempt));
-    return deliver(id, body, attempt + 1);
+    save(res.cursor);
+    if (res.events.length < 100 && cursorLedger(res.cursor) >= res.latestLedger) return;
+    res = await rpc.getEvents({ cursor: res.cursor, filters, limit: 100 });
   }
 }

@@ -9,6 +9,8 @@
  * 3. W-address attribution (Stellar). Watch USDC transfers to Landfall that carry to_muxed_id
  *    (a CAP-84 W address) and credit each one with attribute(), reference = sha256(event id).
  *
+ * With WEBHOOK_URL set it also tells the merchant's server about every payment and refund (webhooks.ts).
+ *
  * Usage: npm run relayer            (loops)
  *        npm run relayer -- --once  (one pass, for tests and cron)
  */
@@ -22,7 +24,7 @@ import { createPublicClient, erc20Abi, http, parseAbi, type Hex, type PublicClie
 import { NET, type EvmChain } from "./config.js";
 import { evmClients, stellarInvoke, strkeyToBytes32, waitForAttestation } from "./lib.js";
 import { DEPOT_CHAINS, DEPOT_FACTORY, FACTORY_ABI, ZERO, depotAddress } from "./depot.js";
-import { notify } from "./webhooks.js";
+import { WEBHOOK_URL, notifyPass } from "./webhooks.js";
 
 const ONCE = process.argv.includes("--once");
 const POLL_MS = Number(process.env.RELAYER_POLL_MS ?? 10_000);
@@ -31,23 +33,41 @@ const STATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", ".state");
 const STATE_TAG = process.env.LANDFALL_CONTRACT ? `-${process.env.LANDFALL_CONTRACT.slice(0, 8)}` : "";
 const STATE_FILE = join(STATE_DIR, `relayer-${NET.name}${STATE_TAG}.json`);
 const LANDFALL_B32 = strkeyToBytes32(NET.stellar.landfall).toLowerCase();
-/** After a long stop, don't crawl through days of blocks: resume this many blocks back at most. */
-const MAX_CATCHUP = BigInt(process.env.RELAYER_MAX_CATCHUP ?? 20_000);
+/** Block times differ and change (Base went from 2 seconds to 0.2), so every window here is in seconds. */
+const HOUR = 3_600;
+/** After a long stop, don't crawl through weeks of blocks: go back this far at most. */
+const MAX_CATCHUP = Number(process.env.RELAYER_MAX_CATCHUP_HOURS ?? 48) * HOUR;
 
 /**
  * Public RPCs are load-balanced, and a node a few blocks behind can answer "no logs" for blocks it hasn't seen.
- * Re-reading the last blocks every pass catches those; every job skips work it has already done.
+ * Re-reading the last two minutes every pass catches those; every job skips work it has already done.
  */
-const RESCAN = 60n;
+const RESCAN = 120;
 
-/** Where to start scanning a chain: RESCAN blocks before the saved one, but never further back than MAX_CATCHUP. */
-function startBlock(saved: string | undefined, head: bigint, coldBack: bigint, label: string): bigint {
-  if (!saved) return head - coldBack;
-  const next = BigInt(saved) + 1n - RESCAN;
-  if (head - next > MAX_CATCHUP) {
-    log(`${label}: ${head - next} blocks behind; skipping ahead to the last ${MAX_CATCHUP} (set RELAYER_MAX_CATCHUP to go further)`);
-    return head - MAX_CATCHUP;
+const SAMPLE = 5_000n;
+const pace = new Map<string, number>();
+/** How many blocks this chain makes in `seconds`, measured on the chain itself. */
+async function blocksIn(c: EvmChain, seconds: number): Promise<bigint> {
+  let perBlock = pace.get(c.key);
+  if (!perBlock) {
+    const head = await pub(c).getBlock();
+    const past = await pub(c).getBlock({ blockNumber: head.number - SAMPLE });
+    perBlock = Number(head.timestamp - past.timestamp) / Number(SAMPLE);
+    pace.set(c.key, perBlock);
   }
+  return BigInt(Math.ceil(seconds / perBlock));
+}
+
+/** Where to start scanning a chain: a little before the saved block, but never further back than MAX_CATCHUP. */
+async function startBlock(c: EvmChain, saved: string | undefined, head: bigint, label: string): Promise<bigint> {
+  if (!saved) return head - (await blocksIn(c, HOUR));
+  const next = BigInt(saved) + 1n - (await blocksIn(c, RESCAN));
+  const furthest = head - (await blocksIn(c, MAX_CATCHUP));
+  if (next < furthest) {
+    log(`${label}: stopped for longer than ${MAX_CATCHUP / HOUR} hours; blocks ${next} to ${furthest} are NOT checked (set RELAYER_MAX_CATCHUP_HOURS to go further)`);
+    return furthest;
+  }
+  if (head - next > (await blocksIn(c, HOUR / 4))) log(`${label}: catching up on ${head - next} blocks`);
   return next;
 }
 
@@ -57,11 +77,13 @@ type State = {
   depotBlock: Record<string, string>;
   stellarLedger: number | null;
   stellarCursor: string | null;
+  /** The last contract event the merchant's server accepted. */
+  webhookCursor: string | null;
   done: Record<string, string>; // key → outcome
 };
 
 function loadState(): State {
-  const empty: State = { cctpBlock: {}, depotBlock: {}, stellarLedger: null, stellarCursor: null, done: {} };
+  const empty: State = { cctpBlock: {}, depotBlock: {}, stellarLedger: null, stellarCursor: null, webhookCursor: null, done: {} };
   if (existsSync(STATE_FILE)) return { ...empty, ...JSON.parse(readFileSync(STATE_FILE, "utf8")) };
   // Carry over the single-chain testnet state from before multi-chain support.
   const legacy = join(STATE_DIR, "relayer.json");
@@ -110,17 +132,6 @@ function cliError(e: unknown): string {
   return m ? `contract error #${m[1]}` : s.split("\n").find((l) => l.includes("error")) ?? s.slice(0, 200);
 }
 
-/** Tell the merchant's server what happened to an invoice (no-op unless WEBHOOK_URL is set). */
-async function announce(id: bigint | string, cause: { via: string; [k: string]: unknown }) {
-  try {
-    const inv = await view("invoice", u64(id));
-    const status = Array.isArray(inv.status) ? inv.status[0] : inv.status;
-    await notify({ network: NET.name, invoice: String(id), status, received: String(inv.received), applied: String(inv.applied), surplus: String(inv.surplus), refunded: String(inv.refunded), ...cause });
-  } catch (e) {
-    log(`  webhook skipped: ${e instanceof Error ? e.message : e}`);
-  }
-}
-
 // ---------- per-EVM-chain clients ----------
 const clients = new Map<string, PublicClient>();
 function pub(c: EvmChain): PublicClient {
@@ -159,23 +170,36 @@ async function depotPass(c: EvmChain, state: State, ids: bigint[]) {
   const factory = DEPOT_FACTORY;
   const client = pub(c);
   const head = await client.getBlockNumber();
-  let from = startBlock(state.depotBlock[c.key], head, 300n, `depot ${c.name}`);
-  if (from > head) return;
+  let from = await startBlock(c, state.depotBlock[c.key], head, `depot ${c.name}`);
   const noRefund = new Map(ids.map((id) => [depotAddress(factory, id, ZERO).toLowerCase(), id]));
-  const pending = new Map<string, { id: bigint; refundTo: Hex }>();
+  /** A sender's deposit address for each invoice. The same senders come back again and again. */
+  const bySender = new Map<string, Map<string, bigint>>();
   while (from <= head) {
+    const pending = new Map<string, { id: bigint; refundTo: Hex }>();
     const to = from + c.logRange < head ? from + c.logRange : head;
     const logs = await client.getLogs({ address: c.usdc, event: TRANSFER, fromBlock: from, toBlock: to });
     for (const l of logs) {
       const dest = l.args.to!.toLowerCase();
       const sender = l.args.from! as Hex;
       if (noRefund.has(dest)) pending.set(dest, { id: noRefund.get(dest)!, refundTo: ZERO });
-      else
-        for (const id of ids)
-          if (depotAddress(factory, id, sender).toLowerCase() === dest) pending.set(dest, { id, refundTo: sender });
+      else {
+        let theirs = bySender.get(sender);
+        if (!theirs) bySender.set(sender, (theirs = new Map(ids.map((id) => [depotAddress(factory, id, sender).toLowerCase(), id]))));
+        const id = theirs.get(dest);
+        if (id) pending.set(dest, { id, refundTo: sender });
+      }
     }
+    if (!(await flushAll(c, state, pending))) return; // keep the place; retried next pass
+    state.depotBlock[c.key] = to.toString();
+    saveState(state);
     from = to + 1n;
   }
+}
+
+/** Flush each deposit address that still holds money. False if one failed. */
+async function flushAll(c: EvmChain, state: State, pending: Map<string, { id: bigint; refundTo: Hex }>): Promise<boolean> {
+  const client = pub(c);
+  const factory = DEPOT_FACTORY!;
   for (const [addr, { id, refundTo }] of pending) {
     const bal = await client.readContract({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf", args: [addr as Hex] });
     if (bal === 0n) continue; // already flushed (by us or anyone)
@@ -198,11 +222,10 @@ async function depotPass(c: EvmChain, state: State, ids: bigint[]) {
       log(`  flushed (${fast ? "fast" : "standard"}) ${c.explorer}/tx/${hash}`);
     } catch (e) {
       log(`  flush failed, will retry: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
-      return; // keep depotBlock; retried next pass
+      return false;
     }
   }
-  state.depotBlock[c.key] = head.toString();
-  saveState(state);
+  return true;
 }
 
 // ---------- Job 2: CCTP inbound ----------
@@ -213,7 +236,7 @@ const DEPOSIT_FOR_BURN = parseAbi([
 async function cctpPass(c: EvmChain, state: State) {
   const client = pub(c);
   const head = await client.getBlockNumber();
-  let from = startBlock(state.cctpBlock[c.key], head, c.startBack, `cctp ${c.name}`);
+  let from = await startBlock(c, state.cctpBlock[c.key], head, `cctp ${c.name}`);
   while (from <= head) {
     const to = from + c.logRange < head ? from + c.logRange : head;
     const logs = await client.getLogs({ address: c.tokenMessenger, event: DEPOSIT_FOR_BURN, fromBlock: from, toBlock: to });
@@ -237,8 +260,6 @@ async function cctpPass(c: EvmChain, state: State) {
         const out = stellarInvoke(NET.stellar.submitter, "settle_cctp", ["--message", m.message.slice(2), "--attestation", m.attestation.slice(2)]);
         state.done[key] = `settled → invoice ${out}`;
         log(`  settled → invoice ${out}`);
-        const id = out.replace(/"/g, "");
-        if (/^\d+$/.test(id)) await announce(id, { via: "cctp", sourceChain: c.name, sourceTx: l.transactionHash });
       } catch (e) {
         log(`  will retry: ${cliError(e)}`);
         return; // keep cctpBlock before this burn; retried next pass
@@ -310,7 +331,6 @@ async function wPass(state: State) {
         ]);
         state.done[key] = `attributed to #${invoice}`;
         log(`  attributed to invoice #${invoice}`);
-        await announce(invoice, { via: "w-address", stellarTx: ev.txHash });
       } catch (e) {
         const why = cliError(e);
         // #1 unknown invoice, #4 already used, #5 not unassigned: leave it for the Desk's exceptions queue.
@@ -342,6 +362,29 @@ log(
     ` · deposit addresses on ${[...DEPOT_CHAINS].join(", ") || "none"} · ${ONCE ? "single pass" : `polling every ${POLL_MS / 1000}s`}`,
 );
 
+/** Notifications have their own loop, so a slow or broken merchant server never holds up payments. */
+async function webhooks() {
+  if (!WEBHOOK_URL) return;
+  do {
+    try {
+      await notifyPass(rpc, {
+        contract: NET.stellar.landfall,
+        network: NET.name,
+        cursor: state.webhookCursor,
+        log,
+        save: (c) => {
+          state.webhookCursor = c;
+          saveState(state);
+        },
+      });
+    } catch (e) {
+      log(`webhooks: will retry: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+    }
+    if (!ONCE) await new Promise((r) => setTimeout(r, POLL_MS));
+  } while (!ONCE);
+}
+if (!ONCE) void webhooks();
+
 for (;;) {
   let ids: bigint[] = [];
   try {
@@ -364,6 +407,9 @@ for (;;) {
       log(`${name} pass error: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
     }
   }
-  if (ONCE) break;
+  if (ONCE) {
+    await webhooks();
+    break;
+  }
   await new Promise((r) => setTimeout(r, POLL_MS));
 }

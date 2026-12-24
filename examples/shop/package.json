@@ -1,0 +1,14 @@
+{
+  "name": "landfall-example-shop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A small shop that takes payment from any chain with Landfall",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node shop.js", "demo": "node demo.js" },
+  "dependencies": {
+    "@landfall/sdk": "file:../../packages/sdk",
+    "@stellar/stellar-sdk": "^17.4.0"
+  }
+}

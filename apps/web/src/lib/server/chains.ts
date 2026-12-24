@@ -16,14 +16,12 @@ export type SourceChain = {
   key: "base" | "arbitrum";
   name: string;
   chain: Chain;
-  /** Serves eth_getLogs over `lookback` blocks in one call, which Base's own public RPC does not. */
+  /** Serves eth_getLogs over MAX_RANGE blocks in one call, which Base's own public RPC does not. */
   rpc: string;
   domain: number;
   usdc: Hex;
   transmitter: Hex;
   explorer: string;
-  /** How far back a payment is looked for: about a day on Base, about 3 hours on Arbitrum. */
-  lookback: bigint;
 };
 
 const TRANSMITTER: Hex = "0xE737e5cEBEEBa77EFE34D4aa090756590b1CE275";
@@ -38,7 +36,6 @@ export const CHAINS: SourceChain[] = [
     usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
     transmitter: TRANSMITTER,
     explorer: "https://sepolia.basescan.org",
-    lookback: 43_000n,
   },
   {
     key: "arbitrum",
@@ -49,7 +46,6 @@ export const CHAINS: SourceChain[] = [
     usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d",
     transmitter: TRANSMITTER,
     explorer: "https://sepolia.arbiscan.io",
-    lookback: 45_000n,
   },
 ];
 
@@ -66,6 +62,32 @@ export const TRANSMITTER_ABI = parseAbi([
 ]);
 
 export const reader = (c: SourceChain) => createPublicClient({ chain: c.chain, transport: http(c.rpc, { timeout: 10_000 }) });
+
+export const HOUR = 3_600;
+export const DAY = 24 * HOUR;
+/** The RPCs above answer for at most 50,000 blocks at a time. */
+const MAX_RANGE = 45_000n;
+const SAMPLE = 10_000n;
+const pace = new Map<string, number>();
+
+/** Block times change (Base went from 2 seconds to 0.2), so windows are given in seconds and the chain says how many blocks that is. */
+export async function recentLogs<T>(c: SourceChain, seconds: number, read: (range: { fromBlock: bigint; toBlock: bigint }) => Promise<T[]>): Promise<T[]> {
+  const pub = reader(c);
+  const head = await pub.getBlock();
+  let perBlock = pace.get(c.key);
+  if (!perBlock) {
+    const past = await pub.getBlock({ blockNumber: head.number - SAMPLE });
+    perBlock = Number(head.timestamp - past.timestamp) / Number(SAMPLE);
+    pace.set(c.key, perBlock);
+  }
+  const start = head.number - BigInt(Math.ceil(seconds / perBlock));
+  const ranges: Promise<T[]>[] = [];
+  for (let from = start; from <= head.number; from += MAX_RANGE) {
+    const end = from + MAX_RANGE - 1n;
+    ranges.push(read({ fromBlock: from, toBlock: end < head.number ? end : head.number }));
+  }
+  return (await Promise.all(ranges)).flat();
+}
 
 export function hostedEvm(c: SourceChain) {
   const key = process.env.HOSTED_EVM_KEY?.trim();

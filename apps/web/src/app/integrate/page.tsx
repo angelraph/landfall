@@ -6,14 +6,84 @@ import { NETWORKS, REPO_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Integrate",
-  description: "Deploy your own Landfall contract, issue invoices, run the relayer and get signed webhooks when they are paid.",
+  description: "Add invoices that can be paid from any chain to your shop or app: a small kit, signed notifications and a working example shop.",
 };
 
 const t = NETWORKS.testnet;
 
-const DEPLOY = `git clone ${REPO_URL} && cd landfall
-stellar contract build
+const SHOP = `git clone ${REPO_URL}
+cd landfall/examples/shop
+npm install
+npm start          # http://localhost:4100`;
 
+const INSTALL = `# in your app's folder, next to the landfall folder you cloned
+npm install --install-links ../landfall/packages/sdk @stellar/stellar-sdk`;
+
+const OPEN = `import { createTestOwner, openBusiness } from "@landfall/sdk/stellar";
+
+const owner = await createTestOwner();        // a funded test account; keep owner.secret() on your server
+const { contract } = await openBusiness(owner);`;
+
+const INVOICE = `import { amountToSend, payOptions, toUnits } from "@landfall/sdk";
+import { createInvoice } from "@landfall/sdk/stellar";
+
+const amount = toUnits("25.00");
+const words = { from: "Your Shop", what: "Order 1042: speckled mug" };
+const { id } = await createInvoice(owner, contract, { amount, words });
+
+const pay = await payOptions(contract, id, { words });
+pay.link                    // a page where anyone can pay it
+pay.stellar.address         // on Stellar: send 25 USDC here, no memo
+pay.deposit[0].address      // on Base or Arbitrum: send USDC here,
+amountToSend(amount)        // "25.01", which covers the transfer fee`;
+
+const NOTIFY = `import { settle } from "@landfall/sdk";
+import { watch } from "@landfall/sdk/stellar";
+import { deliver } from "@landfall/sdk/webhooks";
+
+// Every payment and refund on your contract, in order, as a signed POST to your server.
+watch(contract, (event) => deliver("https://your-shop.example/landfall", SECRET, event), {
+  cursor: await loadCursor(),      // carry on after a restart
+  onCursor: saveCursor,
+});
+
+// Optional, while a customer waits on your order page: move their payment along now.
+await settle(contract, id);`;
+
+const RECEIVE = `import { toUnits } from "@landfall/sdk";
+import { getInvoice } from "@landfall/sdk/stellar";
+import { verifyWebhook } from "@landfall/sdk/webhooks";
+
+// rawBody must be the exact text you received, before JSON.parse
+if (!verifyWebhook(rawBody, headers["landfall-signature"], SECRET)) return 401;
+const event = JSON.parse(rawBody);
+if (await alreadyHandled(event.id)) return 200;
+
+// The chain has the last word.
+const invoice = await getInvoice(contract, Number(event.data.invoice));
+if (invoice.settled && invoice.amount === toUnits(order.price)) await ship(order);`;
+
+const EVENT = `POST /landfall
+Landfall-Event-Id: 0027563468018311168-0000000007      the same on every retry
+Landfall-Signature: t=1798104783,v1=<hex HMAC-SHA256>
+
+{
+  "id": "0027563468018311168-0000000007",
+  "type": "invoice.overpaid",
+  "created": "2026-12-24T11:33:41Z",
+  "data": {
+    "network": "testnet",
+    "contract": "CCMX3THL…",
+    "invoice": "1",
+    "amount": "2999610",
+    "tx": "755e3a7a…",
+    "applied": "2500000",
+    "surplus": "499610",
+    "via": "cctp"
+  }
+}`;
+
+const SELF = `stellar contract build
 stellar contract deploy --network testnet --source <your-key> \\
   --wasm target/wasm32v1-none/release/landfall.wasm \\
   -- \\
@@ -21,66 +91,29 @@ stellar contract deploy --network testnet --source <your-key> \\
   --token ${t.usdc} \\
   --transmitter ${t.cctp.messageTransmitter} \\
   --token_messenger ${t.cctp.tokenMessengerMinter} \\
-  --local_domain 27`;
+  --local_domain 27
 
-const INVOICE = `# 25 USDC, no due date. Amounts have 7 decimals.
-# The reference is any 32-byte hash, for example sha256 of your order number.
-stellar contract invoke --network testnet --source <your-key> \\
-  --id <your contract> \\
-  -- create_invoice --amount 250000000 --due 0 --reference <64 hex characters>`;
-
-const RELAYER = `cd services/relayer && npm install
-
+cd services/relayer && npm install
 export LANDFALL_CONTRACT=<your contract>
 export LANDFALL_OPERATOR=<stellar CLI key name>
 export LANDFALL_OPERATOR_ADDRESS=<its G address>
 export LANDFALL_SUBMITTER=<stellar CLI key name>
 export WEBHOOK_URL=https://your-shop.example/landfall
 export WEBHOOK_SECRET=<a long random string>
-
 npm run relayer`;
 
-const EVENT = `POST /landfall
-Landfall-Event-Id: 3c37fdc2…            same id on every retry
-Landfall-Signature: t=1798104783,v1=<hex HMAC-SHA256>
-
-{
-  "id": "3c37fdc2…",
-  "type": "invoice.paid",
-  "created": "2026-12-24T09:33:06.000Z",
-  "data": {
-    "network": "testnet",
-    "invoice": "8",
-    "status": "Paid",
-    "received": "10000000",
-    "applied": "10000000",
-    "surplus": "0",
-    "refunded": "0",
-    "via": "w-address",
-    "stellarTx": "…"
-  }
-}`;
-
-const VERIFY = `import { createHmac, timingSafeEqual } from "node:crypto";
-
-// rawBody must be the exact bytes you received, before JSON.parse
-export function verifyWebhook(rawBody, header, secret) {
-  const m = /^t=(\\d+),v1=([0-9a-f]{64})$/.exec(header);
-  if (!m || Math.abs(Date.now() / 1000 - Number(m[1])) > 300) return false;
-  const expected = createHmac("sha256", secret).update(\`\${m[1]}.\${rawBody}\`).digest();
-  return timingSafeEqual(expected, Buffer.from(m[2], "hex"));
-}`;
-
 const STEPS = [
-  ["deploy", "Deploy your contract"],
+  ["shop", "See it working first"],
+  ["open", "Open your business"],
   ["invoice", "Create an invoice"],
-  ["addresses", "Show the payer where to pay"],
-  ["relayer", "Run the relayer"],
-  ["webhooks", "Receive webhooks"],
+  ["notifications", "Know when you're paid"],
+  ["check", "Check, then ship"],
+  ["own", "Run everything yourself"],
   ["before-you-ship", "Before you ship"],
 ];
 
 const mono = "break-words font-mono text-[13px] text-ink";
+const link = "text-navy-700 underline";
 
 function Step({ n, children }: { n: number; children: ReactNode }) {
   const [id, title] = STEPS[n - 1];
@@ -96,13 +129,13 @@ function Step({ n, children }: { n: number; children: ReactNode }) {
 export default function IntegratePage() {
   return (
     <>
-      <PageHero eyebrow="Integrate" strong="From your first invoice" muted="to a signed “paid” event on your server.">
+      <PageHero eyebrow="Integrate" strong="Take payment from any chain" muted="with a few lines in your shop or app.">
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href={`${REPO_URL}/tree/main/services/relayer`}>
-            Relayer source <ArrowRight />
+          <ButtonLink href={`${REPO_URL}/tree/main/examples/shop`}>
+            Example shop <ArrowRight />
           </ButtonLink>
-          <ButtonLink href="/developers" variant="secondary">
-            Contract reference
+          <ButtonLink href={`${REPO_URL}/tree/main/packages/sdk`} variant="secondary">
+            Kit source
           </ButtonLink>
         </div>
       </PageHero>
@@ -120,102 +153,79 @@ export default function IntegratePage() {
         <div className="min-w-0 max-w-3xl space-y-16">
           <Step n={1}>
             <p>
-              Each business has its own Landfall contract, so nobody else holds your money. You need Rust and Stellar CLI 30. These are
-              Circle&apos;s testnet addresses; start there.
+              Kiln &amp; Clay is a small shop built with the kit. It opens its own business on Stellar&apos;s testnet the first time it
+              starts, so you need no keys and no wallet. Buy a mug, press “Pay as the demo customer”, and watch the order turn paid.
             </p>
-            <CodeBlock title="Terminal">{DEPLOY}</CodeBlock>
+            <CodeBlock title="Terminal">{SHOP}</CodeBlock>
           </Step>
 
           <Step n={2}>
-            <p>Only the owner can issue invoices. The call returns the invoice number.</p>
-            <CodeBlock title="Terminal">{INVOICE}</CodeBlock>
+            <p>
+              Each business gets its own Landfall contract, so nobody else holds your money and only you can withdraw it. The kit is not on
+              npm yet; install it from the repository.
+            </p>
+            <CodeBlock title="Terminal">{INSTALL}</CodeBlock>
+            <CodeBlock title="open.js, once">{OPEN}</CodeBlock>
+            <p className="text-[14px]">
+              Opening a business also lets Landfall&apos;s hosted service credit payments and return extra money for you. It can never
+              withdraw, and you can remove it whenever you like.
+            </p>
           </Step>
 
           <Step n={3}>
-            <p>Every invoice has these ways in. Offer whichever suits the payer.</p>
-            <ul className="divide-y divide-line overflow-hidden rounded-3xl border border-line">
-              {(
-                [
-                  [
-                    "W address",
-                    <>
-                      For Stellar wallets that support it. It is your contract address with the invoice number inside, so you can compute it
-                      without a network call: <code className={mono}>invoiceWAddress(contract, id)</code> in{" "}
-                      <a className="text-navy-700 underline" href={`${REPO_URL}/blob/main/apps/web/src/lib/strkey.ts`} target="_blank" rel="noreferrer">
-                        strkey.ts
-                      </a>
-                      .
-                    </>,
-                  ],
-                  [
-                    "Direct pay",
-                    <>
-                      A connected Stellar wallet signs <code className={mono}>pay(from, id, amount)</code>. The invoice updates in the same
-                      transaction, with no relayer.
-                    </>,
-                  ],
-                  [
-                    "CCTP with a hook",
-                    <>
-                      From an EVM chain, call <code className={mono}>depositForBurnWithHook</code> with the{" "}
-                      <a className="text-navy-700 underline" href="/developers#hook">
-                        Landfall hook
-                      </a>
-                      . Add a refund route so an overpayment can go back.
-                    </>,
-                  ],
-                  [
-                    "Deposit address",
-                    <>
-                      The payer just sends USDC on an EVM chain. The factory has one Landfall contract compiled in, so for your own contract
-                      you deploy your own factory from <code className={mono}>contracts/evm-depot</code>, then set{" "}
-                      <code className={mono}>DEPOT_FACTORY</code> for the relayer.
-                    </>,
-                  ],
-                ] as [string, ReactNode][]
-              ).map(([k, d]) => (
-                <li key={k} className="grid gap-1.5 p-5 sm:grid-cols-[150px_1fr] sm:gap-5">
-                  <span className="font-semibold text-ink">{k}</span>
-                  <span className="min-w-0 text-[14.5px]">{d}</span>
-                </li>
-              ))}
-            </ul>
+            <p>
+              Show the customer the link, or put the addresses on your own page. Whichever way they pay, the money lands on that invoice. The
+              words stay in the link: the chain stores only their fingerprint.
+            </p>
+            <CodeBlock title="checkout.js">{INVOICE}</CodeBlock>
           </Step>
 
           <Step n={4}>
             <p>
-              The relayer settles CCTP payments and credits W-address transfers. First let it act for you by calling{" "}
-              <code className={mono}>set_operator</code> as the owner. The operator can match payments and send refunds; it cannot withdraw.
+              <code className={mono}>watch</code> reads your contract&apos;s own events, so nothing is missed: a transfer from Base, a Stellar
+              wallet, or a refund you started on Desk. An event your server doesn&apos;t accept is sent again until it does.
             </p>
-            <CodeBlock title="Terminal">{RELAYER}</CodeBlock>
+            <CodeBlock title="notify.js">{NOTIFY}</CodeBlock>
+            <p>
+              There are four types: <code className={mono}>invoice.paid</code>, <code className={mono}>invoice.partial</code>,{" "}
+              <code className={mono}>invoice.overpaid</code> and <code className={mono}>invoice.refunded</code>.
+            </p>
+            <CodeBlock title="What you receive">{EVENT}</CodeBlock>
           </Step>
 
           <Step n={5}>
+            <p>Check the signature, ignore repeats, then read the invoice from Stellar yourself before you hand anything over.</p>
+            <CodeBlock title="webhook.js">{RECEIVE}</CodeBlock>
+          </Step>
+
+          <Step n={6}>
             <p>
-              Each time the relayer credits an invoice, it posts one event: <code className={mono}>invoice.paid</code>,{" "}
-              <code className={mono}>invoice.partial</code> or <code className={mono}>invoice.overpaid</code>. Any reply other than 2xx is
-              retried, up to five tries in total.
+              You don&apos;t have to rely on our hosted service. Deploy the contract yourself and run the open-source relayer: it settles
+              payments from other chains, credits direct Stellar payments and sends the same signed notifications. You need Rust and Stellar
+              CLI 30. Call <code className={mono}>set_operator</code> as the owner first, so it can act for you.
             </p>
-            <CodeBlock title="What you receive">{EVENT}</CodeBlock>
-            <p>Check the signature before trusting it. This Node.js function also rejects events older than five minutes:</p>
-            <CodeBlock title="verify.mjs">{VERIFY}</CodeBlock>
+            <CodeBlock title="Terminal, in the repository">{SELF}</CodeBlock>
             <p className="text-[14px]">
-              Signing, retries and this check are covered by{" "}
-              <a className="text-navy-700 underline" href={`${REPO_URL}/blob/main/services/relayer/src/webhooks.test.ts`} target="_blank" rel="noreferrer">
-                an automated test
+              To pay from an EVM contract instead of a plain transfer, use the{" "}
+              <a className={link} href="/developers#hook">
+                Landfall hook
+              </a>
+              . Every function is in the{" "}
+              <a className={link} href="/developers">
+                contract reference
               </a>
               .
             </p>
           </Step>
 
-          <Step n={6}>
+          <Step n={7}>
             <ul className="space-y-3">
               {[
-                "Store each event id and ignore repeats, so a retry never ships an order twice.",
-                "Read the invoice from the chain before releasing goods. The contract is the record; a webhook is only a nudge.",
-                "Direct pay() payments and refunds don't send a webhook today. Read the invoice for those.",
-                "If your server is down for all five tries, that event is not sent again.",
-                "Mainnet is in beta: the contracts have not been independently audited.",
+                "Opening a business and the hosted service work on testnet today. On mainnet, Landfall currently serves its own contract only.",
+                "Keep the owner's key on your server. Anyone who has it can withdraw.",
+                "Amounts have 7 decimals on Stellar and 6 on other chains. toUnits and fromUnits convert and never round.",
+                "Stellar's public servers keep about seven days of events. If your watcher is off for longer, read your open invoices again with getInvoice.",
+                "The contracts have not been independently audited.",
               ].map((x) => (
                 <li key={x} className="flex gap-3">
                   <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />

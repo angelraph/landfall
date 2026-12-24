@@ -1,0 +1,25 @@
+{
+  "name": "@landfall/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Add Landfall invoices to a shop or app: one invoice, paid from any chain, settled on Stellar",
+  "license": "Apache-2.0",
+  "type": "module",
+  "files": ["src"],
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./stellar": { "types": "./src/stellar.d.ts", "default": "./src/stellar.js" },
+    "./webhooks": { "types": "./src/webhooks.d.ts", "default": "./src/webhooks.js" }
+  },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "types": "node clean-types.js && tsc -p .",
+    "test": "node --test"
+  },
+  "peerDependencies": { "@stellar/stellar-sdk": "^17.4.0" },
+  "devDependencies": {
+    "@stellar/stellar-sdk": "^17.4.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

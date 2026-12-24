@@ -1,12 +1,14 @@
 import "server-only";
 import { StrKey, scValToNative } from "@stellar/stellar-sdk/base";
-import { CHAINS, FACTORY_ABI, NET, reader } from "./chains";
+import { CHAINS, DAY, FACTORY_ABI, NET, reader, recentLogs } from "./chains";
 import { advance, attestation, isServed, nonceOf, recentEvents, symbol } from "./settle";
-import { bytes, view } from "./stellar";
+import { address, bytes, view } from "./stellar";
 import type { Hex } from "viem";
 
 /** Only the newest unsettled moves are checked on each run; a run every few minutes sees them all. */
 const MAX_MOVES = 60;
+/** The contracts that issued an invoice most recently, whose direct Stellar payments are looked for. */
+const MAX_ACCOUNTS = 100;
 /** Stop starting new work after this long, so the request ends inside its limit. */
 const BUDGET_MS = 35_000;
 
@@ -30,15 +32,9 @@ export async function sweep() {
   await Promise.all([
     ...CHAINS.map((c) =>
       look(c.name, async () => {
-        const pub = reader(c);
-        const head = await pub.getBlockNumber();
-        const logs = await pub.getContractEvents({
-          address: NET.depot!.factory as Hex,
-          abi: FACTORY_ABI,
-          eventName: "DepotFlushed",
-          fromBlock: head - c.lookback,
-          toBlock: head,
-        });
+        const logs = await recentLogs(c, DAY, (range) =>
+          reader(c).getContractEvents({ address: NET.depot!.factory as Hex, abi: FACTORY_ABI, eventName: "DepotFlushed", ...range }),
+        );
         await Promise.all(
           logs.slice(-MAX_MOVES).map(async (l) => {
             const m = await attestation(c.domain, l.transactionHash);
@@ -49,14 +45,18 @@ export async function sweep() {
       }),
     ),
     look("direct transfers", async () => {
-      for (const ev of await recentEvents(NET.usdc, [symbol("transfer"), "*", "*", "*"])) {
-        const v = scValToNative(ev.value);
-        const to = String(scValToNative(ev.topic[2]));
-        if (v && typeof v === "object" && v.to_muxed_id !== undefined && StrKey.isValidContract(to)) found.add(`${to}:${v.to_muxed_id}`);
-      }
-    }),
+      // There are too many USDC transfers to read them all, so ask only about contracts that issued an invoice lately.
+      const created = await recentEvents(null, [[symbol("invoice_created"), "*"]], 6 * DAY);
+      const accounts = [...new Set(created.map((ev) => String(ev.contractId)))].slice(-MAX_ACCOUNTS);
+      for (let i = 0; i < accounts.length; i += 25) {
+        const topics = accounts.slice(i, i + 25).map((a) => [symbol("transfer"), "*", address(a).toXDR("base64"), "*"]);
+        for (const ev of await recentEvents(NET.usdc, topics, DAY)) {
+          const v = scValToNative(ev.value);
+          if (v && typeof v === "object" && v.to_muxed_id !== undefined) found.add(`${scValToNative(ev.topic[2])}:${v.to_muxed_id}`);
+        }
+      }    }),
     look("refunds", async () => {
-      for (const ev of await recentEvents(null, [symbol("surplus_refunded"), "*"])) {
+      for (const ev of await recentEvents(null, [[symbol("surplus_refunded"), "*"]], DAY)) {
         found.add(`${ev.contractId}:${scValToNative(ev.topic[1])}`);
       }
     }),

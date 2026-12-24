@@ -1,7 +1,7 @@
 import { erc20Abi, formatUnits, parseAbiItem, type Hex } from "viem";
-import { CHAINS, hostedEvm, reader } from "@/lib/server/chains";
+import { CHAINS, HOUR, hostedEvm, reader, recentLogs } from "@/lib/server/chains";
 import { fail, invoiceRequest } from "@/lib/server/request";
-import { depositAddress, readInvoice, sendRetrying } from "@/lib/server/settle";
+import { depositAddress, readInvoice, sendRetrying, windowFor } from "@/lib/server/settle";
 
 export const maxDuration = 60;
 
@@ -10,7 +10,6 @@ const MAX_DUE = 500_000n;
 const EXTRA = 50_000n;
 /** Demo payments per hour, for everyone together. Counted on-chain, so it holds across servers and restarts. */
 const HOURLY_LIMIT = 40;
-const BLOCKS_PER_HOUR = 1_800n;
 
 const TRANSFER = parseAbiItem("event Transfer(address indexed from, address indexed to, uint256 value)");
 
@@ -32,11 +31,11 @@ export async function POST(req: Request) {
     const { account: customer, wallet } = hostedEvm(c);
     const pub = reader(c);
     const to = await depositAddress(c, r.account, r.id, customer.address);
-    const head = await pub.getBlockNumber();
+    const payments = (seconds: number, args: { from: Hex; to?: Hex }) => recentLogs(c, seconds, (range) => pub.getLogs({ address: c.usdc, event: TRANSFER, args, ...range }));
     const [balance, sent, toThis] = await Promise.all([
       pub.readContract({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf", args: [customer.address] }),
-      pub.getLogs({ address: c.usdc, event: TRANSFER, args: { from: customer.address }, fromBlock: head - BLOCKS_PER_HOUR, toBlock: head }),
-      pub.getLogs({ address: c.usdc, event: TRANSFER, args: { from: customer.address, to }, fromBlock: head - c.lookback, toBlock: head }),
+      payments(HOUR, { from: customer.address }),
+      payments(windowFor(inv), { from: customer.address, to }),
     ]);
     if (toThis.length) return fail(409, "The demo customer has already paid this invoice.");
     if (sent.length >= HOURLY_LIMIT) return fail(429, "Many people are trying this right now. Please come back in a few minutes.");

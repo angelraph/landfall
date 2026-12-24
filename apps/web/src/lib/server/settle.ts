@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { scValToNative, xdr } from "@stellar/stellar-sdk/base";
 import { erc20Abi, zeroAddress, type Hex } from "viem";
 import type { Move, Progress, Refund } from "@/lib/progress";
-import { CHAINS, FACTORY_ABI, IRIS, NET, STELLAR_DOMAIN, TRANSMITTER_ABI, hostedEvm, reader, type SourceChain } from "./chains";
+import { CHAINS, DAY, FACTORY_ABI, IRIS, NET, STELLAR_DOMAIN, TRANSMITTER_ABI, hostedEvm, reader, recentLogs, type SourceChain } from "./chains";
 import { address, bytes, contractBytes32, hostedKeypair, i128, invokeAnyone, invokeOperator, rpc, sleep, u64, view } from "./stellar";
 
 /**
@@ -15,8 +15,8 @@ import { address, bytes, contractBytes32, hostedKeypair, i128, invokeAnyone, inv
 
 /** Below this (0.01 USDC) a deposit costs more to move than it is worth, so it waits for more. */
 const MIN_DEPOSIT = 10_000n;
-/** Stellar ledgers to look back for direct transfers and refunds (about 3 hours). */
-const LEDGER_LOOKBACK = 2_000;
+/** Stellar closes a ledger about every 5 seconds. */
+const LEDGER_SECONDS = 5;
 
 const flat = (s: unknown) => String(Array.isArray(s) ? s[0] : s);
 const short = (e: unknown) => (e instanceof Error ? e.message : String(e)).split("\n")[0].slice(0, 160);
@@ -36,8 +36,12 @@ export async function readInvoice(account: string, id: number) {
     received: BigInt(inv.received),
     surplus: BigInt(inv.surplus),
     refunded: BigInt(inv.refunded),
+    createdAt: Number(inv.created_at),
   };
 }
+
+/** How far back to look for an invoice's payments, in seconds: since it was created, but at most a day. */
+export const windowFor = (inv: { createdAt: number }) => Math.min(DAY, Math.max(0, Date.now() / 1000 - inv.createdAt) + 600);
 
 export async function depositAddress(c: SourceChain, account: string, id: number, refundTo: Hex): Promise<Hex> {
   return reader(c).readContract({
@@ -111,17 +115,16 @@ async function flush(c: SourceChain, account: string, id: number, refundTo: Hex)
 }
 
 /** Step 2: everything already sent from this invoice's deposit addresses, settled on Stellar once Circle has signed. */
-async function settleMoves(c: SourceChain, account: string, id: number, waiting: string[]): Promise<Move[]> {
-  const pub = reader(c);
-  const head = await pub.getBlockNumber();
-  const logs = await pub.getContractEvents({
-    address: NET.depot!.factory as Hex,
-    abi: FACTORY_ABI,
-    eventName: "DepotFlushed",
-    args: { landfall: contractBytes32(account), invoiceId: BigInt(id) },
-    fromBlock: head - c.lookback,
-    toBlock: head,
-  });
+async function settleMoves(c: SourceChain, account: string, id: number, seconds: number, waiting: string[]): Promise<Move[]> {
+  const logs = await recentLogs(c, seconds, (range) =>
+    reader(c).getContractEvents({
+      address: NET.depot!.factory as Hex,
+      abi: FACTORY_ABI,
+      eventName: "DepotFlushed",
+      args: { landfall: contractBytes32(account), invoiceId: BigInt(id) },
+      ...range,
+    }),
+  );
   return Promise.all(
     logs.map(async (l): Promise<Move> => {
       const move = { chain: c.name, amount: String(l.args.amount), moveTx: l.transactionHash, moveUrl: `${c.explorer}/tx/${l.transactionHash}` };
@@ -143,24 +146,29 @@ async function settleMoves(c: SourceChain, account: string, id: number, waiting:
 
 const cursorLedger = (cursor: string) => Number(BigInt(cursor.split("-")[0]) >> 32n);
 
-/** Recent events matching `topics`, on one contract or on any, oldest first. */
-export async function recentEvents(contract: string | null, topics: string[]) {
-  const filters = [{ type: "contract" as const, ...(contract ? { contractIds: [contract] } : {}), topics: [topics] }];
+/** Events of the last `seconds` matching any of `topics` (at most 25), on one contract or on any, oldest first. */
+export async function recentEvents(contract: string | null, topics: string[][], seconds: number) {
+  // Stellar's RPC takes 5 filters of 5 topic lists each.
+  const filters = [];
+  for (let i = 0; i < topics.length; i += 5) {
+    filters.push({ type: "contract" as const, ...(contract ? { contractIds: [contract] } : {}), topics: topics.slice(i, i + 5) });
+  }
   const latest = (await rpc.getLatestLedger()).sequence;
-  let res = await rpc.getEvents({ startLedger: Math.max(1, latest - LEDGER_LOOKBACK), filters, limit: 100 });
+  let res = await rpc.getEvents({ startLedger: Math.max(1, latest - Math.ceil(seconds / LEDGER_SECONDS)), filters, limit: 100 });
   const out = [...res.events];
-  for (let page = 0; page < 10; page++) {
-    if (res.events.length < 100 && cursorLedger(res.cursor) >= res.latestLedger) break;
+  for (let page = 0; page < 30; page++) {
+    if (res.events.length < 100 && cursorLedger(res.cursor) >= res.latestLedger) return out;
     res = await rpc.getEvents({ cursor: res.cursor, filters, limit: 100 });
     out.push(...res.events);
   }
+  console.error(`recentEvents: more than ${out.length} events in ${seconds} s; the newest were not read`);
   return out;
 }
 export const symbol = (s: string) => xdr.ScVal.scvSymbol(s).toXDR("base64");
 
 /** Direct Stellar transfers to this invoice's own address, credited once each. */
-async function creditTransfers(account: string, id: number, waiting: string[]) {
-  const events = await recentEvents(NET.usdc, [symbol("transfer"), "*", address(account).toXDR("base64"), "*"]);
+async function creditTransfers(account: string, id: number, seconds: number, waiting: string[]) {
+  const events = await recentEvents(NET.usdc, [[symbol("transfer"), "*", address(account).toXDR("base64"), "*"]], seconds);
   const mine = events
     .map((ev) => ({ id: ev.id, v: scValToNative(ev.value) }))
     .filter(({ v }) => v && typeof v === "object" && v.to_muxed_id !== undefined && String(v.to_muxed_id) === String(id));
@@ -180,8 +188,8 @@ async function creditTransfers(account: string, id: number, waiting: string[]) {
 }
 
 /** Overpayments the business sent back: complete them on the payer's chain. */
-async function returnRefunds(account: string, id: number, waiting: string[]): Promise<Refund[]> {
-  const events = await recentEvents(account, [symbol("surplus_refunded"), u64(id).toXDR("base64")]);
+async function returnRefunds(account: string, id: number, seconds: number, waiting: string[]): Promise<Refund[]> {
+  const events = await recentEvents(account, [[symbol("surplus_refunded"), u64(id).toXDR("base64")]], seconds);
   const out: Refund[] = [];
   for (const ev of events) {
     const v = scValToNative(ev.value);
@@ -218,7 +226,7 @@ async function returnRefunds(account: string, id: number, waiting: string[]): Pr
 
 /** One step for one invoice. `refundTo` picks which of its deposit addresses to look at. */
 export async function advance(account: string, id: number, refundTo: Hex = zeroAddress): Promise<Progress> {
-  await readInvoice(account, id); // throws "Contract, #1" for an invoice that doesn't exist
+  const seconds = windowFor(await readInvoice(account, id)); // throws "Contract, #1" for an invoice that doesn't exist
   const waiting: string[] = [];
   const attempt = async <T>(what: Promise<T>, fallback: T): Promise<T> => {
     try {
@@ -233,12 +241,12 @@ export async function advance(account: string, id: number, refundTo: Hex = zeroA
     const perChain = await Promise.all(
       CHAINS.map(async (c) => {
         await attempt(flush(c, account, id, refundTo), undefined);
-        return attempt(settleMoves(c, account, id, waiting), [] as Move[]);
+        return attempt(settleMoves(c, account, id, seconds, waiting), [] as Move[]);
       }),
     );
-    return { moves: perChain.flat(), refunds: await attempt(returnRefunds(account, id, waiting), [] as Refund[]) };
+    return { moves: perChain.flat(), refunds: await attempt(returnRefunds(account, id, seconds, waiting), [] as Refund[]) };
   };
-  const [{ moves, refunds }] = await Promise.all([evm(), attempt(creditTransfers(account, id, waiting), undefined)]);
+  const [{ moves, refunds }] = await Promise.all([evm(), attempt(creditTransfers(account, id, seconds, waiting), undefined)]);
   const inv = await readInvoice(account, id);
   return {
     status: inv.status,

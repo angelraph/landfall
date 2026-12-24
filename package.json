@@ -1,0 +1,10 @@
+{
+  "name": "landfall",
+  "private": true,
+  "description": "One invoice, every chain, no memo. Settled, reconciled and refundable on Stellar.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "demo": "npm --prefix examples/shop install --no-audit --no-fund && npm --prefix examples/shop run demo",
+    "shop": "npm --prefix examples/shop install --no-audit --no-fund && npm --prefix examples/shop start"
+  }
+}
