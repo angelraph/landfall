@@ -24,7 +24,7 @@ function Copy({ text, label = "Copy" }: { text: string; label?: string }) {
           setTimeout(() => setOk(false), 1400);
         });
       }}
-      className="shrink-0 rounded-full border border-line bg-white px-3 py-1 text-[12px] font-medium text-ink hover:bg-mist"
+      className="shrink-0 rounded-full border border-line bg-white px-3.5 py-2 text-[12px] font-medium text-ink hover:bg-mist sm:py-1"
     >
       {ok ? "Copied" : label}
     </button>

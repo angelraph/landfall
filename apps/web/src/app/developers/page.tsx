@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container, PageHero } from "@/components/ui";
+import { ArrowRight, ButtonLink, Container, PageHero } from "@/components/ui";
 import { NETWORKS, REPO_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -49,7 +49,11 @@ export default function Developers() {
   const t = NETWORKS.testnet;
   return (
     <>
-      <PageHero eyebrow="Developers" strong="The whole product is one contract." muted="Here is all of it." />
+      <PageHero eyebrow="Developers" strong="The whole product is one contract." muted="Here is all of it.">
+        <ButtonLink href="/integrate">
+          Integrate it step by step <ArrowRight />
+        </ButtonLink>
+      </PageHero>
 
       <Container className="mt-14 grid gap-12 lg:grid-cols-[220px_1fr]">
         <nav className="hidden h-fit space-y-1 text-[14px] lg:sticky lg:top-24 lg:block" aria-label="On this page">

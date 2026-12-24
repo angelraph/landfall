@@ -176,7 +176,7 @@ export function Desk() {
                 type="button"
                 disabled={!data}
                 onClick={() => data && exportCsv(data.invoices)}
-                className="rounded-full border border-line px-3 py-1 text-[12.5px] font-medium text-ink hover:bg-mist disabled:opacity-50"
+                className="rounded-full border border-line px-3 py-2 text-[12.5px] font-medium text-ink hover:bg-mist disabled:opacity-50 sm:py-1"
               >
                 Export CSV
               </button>

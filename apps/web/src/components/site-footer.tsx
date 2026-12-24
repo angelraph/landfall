@@ -10,6 +10,7 @@ const COLS = [
       { href: "/product", label: "Overview" },
       { href: "/how-it-works", label: "How it works" },
       { href: "/use-cases", label: "Use cases" },
+      { href: "/compare", label: "Compare" },
       { href: "/desk", label: "Desk" },
       { href: "/pay", label: "Pay an invoice" },
     ],
@@ -18,6 +19,7 @@ const COLS = [
     title: "Build",
     links: [
       { href: "/developers", label: "Developers" },
+      { href: "/integrate", label: "Integrate" },
       { href: "/network", label: "Live network" },
       { href: "/verify", label: "Verify every claim" },
       { href: "/receipt?id=1&net=testnet", label: "Sample receipt" },
@@ -30,6 +32,7 @@ const COLS = [
       { href: "/security", label: "Security & trust model" },
       { href: "/faq", label: "FAQ" },
       { href: "/about", label: "About" },
+      { href: "/changelog", label: "Changelog" },
     ],
   },
 ];

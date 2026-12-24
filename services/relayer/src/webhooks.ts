@@ -7,13 +7,14 @@
  *   Landfall-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256(secret, `${t}.${body}`)>
  *   { "id", "type": "invoice.paid" | "invoice.partial" | "invoice.overpaid" | …, "created", "data": { … } }
  *
- * Verify it with verifyWebhook() from @landfall/sdk (packages/sdk). Delivery is retried 5 times with
+ * Merchants verify it with verifyWebhook() (webhooks.test.ts, and the /integrate page). Delivery is retried 5 times with
  * backoff (1, 2, 4, 8, 16 s) without holding up the relayer loop.
  */
 import { createHash, createHmac } from "node:crypto";
 
 const URL_ = process.env.WEBHOOK_URL;
 const SECRET = process.env.WEBHOOK_SECRET ?? "";
+if (URL_ && !SECRET) throw new Error("WEBHOOK_URL is set without WEBHOOK_SECRET: unsigned events could be forged.");
 
 export type InvoiceEvent = {
   network: string;

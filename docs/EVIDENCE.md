@@ -158,3 +158,12 @@ Run on 15 Dec against Stellar testnet and Base Sepolia; exit code 0. Invoice #7 
 | settle_cctp | `1a5d3e52d6d473ecf9e58fbe85190d9941e0d4cebd40edb05906c592afec5571` |
 | refund_cctp | `d22cbf1041ef69805954e0aaba52758c02da9bd1c08e26ff538cabcc56a11a5f` |
 | Base Sepolia receiveMessage | `0x6e98482f806a64271711f9884ded13432231aeba90275e2c2679bf2f24159f2b` |
+
+## The /integrate steps, followed as written (testnet)
+
+The published commands were run on 24 December to check they work. The local build has the same wasm hash as mainnet (`5565240c...`).
+
+| What | Tx |
+|---|---|
+| Deploy a fresh contract `CARVOHKU6H7UAI3GBHODK6ZNEZTNCTF43YVFJXN2Y3UOHX6T5AYQV4YD` | `0e92eb5777abe1b0acda31974ead6139e39752e8a2b5296697f301ec774651a6` |
+| `create_invoice`: 25 USDC, returned id 1 | `746adcce6c1b0a791c2b559f73c5c2777fb7afa766d47852c01b4b065dd39983` |

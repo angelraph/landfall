@@ -82,7 +82,7 @@ export function NetworkSwitch({ className = "" }: { className?: string }) {
           type="button"
           aria-pressed={id === n}
           onClick={() => choose(n)}
-          className={`rounded-full px-2.5 py-1 text-[12px] font-medium transition-colors ${
+          className={`rounded-full px-2.5 py-2 text-[12px] font-medium xl:py-1 transition-colors ${
             id === n ? "bg-ink text-white" : "text-slate hover:text-ink"
           }`}
         >

@@ -109,17 +109,17 @@ export function SiteHeader() {
 
       {/* Mobile sheet */}
       <div
-        className={`fixed inset-x-0 top-16 bottom-0 bg-white px-5 pb-10 transition-[opacity,transform] duration-300 xl:hidden ${
+        className={`fixed inset-x-0 top-16 h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain bg-white px-5 pb-10 transition-[opacity,transform] duration-300 xl:hidden ${
           open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
         }`}
       >
         <nav className="flex flex-col divide-y divide-line border-y border-line" aria-label="Mobile">
-          {[...NAV, { href: "/desk", label: "Desk" }, { href: "/about", label: "About" }].map((n) => (
+          {[...NAV, { href: "/compare", label: "Compare" }, { href: "/integrate", label: "Integrate" }, { href: "/desk", label: "Desk" }, { href: "/changelog", label: "Changelog" }, { href: "/about", label: "About" }].map((n) => (
             <Link
               key={n.href}
               href={n.href}
               onClick={() => setOpen(false)}
-              className={`flex items-center justify-between py-4 text-[17px] ${
+              className={`flex items-center justify-between py-3 text-[16px] ${
                 pathname === n.href ? "text-ink font-medium" : "text-slate"
               }`}
             >
