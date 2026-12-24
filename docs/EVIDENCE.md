@@ -242,3 +242,32 @@ The owner is a contract account that only the device's passkey can use (`contrac
 | Stellar testnet | A second, empty browser holding the same passkey finds the account from the chain and withdraws 0.10 USDC | `1fb60f4dc521d7abf7ffc2947c9a93eec87c8ce57252ac4683e500bf1951cba1` |
 
 Refused by the relay or by Stellar: a withdrawal with no approval, an unsigned one, a forged signature, one borrowing the fee payer's approval, a USDC transfer, and an operator call.
+
+The same flow was repeated on the live site at phone size (390 × 844), again with the virtual authenticator, including sign-in and a withdrawal from a second browser: business `CCMX3THLZMMUWURB2XE4RYWWEWDAJBSREX7KHJ6DA7PZS5L65IYJWPBT`, opened in `48a8a37862db318da23efce29c47a9061322b2734ffd30f45f4ce2603db033bb`, withdrawn in `8a30fc107d0759710558f521b5246e88cbc140ad0863be816fc5da40b129a1aa`.
+
+## The kit and the example shop, with no relayer (24 December, testnet)
+
+`examples/shop` running on its own. The shop watches its contract with the kit, sends itself a signed notification, and reads the invoice from Stellar before it marks an order paid. Business `CCUMOPCTMMREN22T7JZRVBGILSX5CQ6VMGPLPTWZ6VCP5VX7HEGE6XQB`, opened in `74d87a9b4336f7d2e67d3316ee9ef7116f48d2fb11bd23b337bb9b81d2752a21`.
+
+| Order | Chain | What | Tx |
+|---|---|---|---|
+| Mug, 0.25 USDC | Stellar testnet | Invoice #1 created | `a52aac884540ab0a20658ad2ab1a515552ac30f05cc4bf4713fa9f0be834d03c` |
+| | Base Sepolia | Demo customer sends 0.30 USDC | `0x38247957d2c78506143d354f8a7418994d9bf7b0d62a52cfde68d3ea5fd17221` |
+| | Stellar testnet | Settled. Notified as `invoice.overpaid`, order paid about 17 seconds after the button was pressed | `48f9fa2140cb593a59e0ff5d5aa260be21909afb348130cb97b571a87aa47a1e` |
+| Bowl, 0.35 USDC | Stellar testnet | 0.35 USDC sent straight to invoice #2's W address, with nobody looking at the order page | `f6b3011e85c709769e5e9368e4a6c51b0e283ba255d9516d20c881000d5a9e30` |
+| | Stellar testnet | The sweep credits it. Notified as `invoice.paid`, order paid | `fe71126732be98fbb252c15dbf527be2c6d1bbb7afc29534bf2351588cd820b8` |
+
+## `npm run demo` from a fresh clone (24 December, testnet)
+
+Cloned into an empty folder and run with one command and no keys. Business `CBC4MIZYXFK45HCZSY4QBBBARBRQTYFQTGIMNYIPK6HRJYY7MSFJ4JUF`.
+
+| Chain | What | Tx |
+|---|---|---|
+| Stellar testnet | Business opened | `4935aa75c773376173f34cf2841074dba64c231dd9ed0ebbcb593d91fa6defc6` |
+| Stellar testnet | Invoice #1: 0.25 USDC | `1ca06bb61cc17c3414e86bb6e9b553cc4ed97b2bcd46862811153079e1dc367e` |
+| Base Sepolia | Customer sends 0.30 USDC | `0x13fe9a0f80fe5ceb3a6ca2528a700155f531970a8d265aed22ae2248db6ba12a` |
+| Base Sepolia | Moved into Circle CCTP | `0x995b9488349520dfd267254874d64376309d0f3edf5316c75e830c4f1cb5abf5` |
+| Stellar testnet | Settled: paid, 0.049961 extra | `b9be3de94e4b819ca12d5a996077fdca5970cb0bab5099e0183b14b1fb77bf58` |
+| Stellar testnet | Extra sent back | `9ecf7991ae69bb80eb42cae6455e7d0850ad95dbefb423f6d1fe72a4dc84cc52` |
+| Base Sepolia | Refund arrives | `0x986b15cca3cf97cdf82ae8d22a3e2c126bf6f09cdb7228e7f7a937a100274fb0` |
+| Stellar testnet | Business withdraws 0.25 USDC | `a99c1c0b27d0e5d0792cf508e67755ce413fcb171a08d2b376cd57dce83697cb` |

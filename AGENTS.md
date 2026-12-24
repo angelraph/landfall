@@ -8,6 +8,7 @@ A guide for AI coding agents and new contributors.
 - `contracts/evm-depot/`: Foundry project. `DepotFactory` plus a CREATE2 `InvoiceDepot` per (invoice, refund address).
 - `services/relayer/`: Node/TypeScript (viem, @stellar/stellar-sdk). `npm run relayer` loops through three jobs: flush deposit addresses, settle CCTP burns, attribute W transfers. One-off scripts: `pay:cctp`, `settle`, `receive:evm`, `flush`, `keygen`.
 - `apps/web/`: Next.js 16 App Router with Cache Components. **Read `apps/web/node_modules/next/dist/docs/` before using Next APIs**; this version differs from older Next.js. Every page must stay static (only `/api` routes are dynamic): don't use `useSearchParams` (read the URL in `useEffect`), and don't read `Date.now()` during render.
+- `packages/sdk/`: the developer kit, plain JavaScript with JSDoc types. Run `npm run types` after changing it. The relayer imports its `events.js` and `webhooks.js`. `examples/shop/` uses it (npm copies the kit in, so reinstall after changing it) and holds `demo.js`, run by `npm run demo` at the root.
 - `docs/`: `EVIDENCE.md` (every on-chain proof), `THREAT-MODEL.md`, `DESIGN-RESEARCH.md`.
 
 ## Commands
@@ -15,7 +16,8 @@ A guide for AI coding agents and new contributors.
 cargo test && cargo clippy --all-targets   # must be 0 failures, 0 warnings
 stellar contract build
 (cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test -vv)   # add --fork-url https://sepolia.base.org for the fork test
-(cd services/relayer && npx tsc --noEmit)
+(cd services/relayer && npx tsc --noEmit && npm test)
+(cd packages/sdk && npm test)
 (cd apps/web && npm run build)                          # all pages must print ○ (Static); only /api is ƒ
 ```
 
@@ -24,6 +26,7 @@ stellar contract build
 - The hook format is shared by Rust (`cctp.rs`), TypeScript (`services/relayer/src/lib.ts`, `apps/web/src/lib/cctp.ts`) and Solidity (`DepotFactory.hookData`). Change all of them together. A Foundry test pins the bytes.
 - Never make `settle_cctp` revert because of hook content: unknown means unassigned.
 - Circle IRIS: EVM-source burns are looked up by `0x…` tx hash, Stellar-source burns by the bare hex hash.
+- Never count time in blocks. Base went from 2 s to 0.2 s blocks: use `recentLogs` (site) or `blocksIn` (relayer), which measure the chain.
 - Base's public RPC caps `eth_getLogs` at 200 blocks.
 - Keys: the Stellar CLI identities live in the CLI config; the EVM test key is in `~/.config/landfall/`. Never commit keys or `.env` files.
 - Mainnet: `LANDFALL_NETWORK=mainnet` for the relayer. The Landfall id is compiled into `ChainConfig`, so changing it changes the factory address on every chain. `LANDFALL_CONTRACT` points the scripts at another deployment, with its own relayer state.
