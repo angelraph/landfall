@@ -7,7 +7,7 @@ Every line can be checked on an explorer. Nothing is simulated.
 Unaudited: small amounts only.
 
 - Landfall: `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL` (stellar.expert/explorer/public), owner `GAJLCQNDXJKUHV3ND6BDARIXC4RLGN62ZPHLW6JVIQZGZIY3DOFNZHCT`
-- Wasm sha256 `5565240c75336e90b51781e06e0abe2bb04106be72a8fbdfa21af873ab694b09`: the output of `stellar contract build` (CLI 30.0.1, Rust 1.96.0) on this repository
+- Wasm sha256 `5565240c75336e90b51781e06e0abe2bb04106be72a8fbdfa21af873ab694b09`: the output of `stellar contract build` (CLI 30.0.1, Rust 1.96.0) on this repository, on Windows. [GitHub rebuilds it on every push](https://github.com/angelraph/landfall/actions/workflows/ci.yml) and fails unless it is byte for byte the contract on mainnet. On Linux the compiler puts the same functions in another order, so the hash there is `cccee366...`
 - Deposit-address factory: `0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59`, the same address on mainnet and testnet chains
 
 | When (UTC) | Chain | What | Tx |
@@ -304,3 +304,5 @@ A direct payment from the contract to the anchor (`914aae2b3eb8e7eb59fae6c4fd92f
 ## A payment whose page was closed (24 December, testnet)
 
 The demo customer paid 0.15 USDC on Base Sepolia (`0x35b4caff57202a4ed7e46dd45df43c2c509db2af386b58f529e1c53609712108`) for invoice #1 of `CCN3BHXPIZHO2SVV6BQMSRZIRMSJ2XDGVDCTJ4Q3SCVH4D6CYJOKWF3C`, and no page or script asked about it again. The sweep found the deposit from the chain alone and sent it to Circle; its next run settled it. Until this change, money waiting at an address with a refund route stayed there until someone opened the invoice again.
+
+The demo customer's payment now also sees itself through on the server. For invoice #1 of `CA2VMJLMUSFCUTOOBB6TJUQCCCUSZOXJMSCIOM4AU7ZUZEJ57ODNUJKK` it paid 0.15 USDC (`0xe86eefabb2c37ffc7959ad33ca519ddd4d1728931e06589c7e0cffce4eb7d127`), and nothing else was asked of the site. The contract showed it paid 33 seconds later.

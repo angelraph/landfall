@@ -27,6 +27,7 @@ const MAINNET: [string, string, string][] = [
   ["The business returns the extra 0.099857", "Stellar", "https://stellar.expert/explorer/public/tx/4cf9a05e493ee8e9173c4dd376cddea7cbf7fc55709161592e4377058eda8ebd"],
   ["It arrives back in the payer's wallet", "Base", "https://basescan.org/tx/0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef"],
   ["A second invoice is paid by a plain Stellar transfer to its own address, no memo", "Stellar", "https://stellar.expert/explorer/public/tx/9bc6d311dd5f5362dd2313a9c7de74ebb121a86bb48ee8b23539643a0baaf932"],
+  ["GitHub rebuilds the contract from this source and gets the mainnet one, byte for byte", "GitHub", `${REPO_URL}/actions/workflows/ci.yml`],
 ];
 
 const NEW: [string, string, string, string][] = [
@@ -40,7 +41,7 @@ const WHERE: [string, string, string][] = [
   ["Invoices, W addresses, payment from Base, refund to Base", "Yes, for our own contract", "Yes"],
   ["Payment from Arbitrum", "No", "Yes"],
   ["Any business can open an account, passkey sign-up", "No", "Yes"],
-  ["Settling with nobody's computer on", "No: a relayer we run", "Yes: hosted, with a scheduled sweep"],
+  ["Settling with nobody's computer on", "No: a relayer we run", "Yes: hosted, with a sweep for closed pages"],
   ["AI assistants and x402", "No", "Yes"],
   ["Bank cash-out", "No", "Stellar's public test anchor, no real bank"],
 ];
@@ -88,7 +89,7 @@ export default function JudgePage() {
 
       <Container className="mt-20">
         <H2>2. See that it happened with real money</H2>
-        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate">24 December, on mainnet. Each line opens a public explorer.</p>
+        <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate">24 December, on mainnet. Each line opens its public record.</p>
         <ul className="mt-8 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
           {MAINNET.map(([t, chain, href]) => (
             <li key={href}>

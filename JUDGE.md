@@ -24,6 +24,8 @@ On 24 December, on mainnet:
 | It arrives back on Base | [Base `0x099b1bb7…`](https://basescan.org/tx/0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef) |
 | Another invoice is paid by a plain Stellar transfer to its own address, no memo | [Stellar `9bc6d311…`](https://stellar.expert/explorer/public/tx/9bc6d311dd5f5362dd2313a9c7de74ebb121a86bb48ee8b23539643a0baaf932) |
 
+**The code here is the code there.** [GitHub rebuilds the contract](https://github.com/angelraph/landfall/actions/workflows/ci.yml) on every push and fails unless it is byte for byte what runs on mainnet (job "Source matches the mainnet contract").
+
 [/verify](https://landfall-tau.vercel.app/verify) checks every claim again from your own browser. [docs/EVIDENCE.md](docs/EVIDENCE.md) has all of them.
 
 ## 3. Run it yourself
@@ -53,7 +55,7 @@ The first run installs packages, which can take a few minutes. After that the fi
 | Invoices, W addresses, payment from Base, refund to Base | Yes, for the project's own contract | Yes |
 | Payment from Arbitrum | No | Yes |
 | Any business can open an account, `/try`, passkey sign-up | No | Yes |
-| Settling with nobody's computer on | No: a relayer process we run | Yes: hosted, plus a scheduled sweep |
+| Settling with nobody's computer on | No: a relayer process we run | Yes: hosted, plus a sweep for closed pages |
 | Assistants and x402 | No | Yes |
 | Bank cash-out | No | Stellar's public **test** anchor. No real bank |
 

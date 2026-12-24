@@ -74,6 +74,7 @@ export default function SecurityPage() {
           <ul className="mt-6 space-y-3 text-[14.5px] text-white/75">
             {[
               "23 tests of the invoice contract: every payment route, every error, auth for every role",
+              "GitHub rebuilds the source on every push and checks it is byte for byte the contract on mainnet",
               "24 more for opening accounts, passkeys and x402 payments, and 31 for the contracts on other chains",
               "Mock Circle transmitter and token messenger with real fee, decimal and replay rules",
               "200-step randomized invariant: balance ≥ available + held, and received = applied + surplus + refunded",

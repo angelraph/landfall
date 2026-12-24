@@ -38,7 +38,7 @@ Extra money is held apart from the business's own. It can only be returned: on S
 | Invoices, W addresses, payment from Base and refund to Base | Yes: [paid with real USDC](docs/EVIDENCE.md) | Yes |
 | Payment from Arbitrum | | Yes |
 | Any business opens its own contract, with a passkey or a quick test key | | Yes |
-| Hosted settlement, with a scheduled sweep for closed pages | Uses `services/relayer` | Yes |
+| Hosted settlement, with a sweep for closed pages | Uses `services/relayer` | Yes |
 | Developer kit, signed notifications, example shop | Reading, addresses, notifications | Yes |
 | AI assistants (MCP) and x402 | | Yes |
 | Bank cash-out (SEP-10, SEP-24) | | With Stellar's public test anchor: no real bank |
@@ -76,7 +76,7 @@ cd packages/mcp && npm install && npm test
 cd apps/web && npm install && npm run lint && npm run build
 ```
 
-[GitHub runs all of these](.github/workflows/ci.yml) on every push.
+[GitHub runs all of these](https://github.com/angelraph/landfall/actions/workflows/ci.yml) on every push. It also rebuilds the main contract and checks that it is byte for byte the one on mainnet.
 
 ## Trust, in short
 
