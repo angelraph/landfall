@@ -323,3 +323,16 @@ The demo customer's test money was topped up from Stellar testnet through Circle
 ## Paid after the page was closed (24 December, testnet)
 
 The pay page was opened in a browser, the payer's address entered, and the page closed. Only then was 0.15 USDC sent on Base Sepolia (`0x38398ae5feb1c55111bb6fa2c9d32b220b09b402670a173e65dfc412a783868a`) for invoice #1 of `CDDYBWP3V5XFR6AJJGDPTP6C75O66P6FQP5QJUMB6TSZDGJUUOP7E2WG`. Nothing else asked about it. The contract showed it paid 33 seconds later.
+
+## Mainnet, settled by the hosted service (24 December)
+
+The relayer on our computer was stopped first. The site did every step that isn't signed by the owner or the payer.
+
+| Time (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 16:33:13 | Stellar | The owner issues invoice #3 for 0.90 USDC | `b6138d0b52f0eb2ddbcaf6e669ca076d7c0fcadabd07b85cf8c6278bfea2f0de` |
+| 16:42:57 | Base | The payer sends 1.005072 USDC, by plain transfer, to `0xD94eA7567C099cbE4d3b77819994651435a57e05` | `0xc094333a4db4a970a7b0e6e8e969440017c3658cd4e44d16d27b0fd6ed10ab74` |
+| 16:43:02 | Base | The hosted service moves it into Circle CCTP | `0x14b56996313b59cd2664b8dfc0baa48ef7dbe5cacd78b404ff371e617ffaf04e` |
+| 16:43:13 | Stellar | 1.004942 USDC credited, 16 seconds after the payment. Overpaid | `4a594e433fca8933a86a8189abfd000c618e5e3a2c3b7b8fa2b1ee6c77e53c79` |
+| 16:43:58 | Stellar | The owner sends back the extra 0.104942 USDC. Paid | `f9e2f243eb048426f43c8fc623a1c65fa1fac2222ef1c8ccf3b69eedb40944a2` |
+| 16:44:09 | Base | It arrives in the payer's wallet, 11 seconds later | `0xa55cb33d515076350d05f61694dec8e5f45f86af8bceb8dc54d70971fa6bb9a7` |

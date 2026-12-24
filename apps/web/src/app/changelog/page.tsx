@@ -15,6 +15,7 @@ const DAYS: { day: string; note: string; items: Entry[] }[] = [
     day: "24 December",
     note: "Mainnet, then open to everyone",
     items: [
+      ["15:00", "32fff74", "Mainnet settles through the site too", "Our own relayer is switched off. A real payment from Base was then settled in 16 seconds, and the extra was back in the payer's wallet 11 seconds after the owner approved it."],
       ["13:59", "837090c", "Closed pages finish by themselves", "Money left at a deposit address is found and moved on even if nobody opens the invoice again."],
       ["13:53", "d6a426b", "Invoice words can't be guessed", "The chain's fingerprint of who and what an invoice is for now includes a random key that only the link carries."],
       ["13:49", "350477f", "AI assistants, x402 and bank cash-out", "An assistant can send, check and pay invoices inside limits. Desk can cash out through Stellar's public test anchor."],

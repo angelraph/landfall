@@ -47,6 +47,13 @@ export const CLAIMS: Claim[] = [
   { group: "Mainnet payment, Base to Stellar and back", claim: "Invoice #1 is Paid on mainnet right now", check: { kind: "invoice", network: "mainnet", id: 1, status: "Paid" } },
   { group: "Mainnet payment, Base to Stellar and back", claim: "Owner withdraws the 1.00 USDC to their own wallet", check: { kind: "tx", chain: "stellar-mainnet", hash: "6afeeb145bd58867e2ca6894dd9b4d49ba621395c5ac231a3583b657a6c74f5e" } },
 
+  { group: "Mainnet payment settled by the hosted service", claim: "Invoice #3 issued for 0.90 USDC", check: { kind: "tx", chain: "stellar-mainnet", hash: "b6138d0b52f0eb2ddbcaf6e669ca076d7c0fcadabd07b85cf8c6278bfea2f0de" } },
+  { group: "Mainnet payment settled by the hosted service", claim: "Payer sends 1.005072 USDC on Base to its deposit address", check: { kind: "tx", chain: "base", hash: "0xc094333a4db4a970a7b0e6e8e969440017c3658cd4e44d16d27b0fd6ed10ab74" } },
+  { group: "Mainnet payment settled by the hosted service", claim: "The hosted service moves it into Circle CCTP", check: { kind: "tx", chain: "base", hash: "0x14b56996313b59cd2664b8dfc0baa48ef7dbe5cacd78b404ff371e617ffaf04e" } },
+  { group: "Mainnet payment settled by the hosted service", claim: "Settled on Stellar 16 seconds after payment → Overpaid", check: { kind: "tx", chain: "stellar-mainnet", hash: "4a594e433fca8933a86a8189abfd000c618e5e3a2c3b7b8fa2b1ee6c77e53c79" } },
+  { group: "Mainnet payment settled by the hosted service", claim: "The owner sends back the extra 0.104942 USDC", check: { kind: "tx", chain: "stellar-mainnet", hash: "f9e2f243eb048426f43c8fc623a1c65fa1fac2222ef1c8ccf3b69eedb40944a2" } },
+  { group: "Mainnet payment settled by the hosted service", claim: "It arrives in the payer's wallet on Base 11 seconds later", check: { kind: "tx", chain: "base", hash: "0xa55cb33d515076350d05f61694dec8e5f45f86af8bceb8dc54d70971fa6bb9a7" } },
+  { group: "Mainnet payment settled by the hosted service", claim: "Invoice #3 is Paid on mainnet right now", check: { kind: "invoice", network: "mainnet", id: 3, status: "Paid" } },
   { group: "Mainnet payment to a W address, no memo", claim: "Invoice #2 issued for 1 USDC", check: { kind: "tx", chain: "stellar-mainnet", hash: "cd9721894a28cfc8b4802c5b5d321f5a903a42a206d1fb9850a0434f312964ab" } },
   { group: "Mainnet payment to a W address, no memo", claim: "Plain 1 USDC transfer to invoice #2's W address", check: { kind: "tx", chain: "stellar-mainnet", hash: "9bc6d311dd5f5362dd2313a9c7de74ebb121a86bb48ee8b23539643a0baaf932" } },
   { group: "Mainnet payment to a W address, no memo", claim: "Relayer credits it by itself 10 seconds later", check: { kind: "tx", chain: "stellar-mainnet", hash: "069ac5fe790e894f880fe6ecdd6bbc25986d5ff0059db723d4cd404357b084b1" } },

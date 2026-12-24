@@ -1,3 +1,4 @@
+import { isAddress } from "viem";
 import { contractBytes32 } from "./cctp";
 import type { DepotChain, NetworkConfig } from "./config";
 
@@ -15,7 +16,10 @@ async function ethCall(rpc: string, to: string, data: string): Promise<string> {
 const word = (hex: string) => hex.replace(/^0x/, "").toLowerCase().padStart(64, "0");
 const ZERO = "0x0000000000000000000000000000000000000000";
 
-export const isEvmAddress = (a: string) => /^0x[0-9a-fA-F]{40}$/.test(a);
+/** The capitals in an address are a checksum, so a mistyped one is caught. All lower case carries no checksum and passes. */
+export const isEvmAddress = (a: string) => isAddress(a);
+/** The right shape, but its capitals say that a character is wrong. */
+export const looksMistyped = (a: string) => !isAddress(a) && isAddress(a, { strict: false });
 
 /**
  * An invoice's deposit address, read live from the factory on one chain. DepotFactoryV4 serves every business, so it

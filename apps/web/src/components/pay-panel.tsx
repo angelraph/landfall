@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { contractBytes32, encodeHook } from "@/lib/cctp";
 import type { DepotChain } from "@/lib/config";
-import { depotAddress, evmUsdcBalance, isEvmAddress } from "@/lib/depot";
+import { depotAddress, evmUsdcBalance, isEvmAddress, looksMistyped } from "@/lib/depot";
 import { payFromEvmWallet } from "@/lib/evm-wallet";
 import { activeAccount, activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
 import { useVerifiedWords } from "@/lib/invoice-link";
@@ -545,7 +545,7 @@ export function PayPanel() {
                       className="mt-2 h-11 w-full rounded-full border border-line bg-mist px-4 font-mono text-[13px] text-ink outline-none focus:border-navy-700"
                     />
                     <span className={`mt-1.5 block text-[12.5px] ${refundTo && !goodRefund ? "text-rose" : "text-slate"}`}>
-                      {refundTo && !goodRefund ? "That doesn't look like a wallet address yet." : "Fill this in first: it changes the address below."}
+                      {looksMistyped(refundTo) ? "This address has a mistake in it. Please copy it from your wallet again." : refundTo && !goodRefund ? "That doesn't look like a wallet address yet." : "Fill this in first: it changes the address below."}
                     </span>
                   </label>
                 ) : null}

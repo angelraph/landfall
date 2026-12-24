@@ -75,7 +75,8 @@ export declare function wAddress(contract: string, id: number | bigint): string;
 /**
  * The invoice's deposit address on Base or Arbitrum. A plain USDC transfer to it pays that invoice. Read live from the
  * factory, which has the same address on each chain, so the answer is the same on each chain too.
- * `refundTo` is where extra money goes back to; leave it out if the payer is sending from an exchange.
+ * `refundTo` is where extra money goes back to; leave it out if the payer is sending from an exchange. Only its shape is
+ * checked here, so if someone typed it, check its capitals too (`isAddress` in viem does).
  * @param {string} contract @param {number | bigint} id
  * @param {{ network?: Network, refundTo?: string }} [options]
  */

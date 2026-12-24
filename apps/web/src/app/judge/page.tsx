@@ -27,6 +27,7 @@ const MAINNET: [string, string, string][] = [
   ["The business returns the extra 0.099857", "Stellar", "https://stellar.expert/explorer/public/tx/4cf9a05e493ee8e9173c4dd376cddea7cbf7fc55709161592e4377058eda8ebd"],
   ["It arrives back in the payer's wallet", "Base", "https://basescan.org/tx/0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef"],
   ["A second invoice is paid by a plain Stellar transfer to its own address, no memo", "Stellar", "https://stellar.expert/explorer/public/tx/9bc6d311dd5f5362dd2313a9c7de74ebb121a86bb48ee8b23539643a0baaf932"],
+  ["A third invoice, settled by the hosted service with our own relayer switched off: paid 16 seconds after the money was sent", "Stellar", "https://stellar.expert/explorer/public/tx/4a594e433fca8933a86a8189abfd000c618e5e3a2c3b7b8fa2b1ee6c77e53c79"],
   ["GitHub rebuilds the contract from this source and gets the mainnet one, byte for byte", "GitHub", `${REPO_URL}/actions/workflows/ci.yml`],
 ];
 
