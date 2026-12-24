@@ -306,3 +306,16 @@ A direct payment from the contract to the anchor (`914aae2b3eb8e7eb59fae6c4fd92f
 The demo customer paid 0.15 USDC on Base Sepolia (`0x35b4caff57202a4ed7e46dd45df43c2c509db2af386b58f529e1c53609712108`) for invoice #1 of `CCN3BHXPIZHO2SVV6BQMSRZIRMSJ2XDGVDCTJ4Q3SCVH4D6CYJOKWF3C`, and no page or script asked about it again. The sweep found the deposit from the chain alone and sent it to Circle; its next run settled it. Until this change, money waiting at an address with a refund route stayed there until someone opened the invoice again.
 
 The demo customer's payment now also sees itself through on the server. For invoice #1 of `CA2VMJLMUSFCUTOOBB6TJUQCCCUSZOXJMSCIOM4AU7ZUZEJ57ODNUJKK` it paid 0.15 USDC (`0xe86eefabb2c37ffc7959ad33ca519ddd4d1728931e06589c7e0cffce4eb7d127`), and nothing else was asked of the site. The contract showed it paid 33 seconds later.
+
+## The example shop, from a fresh clone (24 December, testnet)
+
+Cloned from GitHub, started with `npm run shop`, one mug bought in a browser. The order turned paid 24 seconds after the payment was sent.
+
+| Chain | What | Tx |
+|---|---|---|
+| Stellar testnet | The shop opens its business `CAU6OQFKK362NAPECW5ZLTDNZFQPYXR455PAWLOG2IWVW4PCSUAMRLSJ` | `f2542c3dfcd3f8acd2f300c0131f55b630a190ba859a63670513a044fd3a5efa` |
+| Stellar testnet | Invoice #1 | `d69872ede0c75f1a61c43e7a294faac97d1d2d3ea1693a79e038c7fb34ead235` |
+| Base Sepolia | Customer sends 0.30 USDC | `0xc35faa0e274175b5da728e34f00ff3109744377bd5b66116d44d7d696efb57f8` |
+| Stellar testnet | Paid, with a little extra | `a837c53dd47b145430e3f727a84b8e83966b3cb6f4e45d503547cbd10acfb30f` |
+
+The demo customer's test money was topped up from Stellar testnet through Circle CCTP: burned in `76df0d9430a7e4bba57245aad9d9d13200426fcaca5047992b0394217e4297b5`, minted on Base Sepolia in `0xbd8b46553be669a2b0a273e1523322981d672294187570818917803463166f04`.
