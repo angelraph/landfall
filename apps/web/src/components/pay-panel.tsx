@@ -8,7 +8,7 @@ import { depotAddress, evmUsdcBalance, isEvmAddress } from "@/lib/depot";
 import { payFromEvmWallet } from "@/lib/evm-wallet";
 import { activeAccount, activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
 import { useVerifiedWords } from "@/lib/invoice-link";
-import { settle, type Progress } from "@/lib/progress";
+import { leave, settle, type Progress } from "@/lib/progress";
 import { readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
 import { WALLET, connectExtension, signAndSend, type TxStep } from "@/lib/wallet";
@@ -209,17 +209,15 @@ export function PayPanel() {
     };
   }, [wantDepot, id, goodRefund, firstChain]);
 
-  // While a payment is on its way: ask the hosted service to move it along (testnet), or watch the invoice (mainnet).
+  // While a payment is on its way: ask the hosted service to move it along, and watch the invoice.
   useEffect(() => {
     if (!watching || !id || !payable) return;
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
     const tick = async () => {
       try {
-        if (net.accounts) {
-          const p = await settle({ account: net.landfall!, id, refundTo: goodRefund || undefined });
-          if (alive) setProgress(p);
-        }
+        const p = await settle({ network: net.id, account: net.landfall!, id, refundTo: goodRefund || undefined }).catch(() => null);
+        if (alive && p) setProgress(p);
         const v = await readInvoice(net, id);
         if (alive) setInv(v);
       } catch {
@@ -233,6 +231,15 @@ export function PayPanel() {
       clearTimeout(timer);
     };
   }, [watching, id, payable, goodRefund]);
+
+  // The payer often switches to another app to pay, and may never come back to this page.
+  const expecting = payable && (watching || (place !== "stellar" && !!depot));
+  useEffect(() => {
+    if (!expecting || !id) return;
+    const onHide = () => document.visibilityState === "hidden" && leave({ network: net.id, account: net.landfall!, id, refundTo: goodRefund || undefined });
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
+  }, [expecting, id, goodRefund]);
 
   // The page gets much shorter when it changes to a status, so bring the status into view.
   const panel = useRef<HTMLDivElement>(null);

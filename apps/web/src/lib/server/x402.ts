@@ -4,7 +4,7 @@ import type { PaymentPayload, PaymentRequirements } from "@x402/core/types";
 import { createEd25519Signer } from "@x402/stellar";
 import { ExactStellarScheme } from "@x402/stellar/exact/facilitator";
 import { Address, Contract, Operation, TransactionBuilder, scValToNative, xdr } from "@stellar/stellar-sdk/base";
-import { NET } from "./chains";
+import { TESTNET } from "./chains";
 import { address, bytes, hostedKeypair, i128, submitAsOperator, u64 } from "./stellar";
 
 /**
@@ -12,6 +12,9 @@ import { address, bytes, hostedKeypair, i128, submitAsOperator, u64 } from "./st
  * business", with any standard x402 client. The official x402 package checks it; then contracts/agent-pay moves the
  * money and credits the invoice in the same transaction, so a payment can never arrive without its invoice.
  */
+
+/** Test money only. */
+const NET = TESTNET.net;
 
 /** How long the payer's approval lasts. */
 const SECONDS = 60;
@@ -29,7 +32,7 @@ export const requirements = (account: string, due: bigint): PaymentRequirements 
 export class PaymentRefused extends Error {}
 
 export async function payWithX402(account: string, id: number, due: bigint, payment: PaymentPayload) {
-  const operator = hostedKeypair();
+  const operator = hostedKeypair(TESTNET);
   const checker = new ExactStellarScheme([createEd25519Signer(operator.secret(), "stellar:testnet")], {
     rpcConfig: { url: NET.rpc, horizonUrl: NET.horizon },
     maxTransactionFeeStroops: 5_000_000, // the package's 0.005 XLM is below what Stellar charges for a transfer today
@@ -62,6 +65,6 @@ export async function payWithX402(account: string, id: number, due: bigint, paym
   });
   const func = new Contract(NET.agentPay!).call("pay", ...args).body;
   if (func.type !== "invokeHostFunction") throw new Error("unreachable");
-  const { hash } = await submitAsOperator(Operation.invokeHostFunction({ func: func.invokeHostFunctionOp.hostFunction, auth: [ours, ...approvals] }));
+  const { hash } = await submitAsOperator(TESTNET, Operation.invokeHostFunction({ func: func.invokeHostFunctionOp.hostFunction, auth: [ours, ...approvals] }));
   return { tx: hash, payer };
 }

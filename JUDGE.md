@@ -55,7 +55,7 @@ The first run installs packages, which can take a few minutes. After that the fi
 | Invoices, W addresses, payment from Base, refund to Base | Yes, for the project's own contract | Yes |
 | Payment from Arbitrum | No | Yes |
 | Any business can open an account, `/try`, passkey sign-up | No | Yes |
-| Settling with nobody's computer on | No: a relayer process we run | Yes: hosted, plus a sweep for closed pages |
+| Settling with nobody's computer on | Yes: hosted since 24 December | Yes: hosted, plus a sweep for closed pages |
 | Assistants and x402 | No | Yes |
 | Bank cash-out | No | Stellar's public **test** anchor. No real bank |
 

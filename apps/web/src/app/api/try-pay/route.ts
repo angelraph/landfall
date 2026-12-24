@@ -1,6 +1,6 @@
 import { after } from "next/server";
 import { erc20Abi, formatUnits, parseAbiItem, type Hex } from "viem";
-import { CHAINS, HOUR, hostedEvm, reader, recentLogs } from "@/lib/server/chains";
+import { HOUR, TESTNET, hostedEvm, reader, recentLogs } from "@/lib/server/chains";
 import { fail, invoiceRequest } from "@/lib/server/request";
 import { depositAddress, readInvoice, seeThrough, sendRetrying, windowFor } from "@/lib/server/settle";
 
@@ -21,17 +21,18 @@ const TRANSFER = parseAbiItem("event Transfer(address indexed from, address inde
 export async function POST(req: Request) {
   const r = await invoiceRequest(req);
   if (r instanceof Response) return r;
-  const c = CHAINS[0];
+  if (r.service !== TESTNET) return fail(400, "The demo customer only has test money.");
+  const c = TESTNET.chains[0];
   try {
-    const inv = await readInvoice(r.account, r.id);
+    const inv = await readInvoice(TESTNET, r.account, r.id);
     if (inv.status !== "Open") return fail(409, "This invoice already has a payment.");
     const due = (inv.amount + 9n) / 10n; // 7 decimals on Stellar, 6 on Base
     if (due > MAX_DUE) return fail(400, "The demo customer pays invoices of up to 1.00 test dollars.");
     const value = due + EXTRA;
 
-    const { account: customer, wallet } = hostedEvm(c);
+    const { account: customer, wallet } = hostedEvm(TESTNET, c);
     const pub = reader(c);
-    const to = await depositAddress(c, r.account, r.id, customer.address);
+    const to = await depositAddress(TESTNET, c, r.account, r.id, customer.address);
     const payments = (seconds: number, args: { from: Hex; to?: Hex }) => recentLogs(c, seconds, (range) => pub.getLogs({ address: c.usdc, event: TRANSFER, args, ...range }));
     const [balance, sent, toThis] = await Promise.all([
       pub.readContract({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf", args: [customer.address] }),
@@ -43,7 +44,7 @@ export async function POST(req: Request) {
     if (balance < value) return fail(503, "The demo customer has run out of test dollars. You can still pay this invoice yourself with test USDC.");
 
     const tx: Hex = await sendRetrying(() => wallet.writeContract({ address: c.usdc, abi: erc20Abi, functionName: "transfer", args: [to, value] }));
-    after(() => seeThrough(r.account, r.id, customer.address, 100));
+    after(() => seeThrough(TESTNET, r.account, r.id, customer.address, 100));
     await pub.waitForTransactionReceipt({ hash: tx, timeout: 30_000 });
     return Response.json({ chain: c.name, amount: formatUnits(value, 6), from: customer.address, depositAddress: to, tx, url: `${c.explorer}/tx/${tx}` });
   } catch (e) {

@@ -153,10 +153,10 @@ function SendBack({ invoices, owner }: { invoices: InvoiceView[]; owner: string 
       refreshContract();
       const amount = usdc(inv.surplus);
       setMsg({ ok: true, hash, text: inv.hasRefundRoute ? `$${amount} is on its way back to the network it came from.` : `$${amount} was sent back.` });
-      if (inv.hasRefundRoute && net.accounts) {
+      if (inv.hasRefundRoute) {
         // Deliver it on the customer's network. If this page closes first, the scheduled job does it.
         for (let i = 0; i < 20; i++) {
-          const p = await settle({ account: net.landfall!, id: inv.id }).catch(() => null);
+          const p = await settle({ network: net.id, account: net.landfall!, id: inv.id }).catch(() => null);
           if (p?.refunds.some((r) => r.startTx === hash && r.stage === "returned")) {
             setMsg({ ok: true, hash, text: `$${amount} is back in the customer's wallet.` });
             break;

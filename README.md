@@ -16,7 +16,7 @@ npm run demo:agents   # two AI-assistant servers invoice and pay each other with
 npm run shop          # an example shop at http://localhost:4100
 ```
 
-The website: `cd apps/web && npm install && npm run dev`, then http://localhost:3000. It reads live data without any setup. Its `/api` routes, which move test payments along, need two test keys described in [`.env.example`](apps/web/.env.example).
+The website: `cd apps/web && npm install && npm run dev`, then http://localhost:3000. It reads live data without any setup. Its `/api` routes, which move payments along, need keys described in [`.env.example`](apps/web/.env.example).
 
 ## How it works
 
@@ -38,7 +38,7 @@ Extra money is held apart from the business's own. It can only be returned: on S
 | Invoices, W addresses, payment from Base and refund to Base | Yes: [paid with real USDC](docs/EVIDENCE.md) | Yes |
 | Payment from Arbitrum | | Yes |
 | Any business opens its own contract, with a passkey or a quick test key | | Yes |
-| Hosted settlement, with a sweep for closed pages | Uses `services/relayer` | Yes |
+| Hosted settlement, with a sweep for closed pages | Yes, for the project's own contract | Yes |
 | Developer kit, signed notifications, example shop | Reading, addresses, notifications | Yes |
 | AI assistants (MCP) and x402 | | Yes |
 | Bank cash-out (SEP-10, SEP-24) | | With Stellar's public test anchor: no real bank |

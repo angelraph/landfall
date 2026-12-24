@@ -164,9 +164,11 @@ export type Progress = {
 /**
  * Ask the hosted service to move this invoice's payment forward and say where it is. Safe to call as often as you like.
  * Pass the same `refundTo` you made the deposit address with.
- * @param {string} contract @param {number} id @param {string} [refundTo] @returns {Promise<Progress>}
+ * @param {string} contract @param {number} id @param {string} [refundTo] @param {{ network?: "testnet" | "mainnet" }} [options] @returns {Promise<Progress>}
  */
-export declare const settle: (contract: string, id: number, refundTo?: string) => Promise<Progress>;
+export declare const settle: (contract: string, id: number, refundTo?: string, { network }?: {
+    network?: "testnet" | "mainnet";
+}) => Promise<Progress>;
 /**
  * For demos: a test customer pays this invoice (up to 1.00) with real test USDC on Base Sepolia, plus 0.05 extra.
  * @param {string} contract @param {number} id

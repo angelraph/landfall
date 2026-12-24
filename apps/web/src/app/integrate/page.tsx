@@ -239,7 +239,7 @@ export default function IntegratePage() {
           <Step n={8}>
             <ul className="space-y-3">
               {[
-                "Opening a business and the hosted service work on testnet today. On mainnet, Landfall currently serves its own contract only.",
+                "Any business can open an account on testnet today. On mainnet, Landfall currently serves its own contract only.",
                 "Keep the owner's key on your server. Anyone who has it can withdraw.",
                 "Amounts have 7 decimals on Stellar and 6 on other chains. toUnits and fromUnits convert and never round.",
                 "Stellar's public servers keep about seven days of events. If your watcher is off for longer, read your open invoices again with getInvoice.",

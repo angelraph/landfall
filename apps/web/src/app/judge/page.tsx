@@ -41,7 +41,7 @@ const WHERE: [string, string, string][] = [
   ["Invoices, W addresses, payment from Base, refund to Base", "Yes, for our own contract", "Yes"],
   ["Payment from Arbitrum", "No", "Yes"],
   ["Any business can open an account, passkey sign-up", "No", "Yes"],
-  ["Settling with nobody's computer on", "No: a relayer we run", "Yes: hosted, with a sweep for closed pages"],
+  ["Settling with nobody's computer on", "Yes: hosted since 24 December", "Yes: hosted, with a sweep for closed pages"],
   ["AI assistants and x402", "No", "Yes"],
   ["Bank cash-out", "No", "Stellar's public test anchor, no real bank"],
 ];

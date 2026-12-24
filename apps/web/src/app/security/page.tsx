@@ -18,8 +18,8 @@ const ENFORCED = [
 
 const TRUSTED = [
   ["Circle", "USDC, CCTP attestations and minting are Circle's. If Circle stops attesting, cross-chain payments stop; Stellar payments keep working."],
-  ["Owner and operator keys", "The operator can attribute unassigned money and refund surplus, but cannot withdraw. On testnet the operator is our hosted service, and the owner can remove it."],
-  ["Our hosted service (testnet)", "It pays network fees and moves payments along. It can match unassigned money and return extra money, so a leaked key could send extra money to the wrong place. It can't withdraw or create invoices."],
+  ["Owner and operator keys", "The operator can attribute unassigned money and refund surplus, but cannot withdraw. The operator is our hosted service, and the owner can remove it."],
+  ["Our hosted service", "It pays network fees and moves payments along. It can match unassigned money and return extra money, so a leaked key could send extra money to the wrong place. It can't withdraw or create invoices."],
   ["Your passkey", "Approves every action as the owner, on your device. There is no recovery if it is lost, so keep it synced."],
   ["The attribution step", "Matching a W-address transfer to an invoice is an operator action, limited to money that is really unassigned and to one use per reference. Anyone can verify it against the transfer event."],
 ];

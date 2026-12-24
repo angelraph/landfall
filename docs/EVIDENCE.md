@@ -319,3 +319,7 @@ Cloned from GitHub, started with `npm run shop`, one mug bought in a browser. Th
 | Stellar testnet | Paid, with a little extra | `a837c53dd47b145430e3f727a84b8e83966b3cb6f4e45d503547cbd10acfb30f` |
 
 The demo customer's test money was topped up from Stellar testnet through Circle CCTP: burned in `76df0d9430a7e4bba57245aad9d9d13200426fcaca5047992b0394217e4297b5`, minted on Base Sepolia in `0xbd8b46553be669a2b0a273e1523322981d672294187570818917803463166f04`.
+
+## Paid after the page was closed (24 December, testnet)
+
+The pay page was opened in a browser, the payer's address entered, and the page closed. Only then was 0.15 USDC sent on Base Sepolia (`0x38398ae5feb1c55111bb6fa2c9d32b220b09b402670a173e65dfc412a783868a`) for invoice #1 of `CDDYBWP3V5XFR6AJJGDPTP6C75O66P6FQP5QJUMB6TSZDGJUUOP7E2WG`. Nothing else asked about it. The contract showed it paid 33 seconds later.

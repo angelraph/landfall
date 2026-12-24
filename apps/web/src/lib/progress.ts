@@ -1,3 +1,5 @@
+import type { NetworkId } from "./config";
+
 /** What POST /api/settle answers. Amounts are strings: `amount` of a move in 6 decimals, everything else in 7. */
 
 export type Move = {
@@ -32,7 +34,7 @@ export type Progress = {
   waiting: string[];
 };
 
-export type SettleRequest = { account: string; id: number; refundTo?: string };
+export type SettleRequest = { account: string; id: number; refundTo?: string; network: NetworkId };
 
 async function post<T>(path: string, body: unknown): Promise<T> {
   const r = await fetch(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -43,6 +45,10 @@ async function post<T>(path: string, body: unknown): Promise<T> {
 
 /** Ask the hosted service to move this invoice's payment forward one step. */
 export const settle = (b: SettleRequest) => post<Progress>("/api/settle", b);
+
+/** The page is being closed: ask the service to finish the payment without it. Works while the page unloads. */
+export const leave = (b: SettleRequest) =>
+  navigator.sendBeacon?.("/api/settle", new Blob([JSON.stringify({ ...b, leaving: true })], { type: "application/json" }));
 
 export type TryPayment = { chain: string; amount: string; from: string; depositAddress: string; tx: string; url: string };
 /** Ask the demo customer to pay a trial invoice with real test USDC. */

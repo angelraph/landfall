@@ -219,7 +219,7 @@ export async function payOptions(contract, id, options = {}) {
   };
 }
 
-// ---------- hosted service (testnet) ----------
+// ---------- hosted service ----------
 
 /** @typedef {{ chain: string, stage: "moving" | "approved" | "paid", amount: string, moveTx: string, moveUrl: string, paidTx?: string }} Move */
 /** @typedef {{ chain: string, stage: "moving" | "returned", amount: string, startTx: string, arrivedTx?: string, arrivedUrl?: string }} Refund */
@@ -241,9 +241,9 @@ async function post(path, body) {
 /**
  * Ask the hosted service to move this invoice's payment forward and say where it is. Safe to call as often as you like.
  * Pass the same `refundTo` you made the deposit address with.
- * @param {string} contract @param {number} id @param {string} [refundTo] @returns {Promise<Progress>}
+ * @param {string} contract @param {number} id @param {string} [refundTo] @param {{ network?: "testnet" | "mainnet" }} [options] @returns {Promise<Progress>}
  */
-export const settle = (contract, id, refundTo) => post("/api/settle", { account: contract, id, refundTo });
+export const settle = (contract, id, refundTo, { network = "testnet" } = {}) => post("/api/settle", { network, account: contract, id, refundTo });
 
 /**
  * For demos: a test customer pays this invoice (up to 1.00) with real test USDC on Base Sepolia, plus 0.05 extra.

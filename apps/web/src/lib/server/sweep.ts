@@ -1,8 +1,8 @@
 import "server-only";
 import { StrKey, scValToNative } from "@stellar/stellar-sdk/base";
-import { CHAINS, DAY, FACTORY_ABI, NET, reader, recentLogs } from "./chains";
+import { DAY, type Service } from "./chains";
 import { findDeposits, type OpenInvoice } from "./depots";
-import { advance, attestation, isServed, nonceOf, recentEvents, symbol } from "./settle";
+import { advance, attestation, flushes, isServed, nonceOf, recentEvents, symbol } from "./settle";
 import { address, bytes, view } from "./stellar";
 import { zeroAddress, type Hex } from "viem";
 
@@ -13,6 +13,8 @@ const MAX_ACCOUNTS = 100;
 /** The newest invoices whose deposit addresses are looked for, and how long that search may take. */
 const MAX_INVOICES = 300;
 const SEARCH_MS = 20_000;
+/** Where there is only one contract: how many of its newest invoices are looked at. */
+const MAX_NEWEST = 15;
 /** Stop starting new work after this long, so the request ends inside its limit. */
 const BUDGET_MS = 35_000;
 
@@ -20,12 +22,10 @@ const BUDGET_MS = 35_000;
  * Finishes payments and refunds whose page was closed: money waiting at a deposit address, money already on its way to
  * Stellar, direct transfers not yet credited, and refunds not yet delivered.
  */
-export async function sweep() {
+export async function sweep(s: Service) {
   const started = Date.now();
   const found = new Set<string>(); // "contract:invoice:refund address"
   const add = (account: string, id: unknown, refundTo: string = zeroAddress) => found.add(`${account}:${id}:${refundTo}`);
-  const created = recentEvents(null, [[symbol("invoice_created"), "*"]], 6 * DAY);
-  created.catch(() => {}); // reported by the searches that need it
   const problems: string[] = [];
   const look = async (what: string, find: () => Promise<void>) => {
     try {
@@ -35,22 +35,32 @@ export async function sweep() {
     }
   };
 
+  if (!s.net.accounts) {
+    // One contract (mainnet). Its newest invoices are known without searching, and each one is looked at in full. Too much
+    // USDC moves there to read every transfer, so an address with a way back is only found by the pay page or services/relayer.
+    await look("invoices", async () => {
+      const next = Number(await view(s, s.net.landfall!, "next_id"));
+      for (let id = next - 1; id >= Math.max(1, next - MAX_NEWEST); id--) add(s.net.landfall!, id);
+    });
+    return finish();
+  }
+
+  const created = recentEvents(s, null, [[symbol("invoice_created"), "*"]], 6 * DAY);
+  created.catch(() => {}); // reported by the searches that need it
   await Promise.all([
-    ...CHAINS.map((c) =>
+    ...s.chains.map((c) =>
       look(c.name, async () => {
-        const logs = await recentLogs(c, DAY, (range) =>
-          reader(c).getContractEvents({ address: NET.depot!.factory as Hex, abi: FACTORY_ABI, eventName: "DepotFlushed", ...range }),
-        );
+        const logs = await flushes(s, c, DAY);
         await Promise.all(
           logs.slice(-MAX_MOVES).map(async (l) => {
-            const m = await attestation(c.domain, l.transactionHash);
-            if (!m || (await view(NET.cctp.messageTransmitter, "is_nonce_used", bytes(nonceOf(m.message))))) return;
+            const m = await attestation(s, c.domain, l.transactionHash);
+            if (!m || (await view(s, s.net.cctp.messageTransmitter, "is_nonce_used", bytes(nonceOf(m.message))))) return;
             add(StrKey.encodeContract(Buffer.from(l.args.landfall!.slice(2), "hex")), l.args.invoiceId);
           }),
         );
       }),
     ),
-    ...CHAINS.map((c) =>
+    ...s.chains.map((c) =>
       look(`${c.name} deposits`, async () => {
         const invoices: OpenInvoice[] = (await created).map((ev) => ({ account: String(ev.contractId), id: Number(scValToNative(ev.topic[1])) })).reverse();
         const { deposits, missed } = await findDeposits(c, invoices.slice(0, MAX_INVOICES), started + SEARCH_MS);
@@ -63,34 +73,38 @@ export async function sweep() {
       const accounts = [...new Set((await created).map((ev) => String(ev.contractId)))].slice(-MAX_ACCOUNTS);
       for (let i = 0; i < accounts.length; i += 25) {
         const topics = accounts.slice(i, i + 25).map((a) => [symbol("transfer"), "*", address(a).toXDR("base64"), "*"]);
-        for (const ev of await recentEvents(NET.usdc, topics, DAY)) {
+        for (const ev of await recentEvents(s, s.net.usdc, topics, DAY)) {
           const v = scValToNative(ev.value);
           if (v && typeof v === "object" && v.to_muxed_id !== undefined) add(String(scValToNative(ev.topic[2])), v.to_muxed_id);
         }
       }
     }),
     look("refunds", async () => {
-      for (const ev of await recentEvents(null, [[symbol("surplus_refunded"), "*"]], DAY)) {
+      for (const ev of await recentEvents(s, null, [[symbol("surplus_refunded"), "*"]], DAY)) {
         add(String(ev.contractId), scValToNative(ev.topic[1]));
       }
     }),
   ]);
 
-  const done: { account: string; id: number; status: string; waiting: string[] }[] = [];
-  const queue = [...found];
-  const total = queue.length;
-  const worker = async () => {
-    for (let key = queue.shift(); key && Date.now() - started < BUDGET_MS; key = queue.shift()) {
-      const [account, n, refundTo] = key.split(":");
-      const id = Number(n);
-      if (!Number.isSafeInteger(id) || id < 1) continue;
-      await look(`invoice ${id}`, async () => {
-        if (!(await isServed(account))) return;
-        const p = await advance(account, id, refundTo as Hex);
-        done.push({ account, id, status: p.status, waiting: p.waiting });
-      });
-    }
-  };
-  await Promise.all([worker(), worker(), worker()]);
-  return { found: total, checked: done, problems, seconds: Math.round((Date.now() - started) / 1000) };
+  return finish();
+
+  async function finish() {
+    const done: { account: string; id: number; status: string; waiting: string[] }[] = [];
+    const queue = [...found];
+    const total = queue.length;
+    const worker = async () => {
+      for (let key = queue.shift(); key && Date.now() - started < BUDGET_MS; key = queue.shift()) {
+        const [account, n, refundTo] = key.split(":");
+        const id = Number(n);
+        if (!Number.isSafeInteger(id) || id < 1) continue;
+        await look(`invoice ${id}`, async () => {
+          if (!(await isServed(s, account))) return;
+          const p = await advance(s, account, id, refundTo as Hex);
+          done.push({ account, id, status: p.status, waiting: p.waiting });
+        });
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    return { found: total, checked: done, problems, seconds: Math.round((Date.now() - started) / 1000) };
+  }
 }

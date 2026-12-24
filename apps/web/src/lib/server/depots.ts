@@ -1,7 +1,7 @@
 import "server-only";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { bytesToHex, hexToBytes, parseAbiItem, zeroAddress, type Hex } from "viem";
-import { FACTORY_ABI, HOUR, NET, reader, recentLogs, type SourceChain } from "./chains";
+import { FACTORY_ABI, HOUR, TESTNET, reader, recentLogs, type SourceChain } from "./chains";
 import code from "./depot-code.json";
 import { contractBytes32 } from "./stellar";
 
@@ -20,7 +20,7 @@ const afterCode = () => (codeHashed ??= keccak_256.create().update(hexToBytes(co
 /** DepotFactoryV4.depotAddress, worked out here. `args` is abi.encode(landfall, invoiceId, refundTo). */
 const outer = new Uint8Array(85);
 outer[0] = 0xff;
-outer.set(hexToBytes(NET.depot!.factory as Hex), 1);
+outer.set(hexToBytes(TESTNET.net.depot!.factory as Hex), 1);
 function addressFor(args: Uint8Array): string {
   outer.set(keccak_256(args), 21);
   outer.set(afterCode().update(args).digest(), 53);
@@ -36,7 +36,8 @@ function encode(inv: OpenInvoice): Uint8Array {
 /**
  * Money recently sent to a deposit address of one of `invoices`, from the chain alone. An address can't be worked back to
  * its invoice, but it can be tried: a payer's address is made from their own, so each recent sender is tried against each
- * open invoice, as is the address for payers who can't take money back (an exchange).
+ * open invoice, as is the address for payers who can't take money back (an exchange). Testnet only: on mainnet far too
+ * much USDC moves to read every transfer.
  */
 export async function findDeposits(c: SourceChain, invoices: OpenInvoice[], deadline: number): Promise<{ deposits: Deposit[]; missed: number }> {
   if (!invoices.length) return { deposits: [], missed: 0 };
@@ -44,7 +45,7 @@ export async function findDeposits(c: SourceChain, invoices: OpenInvoice[], dead
   const [logs, expected] = await Promise.all([
     recentLogs(c, LOOK_BACK, (range) => reader(c).getLogs({ address: c.usdc, event: TRANSFER, ...range })),
     reader(c).readContract({
-      address: NET.depot!.factory as Hex,
+      address: TESTNET.net.depot!.factory as Hex,
       abi: FACTORY_ABI,
       functionName: "depotAddress",
       args: [contractBytes32(invoices[0].account), BigInt(invoices[0].id), zeroAddress],

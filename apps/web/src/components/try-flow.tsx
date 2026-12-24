@@ -173,7 +173,7 @@ export function TryFlow() {
     const late = setTimeout(() => alive && setSlow(true), 75_000);
     const tick = async () => {
       try {
-        const p = await settle({ account, id, refundTo: from });
+        const p = await settle({ network: "testnet", account, id, refundTo: from });
         if (!alive) return;
         setProgress(p);
         const tx = p.moves.find((m) => m.paidTx)?.paidTx;

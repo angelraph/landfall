@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { MAINNET, TESTNET, hasKeys } from "@/lib/server/chains";
 import { sweep } from "@/lib/server/sweep";
 
 export const maxDuration = 60;
@@ -14,7 +15,8 @@ let last = 0;
 export async function POST() {
   if (Date.now() - last < EVERY_MS) return Response.json({ skipped: "ran less than a minute ago" });
   last = Date.now();
-  return Response.json(await sweep());
+  const [testnet, mainnet] = await Promise.all([TESTNET, MAINNET].map((s) => (hasKeys(s) ? sweep(s) : null)));
+  return Response.json({ testnet, mainnet });
 }
 
 export async function GET() {

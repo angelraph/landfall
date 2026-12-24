@@ -15,7 +15,7 @@ Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `con
 | Payer | pay, send to a W address or deposit address, burn via CCTP; withdraw from their own deposit address before a flush if they set a refund address | anything else |
 | Anyone | call `settle_cctp`, flush deposit addresses, read everything | redirect funds: all destinations are fixed by the contracts |
 | Circle (attesters, CCTP contracts) | attest and mint USDC | — (trusted; see below) |
-| Hosted service (testnet) | the same as the relayer, with test keys: it is the operator of each business opened on the site | withdraw, create invoices, change owners |
+| Hosted service | the same as the relayer. It is the operator of each business opened on the site (testnet) and of the project's own contract (mainnet) | withdraw, create invoices, change owners |
 | Fee relay (testnet) | pay the network fee for a call its owner has already approved | change the call, or approve anything |
 | Assistant (`packages/mcp`) | everything its own test key can, through tools with a limit per payment and per day | pass its limits through the tools |
 | Relayer | submit settlements, attributions and flushes | anything an "anyone" or the operator key cannot; it holds the operator key, so it is as trusted as the operator |
@@ -24,7 +24,8 @@ Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `con
 - **Circle is trusted** for USDC itself, attestation honesty and liveness. If attestation stops, cross-chain payments stop; Stellar-native routes keep working.
 - **The operator key is trusted for attribution correctness.** W-address attribution is the only step where an off-chain reading (the transfer event's `to_muxed_id`) is turned into an on-chain credit. Bounds: amount ≤ unassigned, one use per reference, owner/operator auth only. Anyone can audit it against the SAC events.
 - The pages hold no server keys. They read the chain and ask the wallet or passkey to sign. A quick-start test key, and a passkey owner's payout account during a cash-out, are kept in the visitor's own browser, on testnet only.
-- **The hosted service's keys are test keys**, in the host's encrypted settings. It runs on testnet only. If they leaked: test money for the demo customer could be taken, unassigned money could be credited to the wrong invoice, and extra money could be sent to the wrong Stellar address (`refund_stellar` takes any address). Business balances could not be withdrawn. Each owner can remove the operator.
+- **The hosted service has two keys for each network**, in the host's encrypted settings: the operator's, and one that only pays gas on other chains. If the operator's leaked, unassigned money could be credited to the wrong invoice, and extra money could be sent to the wrong Stellar address (`refund_stellar` takes any address). The money that paid invoices could not be withdrawn. If a gas key leaked, its gas money could be taken (and, on testnet, the demo customer's test USDC). The owner can remove the operator at any time.
+- **Test and real money use separate keys and settings**, passed explicitly through the code. The demo customer, x402 and the fee relay only ever use the test ones. On mainnet the service acts for the project's own contract and refuses every other.
 
 ## Threats and mitigations
 
@@ -62,7 +63,8 @@ The contract tests run a 200-step randomized sequence over all entry points and 
 - Not audited. W-address attribution depends on the operator key.
 - CCTP refunds need a refund route in the hook; otherwise refunds are Stellar-only.
 - Dust below 0.000001 USDC can't be burned through CCTP and stays on Stellar.
-- Money sent to a deposit address with a refund route, from a different address than the one it refunds to, is found only while the invoice's page is open. Anyone can move it on (`npm run flush`), or the payer can withdraw it. The sweep looks back three hours on testnet.
+- Money sent to a deposit address with a refund route, from a different address than the one it refunds to, is found only while the invoice's page is open, and for four minutes after it closes. On mainnet that is true of every address with a refund route, unless `services/relayer` is also running: far too much USDC moves there to read every transfer. Anyone can move it on (`npm run flush`), or the payer can withdraw it. The sweep looks back three hours on testnet.
+- Someone could waste the hosted service's fee money with many tiny payments. Anything under 0.01 USDC is left where it is, and each settlement costs about 0.06 XLM. If the fee money runs out, payments wait; none are lost.
 - A passkey account has no recovery. If the passkey is lost and not synced, the account is lost.
 - Two parties paying one invoice at the same moment by plain transfer are both accepted; the second becomes extra money.
 - An assistant that can read files on its computer could read its own key. It holds test money only.
