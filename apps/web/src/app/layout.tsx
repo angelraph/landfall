@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
+import { SITE_URL } from "@/lib/config";
 import { SiteFooter } from "@/components/site-footer";
 import { NetworkProvider, NetworkScope } from "@/components/network-gate";
 
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
   },
   description:
     "Landfall turns an invoice into an on-chain object that any chain can pay. USDC from Base, Ethereum, Arbitrum or any Stellar wallet lands on Stellar, reconciles itself and refunds to where it came from.",
-  metadataBase: new URL("https://landfall.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     title: "Landfall: one invoice, every chain, no memo",
     description: "Settled, reconciled and refundable on Stellar.",

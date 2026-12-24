@@ -18,7 +18,7 @@ const STEPS = [
     n: "02",
     t: "Share one link",
     d: "The pay page shows three ways in: the invoice's own W address for Stellar wallets and exchanges, a one-signature wallet payment, and the CCTP details for other chains.",
-    code: "landfall.app/pay?id=1",
+    code: "landfall-tau.vercel.app/pay?id=1",
   },
   {
     n: "03",

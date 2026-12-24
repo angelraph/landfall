@@ -100,6 +100,9 @@ export const DEPLOY_TX_TESTNET =
 export const DEPLOY_TX_MAINNET =
   "ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e";
 
+/** The one address the site is served from; used for canonical and preview links. */
+export const SITE_URL = "https://landfall-tau.vercel.app";
+
 export const REPO_URL = "https://github.com/angelraph/landfall";
 
 /** CCTP source chains Landfall's pay page supports. */
