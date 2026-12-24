@@ -1,0 +1,2115 @@
+{
+ "intro": {
+  "key": "en-US-AndrewNeuralThis is Landfall. Get paid in digital dollars from other networks, and always know which invoice was paid.",
+  "seconds": 5.866,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.255083,
+    "word": "This"
+   },
+   {
+    "at": 0.367875,
+    "for": 0.127541,
+    "word": "is"
+   },
+   {
+    "at": 0.508166,
+    "for": 0.535708,
+    "word": "Landfall"
+   },
+   {
+    "at": 1.414791,
+    "for": 0.229583,
+    "word": "Get"
+   },
+   {
+    "at": 1.657125,
+    "for": 0.216833,
+    "word": "paid"
+   },
+   {
+    "at": 1.88675,
+    "for": 0.076541,
+    "word": "in"
+   },
+   {
+    "at": 1.976,
+    "for": 0.395416,
+    "word": "digital"
+   },
+   {
+    "at": 2.384166,
+    "for": 0.395416,
+    "word": "dollars"
+   },
+   {
+    "at": 2.792333,
+    "for": 0.153041,
+    "word": "from"
+   },
+   {
+    "at": 2.958166,
+    "for": 0.191333,
+    "word": "other"
+   },
+   {
+    "at": 3.16225,
+    "for": 0.58675,
+    "word": "networks"
+   },
+   {
+    "at": 3.991333,
+    "for": 0.127541,
+    "word": "and"
+   },
+   {
+    "at": 4.131625,
+    "for": 0.420916,
+    "word": "always"
+   },
+   {
+    "at": 4.565291,
+    "for": 0.165833,
+    "word": "know"
+   },
+   {
+    "at": 4.743875,
+    "for": 0.165833,
+    "word": "which"
+   },
+   {
+    "at": 4.922458,
+    "for": 0.357125,
+    "word": "invoice"
+   },
+   {
+    "at": 5.292333,
+    "for": 0.153041,
+    "word": "was"
+   },
+   {
+    "at": 5.458166,
+    "for": 0.408166,
+    "word": "paid"
+   }
+  ]
+ },
+ "problem": {
+  "key": "en-US-AndrewNeuralAda runs a small design studio. Her clients pay in digital dollars, from different apps, on different networks. The money arrives, but nothing says who it's from. One forgotten memo, and she's hunting for a payment. And if a client sends too much, giving it back is another job.",
+  "seconds": 15.93,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.318875,
+    "word": "Ada"
+   },
+   {
+    "at": 0.431625,
+    "for": 0.255083,
+    "word": "runs"
+   },
+   {
+    "at": 0.6995,
+    "for": 0.051,
+    "word": "a"
+   },
+   {
+    "at": 0.76325,
+    "for": 0.357125,
+    "word": "small"
+   },
+   {
+    "at": 1.133166,
+    "for": 0.382666,
+    "word": "design"
+   },
+   {
+    "at": 1.528583,
+    "for": 0.58675,
+    "word": "studio"
+   },
+   {
+    "at": 2.486208,
+    "for": 0.204083,
+    "word": "Her"
+   },
+   {
+    "at": 2.703041,
+    "for": 0.408166,
+    "word": "clients"
+   },
+   {
+    "at": 3.124,
+    "for": 0.229583,
+    "word": "pay"
+   },
+   {
+    "at": 3.366333,
+    "for": 0.102041,
+    "word": "in"
+   },
+   {
+    "at": 3.481125,
+    "for": 0.357125,
+    "word": "digital"
+   },
+   {
+    "at": 3.851,
+    "for": 0.510208,
+    "word": "dollars"
+   },
+   {
+    "at": 4.514291,
+    "for": 0.153041,
+    "word": "from"
+   },
+   {
+    "at": 4.680083,
+    "for": 0.306125,
+    "word": "different"
+   },
+   {
+    "at": 4.999,
+    "for": 0.306125,
+    "word": "apps"
+   },
+   {
+    "at": 5.509166,
+    "for": 0.127541,
+    "word": "on"
+   },
+   {
+    "at": 5.6495,
+    "for": 0.293375,
+    "word": "different"
+   },
+   {
+    "at": 5.955625,
+    "for": 0.625,
+    "word": "networks"
+   },
+   {
+    "at": 6.9505,
+    "for": 0.165833,
+    "word": "The"
+   },
+   {
+    "at": 7.129083,
+    "for": 0.255083,
+    "word": "money"
+   },
+   {
+    "at": 7.396958,
+    "for": 0.535708,
+    "word": "arrives"
+   },
+   {
+    "at": 8.085708,
+    "for": 0.165833,
+    "word": "but"
+   },
+   {
+    "at": 8.264291,
+    "for": 0.293375,
+    "word": "nothing"
+   },
+   {
+    "at": 8.570416,
+    "for": 0.255083,
+    "word": "says"
+   },
+   {
+    "at": 8.83825,
+    "for": 0.102041,
+    "word": "who"
+   },
+   {
+    "at": 8.953041,
+    "for": 0.140291,
+    "word": "it's"
+   },
+   {
+    "at": 9.106125,
+    "for": 0.306125,
+    "word": "from"
+   },
+   {
+    "at": 9.782125,
+    "for": 0.255083,
+    "word": "One"
+   },
+   {
+    "at": 10.05,
+    "for": 0.446416,
+    "word": "forgotten"
+   },
+   {
+    "at": 10.509166,
+    "for": 0.420916,
+    "word": "memo"
+   },
+   {
+    "at": 11.032125,
+    "for": 0.102041,
+    "word": "and"
+   },
+   {
+    "at": 11.146958,
+    "for": 0.204083,
+    "word": "she's"
+   },
+   {
+    "at": 11.363791,
+    "for": 0.267875,
+    "word": "hunting"
+   },
+   {
+    "at": 11.644375,
+    "for": 0.153041,
+    "word": "for"
+   },
+   {
+    "at": 11.810208,
+    "for": 0.03825,
+    "word": "a"
+   },
+   {
+    "at": 11.861208,
+    "for": 0.433666,
+    "word": "payment"
+   },
+   {
+    "at": 12.664791,
+    "for": 0.178583,
+    "word": "And"
+   },
+   {
+    "at": 12.856125,
+    "for": 0.076541,
+    "word": "if"
+   },
+   {
+    "at": 12.945416,
+    "for": 0.063791,
+    "word": "a"
+   },
+   {
+    "at": 13.021958,
+    "for": 0.331625,
+    "word": "client"
+   },
+   {
+    "at": 13.366333,
+    "for": 0.255083,
+    "word": "sends"
+   },
+   {
+    "at": 13.634166,
+    "for": 0.191333,
+    "word": "too"
+   },
+   {
+    "at": 13.83825,
+    "for": 0.408166,
+    "word": "much"
+   },
+   {
+    "at": 14.4505,
+    "for": 0.242333,
+    "word": "giving"
+   },
+   {
+    "at": 14.705625,
+    "for": 0.102041,
+    "word": "it"
+   },
+   {
+    "at": 14.820416,
+    "for": 0.306125,
+    "word": "back"
+   },
+   {
+    "at": 15.139291,
+    "for": 0.102041,
+    "word": "is"
+   },
+   {
+    "at": 15.254083,
+    "for": 0.293375,
+    "word": "another"
+   },
+   {
+    "at": 15.560208,
+    "for": 0.369916,
+    "word": "job"
+   }
+  ]
+ },
+ "idea": {
+  "key": "en-US-AndrewNeuralLandfall gives every invoice its own address on each network. The address is the invoice. So when money arrives, the invoice marks itself paid.",
+  "seconds": 8.889,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.6505,
+    "word": "Landfall"
+   },
+   {
+    "at": 0.76325,
+    "for": 0.242333,
+    "word": "gives"
+   },
+   {
+    "at": 1.018375,
+    "for": 0.306125,
+    "word": "every"
+   },
+   {
+    "at": 1.33725,
+    "for": 0.420916,
+    "word": "invoice"
+   },
+   {
+    "at": 1.770916,
+    "for": 0.140291,
+    "word": "its"
+   },
+   {
+    "at": 1.9495,
+    "for": 0.204083,
+    "word": "own"
+   },
+   {
+    "at": 2.166333,
+    "for": 0.497458,
+    "word": "address"
+   },
+   {
+    "at": 2.676541,
+    "for": 0.127541,
+    "word": "on"
+   },
+   {
+    "at": 2.816833,
+    "for": 0.165833,
+    "word": "each"
+   },
+   {
+    "at": 2.995416,
+    "for": 0.522958,
+    "word": "network"
+   },
+   {
+    "at": 3.889291,
+    "for": 0.216833,
+    "word": "The"
+   },
+   {
+    "at": 4.118875,
+    "for": 0.561208,
+    "word": "address"
+   },
+   {
+    "at": 4.731125,
+    "for": 0.114791,
+    "word": "is"
+   },
+   {
+    "at": 4.858666,
+    "for": 0.089291,
+    "word": "the"
+   },
+   {
+    "at": 4.960708,
+    "for": 0.58675,
+    "word": "invoice"
+   },
+   {
+    "at": 5.917333,
+    "for": 0.242333,
+    "word": "So"
+   },
+   {
+    "at": 6.172458,
+    "for": 0.127541,
+    "word": "when"
+   },
+   {
+    "at": 6.31275,
+    "for": 0.242333,
+    "word": "money"
+   },
+   {
+    "at": 6.567875,
+    "for": 0.497458,
+    "word": "arrives"
+   },
+   {
+    "at": 7.180083,
+    "for": 0.102041,
+    "word": "the"
+   },
+   {
+    "at": 7.307666,
+    "for": 0.471958,
+    "word": "invoice"
+   },
+   {
+    "at": 7.792333,
+    "for": 0.306125,
+    "word": "marks"
+   },
+   {
+    "at": 8.111208,
+    "for": 0.369916,
+    "word": "itself"
+   },
+   {
+    "at": 8.493875,
+    "for": 0.395416,
+    "word": "paid"
+   }
+  ]
+ },
+ "create": {
+  "key": "en-US-AndrewNeuralLet's try it as a brand new user. No wallet, and no sign up. From the home page, click Try it now. Type the business name, and what the work was. Then create the invoice. Behind that button, a real contract opens on Stellar's test network, just for this business.",
+  "seconds": 16.287,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.267875,
+    "word": "Let's"
+   },
+   {
+    "at": 0.380625,
+    "for": 0.229583,
+    "word": "try"
+   },
+   {
+    "at": 0.622958,
+    "for": 0.063791,
+    "word": "it"
+   },
+   {
+    "at": 0.6995,
+    "for": 0.089291,
+    "word": "as"
+   },
+   {
+    "at": 0.801541,
+    "for": 0.051,
+    "word": "a"
+   },
+   {
+    "at": 0.865291,
+    "for": 0.293375,
+    "word": "brand"
+   },
+   {
+    "at": 1.171416,
+    "for": 0.102041,
+    "word": "new"
+   },
+   {
+    "at": 1.286208,
+    "for": 0.408166,
+    "word": "user"
+   },
+   {
+    "at": 2.065291,
+    "for": 0.255083,
+    "word": "No"
+   },
+   {
+    "at": 2.333166,
+    "for": 0.357125,
+    "word": "wallet"
+   },
+   {
+    "at": 3.047458,
+    "for": 0.089291,
+    "word": "and"
+   },
+   {
+    "at": 3.1495,
+    "for": 0.178583,
+    "word": "no"
+   },
+   {
+    "at": 3.340833,
+    "for": 0.357125,
+    "word": "sign"
+   },
+   {
+    "at": 3.710708,
+    "for": 0.191333,
+    "word": "up"
+   },
+   {
+    "at": 4.271958,
+    "for": 0.229583,
+    "word": "From"
+   },
+   {
+    "at": 4.514291,
+    "for": 0.063791,
+    "word": "the"
+   },
+   {
+    "at": 4.590833,
+    "for": 0.267875,
+    "word": "home"
+   },
+   {
+    "at": 4.871416,
+    "for": 0.446416,
+    "word": "page"
+   },
+   {
+    "at": 5.432666,
+    "for": 0.216833,
+    "word": "click"
+   },
+   {
+    "at": 5.66225,
+    "for": 0.204083,
+    "word": "Try"
+   },
+   {
+    "at": 5.879083,
+    "for": 0.076541,
+    "word": "it"
+   },
+   {
+    "at": 5.968375,
+    "for": 0.280625,
+    "word": "now"
+   },
+   {
+    "at": 6.618875,
+    "for": 0.280625,
+    "word": "Type"
+   },
+   {
+    "at": 6.91225,
+    "for": 0.076541,
+    "word": "the"
+   },
+   {
+    "at": 7.001541,
+    "for": 0.408166,
+    "word": "business"
+   },
+   {
+    "at": 7.422458,
+    "for": 0.280625,
+    "word": "name"
+   },
+   {
+    "at": 8.085708,
+    "for": 0.076541,
+    "word": "and"
+   },
+   {
+    "at": 8.175,
+    "for": 0.140291,
+    "word": "what"
+   },
+   {
+    "at": 8.328041,
+    "for": 0.089291,
+    "word": "the"
+   },
+   {
+    "at": 8.430083,
+    "for": 0.242333,
+    "word": "work"
+   },
+   {
+    "at": 8.685208,
+    "for": 0.344375,
+    "word": "was"
+   },
+   {
+    "at": 9.3995,
+    "for": 0.255083,
+    "word": "Then"
+   },
+   {
+    "at": 9.667333,
+    "for": 0.318875,
+    "word": "create"
+   },
+   {
+    "at": 9.999,
+    "for": 0.089291,
+    "word": "the"
+   },
+   {
+    "at": 10.101,
+    "for": 0.58675,
+    "word": "invoice"
+   },
+   {
+    "at": 11.057666,
+    "for": 0.433666,
+    "word": "Behind"
+   },
+   {
+    "at": 11.504083,
+    "for": 0.140291,
+    "word": "that"
+   },
+   {
+    "at": 11.657125,
+    "for": 0.357125,
+    "word": "button"
+   },
+   {
+    "at": 12.294916,
+    "for": 0.0255,
+    "word": "a"
+   },
+   {
+    "at": 12.333166,
+    "for": 0.280625,
+    "word": "real"
+   },
+   {
+    "at": 12.626541,
+    "for": 0.561208,
+    "word": "contract"
+   },
+   {
+    "at": 13.2005,
+    "for": 0.318875,
+    "word": "opens"
+   },
+   {
+    "at": 13.532125,
+    "for": 0.127541,
+    "word": "on"
+   },
+   {
+    "at": 13.672458,
+    "for": 0.446416,
+    "word": "Stellar's"
+   },
+   {
+    "at": 14.131625,
+    "for": 0.306125,
+    "word": "test"
+   },
+   {
+    "at": 14.4505,
+    "for": 0.459166,
+    "word": "network"
+   },
+   {
+    "at": 15.215833,
+    "for": 0.178583,
+    "word": "just"
+   },
+   {
+    "at": 15.407125,
+    "for": 0.102041,
+    "word": "for"
+   },
+   {
+    "at": 15.521958,
+    "for": 0.153041,
+    "word": "this"
+   },
+   {
+    "at": 15.68775,
+    "for": 0.5995,
+    "word": "business"
+   }
+  ]
+ },
+ "customer": {
+  "key": "en-US-AndrewNeuralThis is what the client sees. How much to pay, and one question: where is your money? They get an address to send to. No memo, and no wallet to connect.",
+  "seconds": 9.285,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.255083,
+    "word": "This"
+   },
+   {
+    "at": 0.367875,
+    "for": 0.114791,
+    "word": "is"
+   },
+   {
+    "at": 0.495416,
+    "for": 0.102041,
+    "word": "what"
+   },
+   {
+    "at": 0.610208,
+    "for": 0.076541,
+    "word": "the"
+   },
+   {
+    "at": 0.6995,
+    "for": 0.344375,
+    "word": "client"
+   },
+   {
+    "at": 1.056625,
+    "for": 0.471958,
+    "word": "sees"
+   },
+   {
+    "at": 1.8995,
+    "for": 0.178583,
+    "word": "How"
+   },
+   {
+    "at": 2.090833,
+    "for": 0.191333,
+    "word": "much"
+   },
+   {
+    "at": 2.294916,
+    "for": 0.089291,
+    "word": "to"
+   },
+   {
+    "at": 2.396958,
+    "for": 0.369916,
+    "word": "pay"
+   },
+   {
+    "at": 3.047458,
+    "for": 0.140291,
+    "word": "and"
+   },
+   {
+    "at": 3.2005,
+    "for": 0.153041,
+    "word": "one"
+   },
+   {
+    "at": 3.366333,
+    "for": 0.433666,
+    "word": "question"
+   },
+   {
+    "at": 4.233666,
+    "for": 0.127541,
+    "word": "where"
+   },
+   {
+    "at": 4.374,
+    "for": 0.102041,
+    "word": "is"
+   },
+   {
+    "at": 4.488791,
+    "for": 0.102041,
+    "word": "your"
+   },
+   {
+    "at": 4.603583,
+    "for": 0.306125,
+    "word": "money"
+   },
+   {
+    "at": 5.279583,
+    "for": 0.178583,
+    "word": "They"
+   },
+   {
+    "at": 5.470916,
+    "for": 0.140291,
+    "word": "get"
+   },
+   {
+    "at": 5.624,
+    "for": 0.089291,
+    "word": "an"
+   },
+   {
+    "at": 5.726,
+    "for": 0.446416,
+    "word": "address"
+   },
+   {
+    "at": 6.185208,
+    "for": 0.089291,
+    "word": "to"
+   },
+   {
+    "at": 6.28725,
+    "for": 0.255083,
+    "word": "send"
+   },
+   {
+    "at": 6.555083,
+    "for": 0.153041,
+    "word": "to"
+   },
+   {
+    "at": 7.065291,
+    "for": 0.242333,
+    "word": "No"
+   },
+   {
+    "at": 7.320416,
+    "for": 0.446416,
+    "word": "memo"
+   },
+   {
+    "at": 7.996416,
+    "for": 0.140291,
+    "word": "and"
+   },
+   {
+    "at": 8.1495,
+    "for": 0.216833,
+    "word": "no"
+   },
+   {
+    "at": 8.379083,
+    "for": 0.318875,
+    "word": "wallet"
+   },
+   {
+    "at": 8.710708,
+    "for": 0.076541,
+    "word": "to"
+   },
+   {
+    "at": 8.8,
+    "for": 0.484708,
+    "word": "connect"
+   }
+  ]
+ },
+ "pay": {
+  "key": "en-US-AndrewNeuralNow we'll play the client. Test dollars leave Base as an ordinary transfer. They cross through Circle, and land on Stellar. And the invoice is paid.",
+  "seconds": 8.698,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.293375,
+    "word": "Now"
+   },
+   {
+    "at": 0.406125,
+    "for": 0.140291,
+    "word": "we'll"
+   },
+   {
+    "at": 0.559166,
+    "for": 0.191333,
+    "word": "play"
+   },
+   {
+    "at": 0.76325,
+    "for": 0.089291,
+    "word": "the"
+   },
+   {
+    "at": 0.865291,
+    "for": 0.433666,
+    "word": "client"
+   },
+   {
+    "at": 1.669916,
+    "for": 0.344375,
+    "word": "Test"
+   },
+   {
+    "at": 2.027041,
+    "for": 0.344375,
+    "word": "dollars"
+   },
+   {
+    "at": 2.384166,
+    "for": 0.204083,
+    "word": "leave"
+   },
+   {
+    "at": 2.601,
+    "for": 0.318875,
+    "word": "Base"
+   },
+   {
+    "at": 2.958166,
+    "for": 0.127541,
+    "word": "as"
+   },
+   {
+    "at": 3.098458,
+    "for": 0.114791,
+    "word": "an"
+   },
+   {
+    "at": 3.238791,
+    "for": 0.459166,
+    "word": "ordinary"
+   },
+   {
+    "at": 3.710708,
+    "for": 0.66325,
+    "word": "transfer"
+   },
+   {
+    "at": 4.743875,
+    "for": 0.178583,
+    "word": "They"
+   },
+   {
+    "at": 4.935208,
+    "for": 0.369916,
+    "word": "cross"
+   },
+   {
+    "at": 5.317875,
+    "for": 0.127541,
+    "word": "through"
+   },
+   {
+    "at": 5.458166,
+    "for": 0.433666,
+    "word": "Circle"
+   },
+   {
+    "at": 6.108666,
+    "for": 0.102041,
+    "word": "and"
+   },
+   {
+    "at": 6.223458,
+    "for": 0.280625,
+    "word": "land"
+   },
+   {
+    "at": 6.516833,
+    "for": 0.076541,
+    "word": "on"
+   },
+   {
+    "at": 6.606125,
+    "for": 0.446416,
+    "word": "Stellar"
+   },
+   {
+    "at": 7.422458,
+    "for": 0.178583,
+    "word": "And"
+   },
+   {
+    "at": 7.613791,
+    "for": 0.102041,
+    "word": "the"
+   },
+   {
+    "at": 7.728583,
+    "for": 0.433666,
+    "word": "invoice"
+   },
+   {
+    "at": 8.175,
+    "for": 0.114791,
+    "word": "is"
+   },
+   {
+    "at": 8.302541,
+    "for": 0.395416,
+    "word": "paid"
+   }
+  ]
+ },
+ "refund": {
+  "key": "en-US-AndrewNeuralThis client sent a little too much. The extra is kept apart, and Ada can't withdraw it. She presses one button, and it goes back across networks, to the address that paid.",
+  "seconds": 10.318,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.242333,
+    "word": "This"
+   },
+   {
+    "at": 0.355083,
+    "for": 0.357125,
+    "word": "client"
+   },
+   {
+    "at": 0.725,
+    "for": 0.191333,
+    "word": "sent"
+   },
+   {
+    "at": 0.929083,
+    "for": 0.0255,
+    "word": "a"
+   },
+   {
+    "at": 0.967333,
+    "for": 0.242333,
+    "word": "little"
+   },
+   {
+    "at": 1.222458,
+    "for": 0.178583,
+    "word": "too"
+   },
+   {
+    "at": 1.413791,
+    "for": 0.433666,
+    "word": "much"
+   },
+   {
+    "at": 2.218375,
+    "for": 0.178583,
+    "word": "The"
+   },
+   {
+    "at": 2.409708,
+    "for": 0.382666,
+    "word": "extra"
+   },
+   {
+    "at": 2.805083,
+    "for": 0.140291,
+    "word": "is"
+   },
+   {
+    "at": 2.958166,
+    "for": 0.242333,
+    "word": "kept"
+   },
+   {
+    "at": 3.21325,
+    "for": 0.369916,
+    "word": "apart"
+   },
+   {
+    "at": 3.927541,
+    "for": 0.114791,
+    "word": "and"
+   },
+   {
+    "at": 4.055083,
+    "for": 0.216833,
+    "word": "Ada"
+   },
+   {
+    "at": 4.284708,
+    "for": 0.242333,
+    "word": "can't"
+   },
+   {
+    "at": 4.539791,
+    "for": 0.420916,
+    "word": "withdraw"
+   },
+   {
+    "at": 4.973458,
+    "for": 0.127541,
+    "word": "it"
+   },
+   {
+    "at": 5.470916,
+    "for": 0.255083,
+    "word": "She"
+   },
+   {
+    "at": 5.738791,
+    "for": 0.395416,
+    "word": "presses"
+   },
+   {
+    "at": 6.146958,
+    "for": 0.242333,
+    "word": "one"
+   },
+   {
+    "at": 6.402041,
+    "for": 0.369916,
+    "word": "button"
+   },
+   {
+    "at": 7.065291,
+    "for": 0.076541,
+    "word": "and"
+   },
+   {
+    "at": 7.154583,
+    "for": 0.076541,
+    "word": "it"
+   },
+   {
+    "at": 7.243875,
+    "for": 0.229583,
+    "word": "goes"
+   },
+   {
+    "at": 7.486208,
+    "for": 0.242333,
+    "word": "back"
+   },
+   {
+    "at": 7.741333,
+    "for": 0.344375,
+    "word": "across"
+   },
+   {
+    "at": 8.098458,
+    "for": 0.688791,
+    "word": "networks"
+   },
+   {
+    "at": 8.978583,
+    "for": 0.102041,
+    "word": "to"
+   },
+   {
+    "at": 9.093375,
+    "for": 0.102041,
+    "word": "the"
+   },
+   {
+    "at": 9.208166,
+    "for": 0.535708,
+    "word": "address"
+   },
+   {
+    "at": 9.756625,
+    "for": 0.153041,
+    "word": "that"
+   },
+   {
+    "at": 9.922458,
+    "for": 0.395416,
+    "word": "paid"
+   }
+  ]
+ },
+ "mainnet": {
+  "key": "en-US-AndrewNeuralThat was test money. This is real. On the twenty-fourth of December, about one dollar of real USDC left Base. Sixteen seconds later, the invoice was paid on Stellar's main network. The owner sent back the extra, and it reached the payer eleven seconds later. Our own computer was out of it. The hosted service did the work.",
+  "seconds": 20.088,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.204083,
+    "word": "That"
+   },
+   {
+    "at": 0.316833,
+    "for": 0.127541,
+    "word": "was"
+   },
+   {
+    "at": 0.457125,
+    "for": 0.306125,
+    "word": "test"
+   },
+   {
+    "at": 0.776,
+    "for": 0.318875,
+    "word": "money"
+   },
+   {
+    "at": 1.465833,
+    "for": 0.267875,
+    "word": "This"
+   },
+   {
+    "at": 1.746416,
+    "for": 0.127541,
+    "word": "is"
+   },
+   {
+    "at": 1.88675,
+    "for": 0.357125,
+    "word": "real"
+   },
+   {
+    "at": 2.613791,
+    "for": 0.204083,
+    "word": "On"
+   },
+   {
+    "at": 2.830625,
+    "for": 0.076541,
+    "word": "the"
+   },
+   {
+    "at": 2.919916,
+    "for": 0.548458,
+    "word": "twenty-fourth"
+   },
+   {
+    "at": 3.481125,
+    "for": 0.063791,
+    "word": "of"
+   },
+   {
+    "at": 3.557666,
+    "for": 0.522958,
+    "word": "December"
+   },
+   {
+    "at": 4.322958,
+    "for": 0.255083,
+    "word": "about"
+   },
+   {
+    "at": 4.590833,
+    "for": 0.165833,
+    "word": "one"
+   },
+   {
+    "at": 4.769375,
+    "for": 0.357125,
+    "word": "dollar"
+   },
+   {
+    "at": 5.139291,
+    "for": 0.127541,
+    "word": "of"
+   },
+   {
+    "at": 5.279583,
+    "for": 0.255083,
+    "word": "real"
+   },
+   {
+    "at": 5.547458,
+    "for": 0.688791,
+    "word": "USDC"
+   },
+   {
+    "at": 6.249,
+    "for": 0.293375,
+    "word": "left"
+   },
+   {
+    "at": 6.555083,
+    "for": 0.446416,
+    "word": "Base"
+   },
+   {
+    "at": 7.371416,
+    "for": 0.625,
+    "word": "Sixteen"
+   },
+   {
+    "at": 8.009166,
+    "for": 0.459166,
+    "word": "seconds"
+   },
+   {
+    "at": 8.481125,
+    "for": 0.344375,
+    "word": "later"
+   },
+   {
+    "at": 9.004083,
+    "for": 0.114791,
+    "word": "the"
+   },
+   {
+    "at": 9.131625,
+    "for": 0.459166,
+    "word": "invoice"
+   },
+   {
+    "at": 9.603583,
+    "for": 0.140291,
+    "word": "was"
+   },
+   {
+    "at": 9.756625,
+    "for": 0.331625,
+    "word": "paid"
+   },
+   {
+    "at": 10.101,
+    "for": 0.102041,
+    "word": "on"
+   },
+   {
+    "at": 10.215833,
+    "for": 0.497458,
+    "word": "Stellar's"
+   },
+   {
+    "at": 10.726,
+    "for": 0.267875,
+    "word": "main"
+   },
+   {
+    "at": 11.006625,
+    "for": 0.497458,
+    "word": "network"
+   },
+   {
+    "at": 11.874,
+    "for": 0.229583,
+    "word": "The"
+   },
+   {
+    "at": 12.116333,
+    "for": 0.318875,
+    "word": "owner"
+   },
+   {
+    "at": 12.447958,
+    "for": 0.267875,
+    "word": "sent"
+   },
+   {
+    "at": 12.728583,
+    "for": 0.229583,
+    "word": "back"
+   },
+   {
+    "at": 12.970916,
+    "for": 0.076541,
+    "word": "the"
+   },
+   {
+    "at": 13.060208,
+    "for": 0.510208,
+    "word": "extra"
+   },
+   {
+    "at": 13.8,
+    "for": 0.114791,
+    "word": "and"
+   },
+   {
+    "at": 13.927541,
+    "for": 0.114791,
+    "word": "it"
+   },
+   {
+    "at": 14.055083,
+    "for": 0.306125,
+    "word": "reached"
+   },
+   {
+    "at": 14.374,
+    "for": 0.089291,
+    "word": "the"
+   },
+   {
+    "at": 14.476,
+    "for": 0.382666,
+    "word": "payer"
+   },
+   {
+    "at": 14.871416,
+    "for": 0.357125,
+    "word": "eleven"
+   },
+   {
+    "at": 15.241333,
+    "for": 0.446416,
+    "word": "seconds"
+   },
+   {
+    "at": 15.7005,
+    "for": 0.408166,
+    "word": "later"
+   },
+   {
+    "at": 16.478583,
+    "for": 0.267875,
+    "word": "Our"
+   },
+   {
+    "at": 16.771958,
+    "for": 0.165833,
+    "word": "own"
+   },
+   {
+    "at": 16.9505,
+    "for": 0.459166,
+    "word": "computer"
+   },
+   {
+    "at": 17.422458,
+    "for": 0.153041,
+    "word": "was"
+   },
+   {
+    "at": 17.58825,
+    "for": 0.204083,
+    "word": "out"
+   },
+   {
+    "at": 17.805083,
+    "for": 0.076541,
+    "word": "of"
+   },
+   {
+    "at": 17.894375,
+    "for": 0.140291,
+    "word": "it"
+   },
+   {
+    "at": 18.404583,
+    "for": 0.165833,
+    "word": "The"
+   },
+   {
+    "at": 18.583166,
+    "for": 0.408166,
+    "word": "hosted"
+   },
+   {
+    "at": 19.004083,
+    "for": 0.408166,
+    "word": "service"
+   },
+   {
+    "at": 19.425,
+    "for": 0.153041,
+    "word": "did"
+   },
+   {
+    "at": 19.590833,
+    "for": 0.089291,
+    "word": "the"
+   },
+   {
+    "at": 19.692875,
+    "for": 0.395416,
+    "word": "work"
+   }
+  ]
+ },
+ "desk": {
+  "key": "en-US-AndrewNeuralDesk shows the whole business. Who has paid, what is yours to withdraw, and every change, with its transaction.",
+  "seconds": 6.721,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.344375,
+    "word": "Desk"
+   },
+   {
+    "at": 0.457125,
+    "for": 0.255083,
+    "word": "shows"
+   },
+   {
+    "at": 0.725,
+    "for": 0.076541,
+    "word": "the"
+   },
+   {
+    "at": 0.814291,
+    "for": 0.267875,
+    "word": "whole"
+   },
+   {
+    "at": 1.094916,
+    "for": 0.561208,
+    "word": "business"
+   },
+   {
+    "at": 2.027041,
+    "for": 0.178583,
+    "word": "Who"
+   },
+   {
+    "at": 2.218375,
+    "for": 0.127541,
+    "word": "has"
+   },
+   {
+    "at": 2.358666,
+    "for": 0.420916,
+    "word": "paid"
+   },
+   {
+    "at": 3.13675,
+    "for": 0.127541,
+    "word": "what"
+   },
+   {
+    "at": 3.277041,
+    "for": 0.102041,
+    "word": "is"
+   },
+   {
+    "at": 3.391833,
+    "for": 0.204083,
+    "word": "yours"
+   },
+   {
+    "at": 3.608666,
+    "for": 0.102041,
+    "word": "to"
+   },
+   {
+    "at": 3.723458,
+    "for": 0.58675,
+    "word": "withdraw"
+   },
+   {
+    "at": 4.616333,
+    "for": 0.153041,
+    "word": "and"
+   },
+   {
+    "at": 4.782125,
+    "for": 0.216833,
+    "word": "every"
+   },
+   {
+    "at": 5.01175,
+    "for": 0.548458,
+    "word": "change"
+   },
+   {
+    "at": 5.675,
+    "for": 0.114791,
+    "word": "with"
+   },
+   {
+    "at": 5.802541,
+    "for": 0.114791,
+    "word": "its"
+   },
+   {
+    "at": 5.930083,
+    "for": 0.790833,
+    "word": "transaction"
+   }
+  ]
+ },
+ "honest": {
+  "key": "en-US-AndrewNeuralHere is what isn't done. There's no independent audit yet. And on the main network, Landfall serves only our own contract. Opening it to every business comes next.",
+  "seconds": 9.655,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.204083,
+    "word": "Here"
+   },
+   {
+    "at": 0.316833,
+    "for": 0.089291,
+    "word": "is"
+   },
+   {
+    "at": 0.418875,
+    "for": 0.114791,
+    "word": "what"
+   },
+   {
+    "at": 0.546416,
+    "for": 0.216833,
+    "word": "isn't"
+   },
+   {
+    "at": 0.776,
+    "for": 0.331625,
+    "word": "done"
+   },
+   {
+    "at": 1.478583,
+    "for": 0.280625,
+    "word": "There's"
+   },
+   {
+    "at": 1.771958,
+    "for": 0.216833,
+    "word": "no"
+   },
+   {
+    "at": 2.001541,
+    "for": 0.484708,
+    "word": "independent"
+   },
+   {
+    "at": 2.499,
+    "for": 0.280625,
+    "word": "audit"
+   },
+   {
+    "at": 2.792333,
+    "for": 0.267875,
+    "word": "yet"
+   },
+   {
+    "at": 3.430083,
+    "for": 0.204083,
+    "word": "And"
+   },
+   {
+    "at": 3.646958,
+    "for": 0.076541,
+    "word": "on"
+   },
+   {
+    "at": 3.736208,
+    "for": 0.076541,
+    "word": "the"
+   },
+   {
+    "at": 3.8255,
+    "for": 0.280625,
+    "word": "main"
+   },
+   {
+    "at": 4.118875,
+    "for": 0.484708,
+    "word": "network"
+   },
+   {
+    "at": 4.947958,
+    "for": 0.535708,
+    "word": "Landfall"
+   },
+   {
+    "at": 5.496416,
+    "for": 0.408166,
+    "word": "serves"
+   },
+   {
+    "at": 5.930083,
+    "for": 0.293375,
+    "word": "only"
+   },
+   {
+    "at": 6.236208,
+    "for": 0.153041,
+    "word": "our"
+   },
+   {
+    "at": 6.414791,
+    "for": 0.153041,
+    "word": "own"
+   },
+   {
+    "at": 6.580625,
+    "for": 0.688791,
+    "word": "contract"
+   },
+   {
+    "at": 7.639291,
+    "for": 0.446416,
+    "word": "Opening"
+   },
+   {
+    "at": 8.098458,
+    "for": 0.051,
+    "word": "it"
+   },
+   {
+    "at": 8.16225,
+    "for": 0.051,
+    "word": "to"
+   },
+   {
+    "at": 8.238791,
+    "for": 0.267875,
+    "word": "every"
+   },
+   {
+    "at": 8.519375,
+    "for": 0.420916,
+    "word": "business"
+   },
+   {
+    "at": 8.953041,
+    "for": 0.242333,
+    "word": "comes"
+   },
+   {
+    "at": 9.208166,
+    "for": 0.446416,
+    "word": "next"
+   }
+  ]
+ },
+ "more": {
+  "key": "en-US-AndrewNeuralOn the test network, an owner can also sign up with a fingerprint or face. Developers get a kit and an example shop. And A.I. assistants can pay the same invoices, with x 4 0 2.",
+  "seconds": 11.453,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.191333,
+    "word": "On"
+   },
+   {
+    "at": 0.304083,
+    "for": 0.076541,
+    "word": "the"
+   },
+   {
+    "at": 0.393375,
+    "for": 0.280625,
+    "word": "test"
+   },
+   {
+    "at": 0.68675,
+    "for": 0.420916,
+    "word": "network"
+   },
+   {
+    "at": 1.36275,
+    "for": 0.114791,
+    "word": "an"
+   },
+   {
+    "at": 1.490291,
+    "for": 0.318875,
+    "word": "owner"
+   },
+   {
+    "at": 1.821958,
+    "for": 0.153041,
+    "word": "can"
+   },
+   {
+    "at": 1.98775,
+    "for": 0.293375,
+    "word": "also"
+   },
+   {
+    "at": 2.293875,
+    "for": 0.382666,
+    "word": "sign"
+   },
+   {
+    "at": 2.689291,
+    "for": 0.153041,
+    "word": "up"
+   },
+   {
+    "at": 2.855083,
+    "for": 0.114791,
+    "word": "with"
+   },
+   {
+    "at": 2.982666,
+    "for": 0.051,
+    "word": "a"
+   },
+   {
+    "at": 3.046416,
+    "for": 0.66325,
+    "word": "fingerprint"
+   },
+   {
+    "at": 3.786208,
+    "for": 0.102041,
+    "word": "or"
+   },
+   {
+    "at": 3.901,
+    "for": 0.574,
+    "word": "face"
+   },
+   {
+    "at": 4.845916,
+    "for": 0.6505,
+    "word": "Developers"
+   },
+   {
+    "at": 5.509166,
+    "for": 0.153041,
+    "word": "get"
+   },
+   {
+    "at": 5.675,
+    "for": 0.051,
+    "word": "a"
+   },
+   {
+    "at": 5.738791,
+    "for": 0.318875,
+    "word": "kit"
+   },
+   {
+    "at": 6.210708,
+    "for": 0.089291,
+    "word": "and"
+   },
+   {
+    "at": 6.31275,
+    "for": 0.076541,
+    "word": "an"
+   },
+   {
+    "at": 6.402041,
+    "for": 0.433666,
+    "word": "example"
+   },
+   {
+    "at": 6.848458,
+    "for": 0.420916,
+    "word": "shop"
+   },
+   {
+    "at": 7.639291,
+    "for": 0.216833,
+    "word": "And"
+   },
+   {
+    "at": 7.868875,
+    "for": 0.191333,
+    "word": "A.I."
+   },
+   {
+    "at": 8.072958,
+    "for": 0.510208,
+    "word": "assistants"
+   },
+   {
+    "at": 8.595916,
+    "for": 0.153041,
+    "word": "can"
+   },
+   {
+    "at": 8.76175,
+    "for": 0.178583,
+    "word": "pay"
+   },
+   {
+    "at": 8.953041,
+    "for": 0.089291,
+    "word": "the"
+   },
+   {
+    "at": 9.055083,
+    "for": 0.306125,
+    "word": "same"
+   },
+   {
+    "at": 9.374,
+    "for": 0.714291,
+    "word": "invoices"
+   },
+   {
+    "at": 10.177541,
+    "for": 0.140291,
+    "word": "with"
+   },
+   {
+    "at": 10.343375,
+    "for": 0.178583,
+    "word": "x"
+   },
+   {
+    "at": 10.534708,
+    "for": 0.229583,
+    "word": "4"
+   },
+   {
+    "at": 10.777041,
+    "for": 0.331625,
+    "word": "0"
+   },
+   {
+    "at": 11.121416,
+    "for": 0.331625,
+    "word": "2"
+   }
+  ]
+ },
+ "verify": {
+  "key": "en-US-AndrewNeuralAnd you don't have to believe this video. The verify page checks seventy claims again, straight from the networks, in your own browser.",
+  "seconds": 7.308,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.204083,
+    "word": "And"
+   },
+   {
+    "at": 0.316833,
+    "for": 0.076541,
+    "word": "you"
+   },
+   {
+    "at": 0.406125,
+    "for": 0.191333,
+    "word": "don't"
+   },
+   {
+    "at": 0.610208,
+    "for": 0.229583,
+    "word": "have"
+   },
+   {
+    "at": 0.852541,
+    "for": 0.089291,
+    "word": "to"
+   },
+   {
+    "at": 0.954583,
+    "for": 0.344375,
+    "word": "believe"
+   },
+   {
+    "at": 1.31175,
+    "for": 0.178583,
+    "word": "this"
+   },
+   {
+    "at": 1.503041,
+    "for": 0.459166,
+    "word": "video"
+   },
+   {
+    "at": 2.333166,
+    "for": 0.165833,
+    "word": "The"
+   },
+   {
+    "at": 2.51175,
+    "for": 0.484708,
+    "word": "verify"
+   },
+   {
+    "at": 3.009166,
+    "for": 0.344375,
+    "word": "page"
+   },
+   {
+    "at": 3.366333,
+    "for": 0.306125,
+    "word": "checks"
+   },
+   {
+    "at": 3.685208,
+    "for": 0.357125,
+    "word": "seventy"
+   },
+   {
+    "at": 4.055083,
+    "for": 0.357125,
+    "word": "claims"
+   },
+   {
+    "at": 4.425,
+    "for": 0.408166,
+    "word": "again"
+   },
+   {
+    "at": 5.164791,
+    "for": 0.293375,
+    "word": "straight"
+   },
+   {
+    "at": 5.470916,
+    "for": 0.140291,
+    "word": "from"
+   },
+   {
+    "at": 5.624,
+    "for": 0.063791,
+    "word": "the"
+   },
+   {
+    "at": 5.7005,
+    "for": 0.561208,
+    "word": "networks"
+   },
+   {
+    "at": 6.376541,
+    "for": 0.114791,
+    "word": "in"
+   },
+   {
+    "at": 6.504083,
+    "for": 0.178583,
+    "word": "your"
+   },
+   {
+    "at": 6.695416,
+    "for": 0.140291,
+    "word": "own"
+   },
+   {
+    "at": 6.848458,
+    "for": 0.459166,
+    "word": "browser"
+   }
+  ]
+ },
+ "outro": {
+  "key": "en-US-AndrewNeuralLandfall. One invoice, every chain, no memo. Try it now, with no wallet.",
+  "seconds": 5.305,
+  "words": [
+   {
+    "at": 0.1,
+    "for": 0.63775,
+    "word": "Landfall"
+   },
+   {
+    "at": 1.108666,
+    "for": 0.216833,
+    "word": "One"
+   },
+   {
+    "at": 1.33825,
+    "for": 0.548458,
+    "word": "invoice"
+   },
+   {
+    "at": 2.129083,
+    "for": 0.178583,
+    "word": "every"
+   },
+   {
+    "at": 2.320416,
+    "for": 0.369916,
+    "word": "chain"
+   },
+   {
+    "at": 3.060208,
+    "for": 0.102041,
+    "word": "no"
+   },
+   {
+    "at": 3.175,
+    "for": 0.357125,
+    "word": "memo"
+   },
+   {
+    "at": 3.902041,
+    "for": 0.280625,
+    "word": "Try"
+   },
+   {
+    "at": 4.195416,
+    "for": 0.076541,
+    "word": "it"
+   },
+   {
+    "at": 4.284708,
+    "for": 0.267875,
+    "word": "now"
+   },
+   {
+    "at": 4.616333,
+    "for": 0.127541,
+    "word": "with"
+   },
+   {
+    "at": 4.756625,
+    "for": 0.153041,
+    "word": "no"
+   },
+   {
+    "at": 4.922458,
+    "for": 0.382666,
+    "word": "wallet"
+   }
+  ]
+ }
+}

@@ -6,7 +6,7 @@ A business sends one link. The customer pays in USDC from the network or app the
 
 **[Try it now](https://landfall-tau.vercel.app/try)** (a minute, no wallet, test money) · **[For judges](JUDGE.md)** · **[Verify every claim](https://landfall-tau.vercel.app/verify)**
 
-## Run it
+## How to run
 
 You need Node 20 or newer. No keys and no configuration:
 

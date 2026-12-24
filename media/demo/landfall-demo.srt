@@ -1,0 +1,243 @@
+1
+00:00:00,550 --> 00:00:01,865
+This is Landfall.
+
+2
+00:00:01,865 --> 00:00:04,441
+Get paid in digital dollars from other networks,
+
+3
+00:00:04,441 --> 00:00:06,666
+and always know which invoice was paid.
+
+4
+00:00:07,766 --> 00:00:10,152
+Ada runs a small design studio.
+
+5
+00:00:10,152 --> 00:00:12,180
+Her clients pay in digital dollars,
+
+6
+00:00:12,180 --> 00:00:14,617
+from different apps, on different networks.
+
+7
+00:00:14,617 --> 00:00:17,448
+The money arrives, but nothing says who it's from.
+
+8
+00:00:17,448 --> 00:00:20,331
+One forgotten memo, and she's hunting for a payment.
+
+9
+00:00:20,331 --> 00:00:22,117
+And if a client sends too much,
+
+10
+00:00:22,117 --> 00:00:23,946
+giving it back is another job.
+
+11
+00:00:24,746 --> 00:00:26,596
+Landfall gives every invoice its
+
+12
+00:00:26,596 --> 00:00:28,535
+own address on each network.
+
+13
+00:00:28,535 --> 00:00:30,563
+The address is the invoice.
+
+14
+00:00:30,563 --> 00:00:33,885
+So when money arrives, the invoice marks itself paid.
+
+15
+00:00:35,085 --> 00:00:37,050
+Let's try it as a brand new user.
+
+16
+00:00:37,050 --> 00:00:39,257
+No wallet, and no sign up.
+
+17
+00:00:39,257 --> 00:00:41,604
+From the home page, click Try it now.
+
+18
+00:00:41,604 --> 00:00:44,384
+Type the business name, and what the work was.
+
+19
+00:00:44,384 --> 00:00:46,043
+Then create the invoice.
+
+20
+00:00:46,043 --> 00:00:48,657
+Behind that button, a real contract opens on
+
+21
+00:00:48,657 --> 00:00:51,622
+Stellar's test network, just for this business.
+
+22
+00:00:52,422 --> 00:00:54,222
+This is what the client sees.
+
+23
+00:00:54,222 --> 00:00:57,602
+How much to pay, and one question: where is your money?
+
+24
+00:00:57,602 --> 00:00:59,387
+They get an address to send to.
+
+25
+00:00:59,387 --> 00:01:01,957
+No memo, and no wallet to connect.
+
+26
+00:01:02,757 --> 00:01:04,327
+Now we'll play the client.
+
+27
+00:01:04,327 --> 00:01:07,401
+Test dollars leave Base as an ordinary transfer.
+
+28
+00:01:07,401 --> 00:01:10,079
+They cross through Circle, and land on Stellar.
+
+29
+00:01:10,079 --> 00:01:11,705
+And the invoice is paid.
+
+30
+00:01:13,505 --> 00:01:15,623
+This client sent a little too much.
+
+31
+00:01:15,623 --> 00:01:18,876
+The extra is kept apart, and Ada can't withdraw it.
+
+32
+00:01:18,876 --> 00:01:21,146
+She presses one button, and it goes back
+
+33
+00:01:21,146 --> 00:01:24,073
+across networks, to the address that paid.
+
+34
+00:01:25,673 --> 00:01:27,039
+That was test money.
+
+35
+00:01:27,039 --> 00:01:28,187
+This is real.
+
+36
+00:01:28,187 --> 00:01:29,896
+On the 24th of December,
+
+37
+00:01:29,896 --> 00:01:32,944
+about one dollar of real USDC left Base.
+
+38
+00:01:32,944 --> 00:01:34,577
+Sixteen seconds later,
+
+39
+00:01:34,577 --> 00:01:37,447
+the invoice was paid on Stellar's main network.
+
+40
+00:01:37,447 --> 00:01:39,373
+The owner sent back the extra,
+
+41
+00:01:39,373 --> 00:01:42,052
+and it reached the payer eleven seconds later.
+
+42
+00:01:42,052 --> 00:01:43,978
+Our own computer was out of it.
+
+43
+00:01:43,978 --> 00:01:46,011
+The hosted service did the work.
+
+44
+00:01:47,411 --> 00:01:49,338
+Desk shows the whole business.
+
+45
+00:01:49,338 --> 00:01:51,927
+Who has paid, what is yours to withdraw,
+
+46
+00:01:51,927 --> 00:01:54,382
+and every change, with its transaction.
+
+47
+00:01:55,182 --> 00:01:57,376
+On the test network, an owner can also
+
+48
+00:01:57,376 --> 00:01:59,928
+sign up with a fingerprint or face.
+
+49
+00:01:59,928 --> 00:02:02,721
+Developers get a kit and an example shop.
+
+50
+00:02:02,721 --> 00:02:06,885
+And AI assistants can pay the same invoices, with x402.
+
+51
+00:02:07,685 --> 00:02:09,918
+And you don't have to believe this video.
+
+52
+00:02:09,918 --> 00:02:12,750
+The verify page checks seventy claims again,
+
+53
+00:02:12,750 --> 00:02:15,243
+straight from the networks, in your own browser.
+
+54
+00:02:16,043 --> 00:02:17,422
+Here is what isn't done.
+
+55
+00:02:17,422 --> 00:02:19,373
+There's no independent audit yet.
+
+56
+00:02:19,373 --> 00:02:20,891
+And on the main network,
+
+57
+00:02:20,891 --> 00:02:23,582
+Landfall serves only our own contract.
+
+58
+00:02:23,582 --> 00:02:25,948
+Opening it to every business comes next.
+
+59
+00:02:27,048 --> 00:02:28,057
+Landfall.
+
+60
+00:02:28,057 --> 00:02:30,850
+One invoice, every chain, no memo.
+
+61
+00:02:30,850 --> 00:02:32,603
+Try it now, with no wallet.

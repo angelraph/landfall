@@ -1,0 +1,19 @@
+{
+  "name": "landfall-demo-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "voice": "python voice.py",
+    "record": "node record.mjs",
+    "studio": "remotion studio src/index.jsx",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.551",
+    "@remotion/fonts": "4.0.551",
+    "playwright-core": "^1.55.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "4.0.551"
+  }
+}
