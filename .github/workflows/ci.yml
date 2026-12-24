@@ -1,0 +1,65 @@
+# Everything the README tells you to run, on every push. No secrets: nothing here sends a transaction.
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  soroban:
+    name: Stellar contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt --target wasm32v1-none && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: cargo-${{ hashFiles('Cargo.lock') }}
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo build --locked --release --target wasm32v1-none
+
+  evm:
+    name: EVM contracts
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/evm-depot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: forge install foundry-rs/forge-std --no-git
+      - run: forge test -vv
+
+  node:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Relayer, dir: services/relayer, run: npm run typecheck && npm test }
+          - { name: Developer kit, dir: packages/sdk, run: npm run types && git diff --exit-code -- src && npm test }
+          - { name: Assistants, dir: packages/mcp, run: npm test }
+          - { name: Site, dir: apps/web, run: npm run lint && npx tsc --noEmit && npm run build }
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: "**/package-lock.json"
+      - run: npm ci --no-audit --no-fund
+      - run: ${{ matrix.run }}

@@ -13,13 +13,13 @@ const COLS = ["Memo", "Muxed address (M or W)", "Plain CCTP transfer", "Landfall
 const ORDER = [3, 0, 1, 2];
 const ROWS: [string, [Mark, string][]][] = [
   ["Payer can't forget the invoice number", [["no", "Typed by hand"], ["yes", "Built into the address"], ["no", "Nothing carries it"], ["yes", "Built into every address"]]],
-  ["Can be paid from another chain", [["no", "Stellar only"], ["no", "Stellar only"], ["yes", "Any CCTP chain"], ["yes", "CCTP, or a plain send on Base"]]],
+  ["Can be paid from another chain", [["no", "Stellar only"], ["no", "Stellar only"], ["yes", "Any CCTP chain"], ["yes", "A plain send on Base or Arbitrum, or CCTP"]]],
   ["Payer only needs to send USDC", [["part", "Plus the memo"], ["yes", "If the wallet supports it"], ["no", "Approve, then burn"], ["yes", "To a deposit address"]]],
   ["Part payments and overpayments tracked on-chain", [["no", "In your own database"], ["no", "In your own database"], ["no", "In your own database"], ["yes", "In the contract"]]],
   ["Overpayment can go back to the chain it came from", [["no", "Manual"], ["no", "Manual"], ["no", "Manual"], ["yes", "One call, with a refund route"]]],
   ["Anyone can check an invoice's status", [["no", "Ask the merchant"], ["no", "Ask the merchant"], ["no", "Ask the merchant"], ["yes", "Read it from the chain"]]],
   ["Works without a smart contract of your own", [["yes", "Any account"], ["part", "M yes, W no"], ["yes", "Any account"], ["no", "One contract per business"]]],
-  ["Works without running a service", [["part", "Something must match memos"], ["part", "Something must read the ids"], ["part", "Someone must submit the mint"], ["part", "Direct pay yes; other routes use a relayer"]]],
+  ["Works without running a service", [["part", "Something must match memos"], ["part", "Something must read the ids"], ["part", "Someone must submit the mint"], ["part", "Direct pay yes. We run the rest on testnet; on your own you'd run our open-source one"]]],
 ];
 
 const SKIP = [

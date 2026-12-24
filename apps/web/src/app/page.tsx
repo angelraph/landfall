@@ -82,7 +82,7 @@ export default function Home() {
         <div className="flex flex-col items-start gap-2 rounded-2xl bg-mist px-4 py-3 text-[12.5px] text-slate sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>
             <strong className="font-medium text-ink">Live on Stellar mainnet and testnet.</strong> Every number on this site is read from the chain
-            as you watch. The contracts are open source and unaudited.
+            as you watch. The contracts are open source.
           </span>
           <Link href="/security" className="shrink-0 font-medium text-navy-700 hover:underline">
             Read the trust model →
@@ -174,7 +174,7 @@ export default function Home() {
                   </h3>
                   <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/60">
                     Landfall is the mint recipient and the only allowed caller of Circle&apos;s CCTP message. The invoice number travels in the
-                    hook data, so settlement and reconciliation are one transaction. No wrapped tokens and no relayer you have to trust.
+                    hook data, so settlement and reconciliation are one transaction. No wrapped tokens, and anyone can submit the settlement.
                   </p>
                   <div className="mt-8 grid gap-2 sm:grid-cols-3">
                     {[
@@ -334,7 +334,7 @@ export default function Home() {
               ["Refund without a support ticket", "Surplus goes back to the payer on Stellar, or to their own chain through CCTP, with one signed call."],
               ["Never credit the same payment twice", "Every external reference can be attributed once. Replays are rejected by the contract, not by policy."],
               ["Let a clerk work, not withdraw", "An operator key can attribute and refund. Only the owner, ideally a passkey smart account, can move treasury."],
-              ["Prove it to anyone", "Every receipt links the source-chain transaction, the Circle message and the Stellar settlement."],
+              ["Let software pay too", "An AI assistant can send, check and pay invoices with x402, inside limits its owner sets. On testnet today."],
             ].map(([title, d], i) => (
               <Reveal key={title} delay={(i % 3) * 80}>
                 <div className="border-t border-line pt-6">
@@ -354,7 +354,7 @@ export default function Home() {
             {[
               ["~5 s", "Stellar finality once a payment lands"],
               ["27", "Circle CCTP domain for Stellar, live on mainnet"],
-              ["23", "contract tests, including a 200-step randomized invariant"],
+              ["47", "Stellar contract tests, including a 200-step randomized invariant"],
               ["0", "memos needed to match a payment"],
             ].map(([v, l], i) => (
               <div
@@ -417,11 +417,11 @@ export default function Home() {
               Send one link. <span className="text-arrival">Get paid from anywhere.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-white/60">
-              Try the full flow on testnet. Open an invoice, pay it from a wallet or another chain, and watch it settle.
+              Open a business, get paid from another network and send back the extra. It takes about a minute and uses test money.
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <ButtonLink href="/pay?id=2&net=testnet" variant="teal">
-                Pay a testnet invoice <ArrowRight />
+              <ButtonLink href="/try" variant="teal">
+                Try it now <ArrowRight />
               </ButtonLink>
               <ButtonLink href="/developers" variant="ghost-dark">
                 Read the docs

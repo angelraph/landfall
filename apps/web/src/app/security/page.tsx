@@ -18,7 +18,9 @@ const ENFORCED = [
 
 const TRUSTED = [
   ["Circle", "USDC, CCTP attestations and minting are Circle's. If Circle stops attesting, cross-chain payments stop; Stellar payments keep working."],
-  ["Owner and operator keys", "The operator can attribute unassigned money and refund surplus, but cannot withdraw. Use a passkey smart account as the owner."],
+  ["Owner and operator keys", "The operator can attribute unassigned money and refund surplus, but cannot withdraw. On testnet the operator is our hosted service, and the owner can remove it."],
+  ["Our hosted service (testnet)", "It pays network fees and moves payments along. It can match unassigned money and return extra money, so a leaked key could send extra money to the wrong place. It can't withdraw or create invoices."],
+  ["Your passkey", "Approves every action as the owner, on your device. There is no recovery if it is lost, so keep it synced."],
   ["The attribution step", "Matching a W-address transfer to an invoice is an operator action, limited to money that is really unassigned and to one use per reference. Anyone can verify it against the transfer event."],
 ];
 
@@ -26,6 +28,7 @@ const LIMITS = [
   "The contracts have not been independently audited. Until they are, we recommend modest amounts on mainnet.",
   "CCTP refunds need a refund route in the hook. Payments without one can only be refunded on Stellar.",
   "Amounts below CCTP's 6-decimal unit (dust under 0.000001 USDC) stay on Stellar.",
+  "Amounts and addresses are public, as they are for every USDC transfer. What an invoice is for stays in its link.",
   "Testnet and mainnet are separate deployments with separate addresses; check the network badge.",
 ];
 
@@ -70,7 +73,8 @@ export default function SecurityPage() {
           <h2 className="headline text-[26px]">Tested</h2>
           <ul className="mt-6 space-y-3 text-[14.5px] text-white/75">
             {[
-              "23 contract tests: every payment route, every error, auth for every role",
+              "23 tests of the invoice contract: every payment route, every error, auth for every role",
+              "24 more for opening accounts, passkeys and x402 payments, and 31 for the contracts on other chains",
               "Mock Circle transmitter and token messenger with real fee, decimal and replay rules",
               "200-step randomized invariant: balance ≥ available + held, and received = applied + surplus + refunded",
               "Clippy clean; release build 21.5 KB",

@@ -1,53 +1,86 @@
 # Landfall
 
-**One invoice, every chain, no memo: settled, reconciled and refundable on Stellar.**
+**Get paid in dollars from anywhere. Know who paid. Send back what's extra.**
 
-Landfall turns an invoice into an on-chain object on Stellar that any chain can pay:
+A business sends one link. The customer pays in USDC from the network or app they already use. The money lands on Stellar, the right invoice marks itself paid, and an overpayment can go back to the network it came from. No memo, and no wallet to connect.
 
-- **From another chain:** Circle CCTP v2. Landfall is the mint recipient *and* the only allowed caller, and the invoice id travels in the hook data, so settlement and reconciliation are one transaction (`settle_cctp`).
-- **From any Stellar wallet or exchange:** every invoice has its own **W address** (Protocol 30 / CAP-84 muxed contract address). No memo. The transfer event's `to_muxed_id` identifies the invoice.
-- **From a connected wallet:** one signed `pay` call.
-
-Overpayments become reserved surplus and can be refunded on Stellar or **burned back to the payer's own chain** through CCTP (`refund_cctp`).
-
-**Live site:** https://landfall-tau.vercel.app · **Mainnet contract:** `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL` · **Testnet contract:** `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
-
-## Status (honest)
-
-| Piece | State |
-|---|---|
-| Soroban contract (invoices, pay, CCTP settle, attribute, refunds, withdraw, roles) | Done, 23 tests including a 200-step randomized invariant, clippy clean |
-| Testnet deployment + real payments (direct, partial, W-address + attribution, replay rejection) | Done, see [docs/EVIDENCE.md](docs/EVIDENCE.md) |
-| Website: landing, Desk, Pay (Freighter), Receipt, Network, docs, FAQ | Done, all data read live from chain |
-| Base Sepolia → Stellar CCTP payment, refund back to Base Sepolia | Done on testnet: 12 USDC in, invoice Overpaid, 1.99844 refunded to Base, see [docs/EVIDENCE.md](docs/EVIDENCE.md) |
-| CCTP scripts (`services/relayer`: pay, settle, receive refund, flush, demo) | Done |
-| Automatic relayer: flushes deposit addresses, settles CCTP burns, attributes W transfers, idempotent | Done, proven hands-off on testnet |
-| EVM per-invoice deposit address (`DepotFactory` + CREATE2 `InvoiceDepot`, immutable, ownerless) | Done: Foundry tests + fuzz + fork tests against Circle's real contracts; factory `0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59`, the same address on Base, Base Sepolia and Arbitrum Sepolia. Paid and refunded end to end on Base (mainnet) and Arbitrum Sepolia (testnet). With the first (v1) factory, a plain 3 USDC transfer → invoice #6 settled 23 s later, surplus refunded to Base |
-| Mainnet | Live with real USDC: 1.10 USDC sent on Base settled into invoice #1 on Stellar 25 s later, and the 0.099857 overpayment was refunded to the payer on Base. A plain 1 USDC transfer to invoice #2's W address was credited automatically 10 s later. See [docs/EVIDENCE.md](docs/EVIDENCE.md). Unaudited, small amounts only |
-
-## Repository
-
-```
-contracts/landfall/   Soroban contract (Rust, soroban-sdk 30)
-contracts/evm-depot/  Foundry: DepotFactory + per-invoice CREATE2 deposit address
-services/relayer/     Relayer loop (flush, settle, attribute) + CCTP scripts + one-command demo
-apps/web/             Next.js site (static, live chain reads)
-docs/                 Evidence log, threat model, design research
-```
+**[Try it now](https://landfall-tau.vercel.app/try)** (a minute, no wallet, test money) · **[For judges](JUDGE.md)** · **[Verify every claim](https://landfall-tau.vercel.app/verify)**
 
 ## Run it
 
+You need Node 20 or newer. No keys and no configuration:
+
 ```bash
-cargo test -p landfall        # contract tests
-(cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test)   # EVM deposit-address tests (add --fork-url https://sepolia.base.org for the fork test)
-stellar contract build        # wasm (≈21.5 KB)
-cd apps/web && npm install && npm run dev
+npm run demo          # a business is paid from Base, refunds the extra and withdraws: real testnet transactions
+npm run demo:agents   # two AI-assistant servers invoice and pay each other with x402
+npm run shop          # an example shop at http://localhost:4100
 ```
 
-## Trust model (short)
+The website: `cd apps/web && npm install && npm run dev`, then http://localhost:3000. It reads live data without any setup. Its `/api` routes, which move test payments along, need two test keys described in [`.env.example`](apps/web/.env.example).
 
-Enforced on-chain: destination domain, caller and recipient checks on every CCTP message; credit equals the measured balance change; no double credit (Circle nonce plus a one-time attribution reference); withdrawals capped at money applied to invoices; unknown or bad invoice ids never revert a settlement, so the money stays unassigned instead.
-Trusted: Circle for USDC and CCTP; the owner/operator keys for attribution and refunds (the operator cannot withdraw).
-Not audited.
+## How it works
 
-License: Apache-2.0.
+Every invoice can be paid in several ways. All of them end in one contract that knows what each dollar is for.
+
+| The customer has | They send to | What marks the invoice paid |
+|---|---|---|
+| USDC on Base or Arbitrum | The invoice's own deposit address, by plain transfer | Circle CCTP mints it on Stellar inside `settle_cctp`, which reads the invoice number from Circle's message |
+| Any Stellar wallet or exchange that supports W addresses | The invoice's own W address (CAP-84) | `attribute`, from the number in the transfer event |
+| A connected Stellar wallet | One signed `pay` call | The same call |
+| Software with an x402 client (testnet) | `/api/x402/{contract}/{invoice}` | `agent-pay`: transfer and credit in one transaction |
+
+Extra money is held apart from the business's own. It can only be returned: on Stellar, or through CCTP to the address that paid.
+
+## What is live
+
+| Piece | Mainnet | Testnet |
+|---|---|---|
+| Invoices, W addresses, payment from Base and refund to Base | Yes: [paid with real USDC](docs/EVIDENCE.md) | Yes |
+| Payment from Arbitrum | | Yes |
+| Any business opens its own contract, with a passkey or a quick test key | | Yes |
+| Hosted settlement, with a scheduled sweep for closed pages | Uses `services/relayer` | Yes |
+| Developer kit, signed notifications, example shop | Reading, addresses, notifications | Yes |
+| AI assistants (MCP) and x402 | | Yes |
+| Bank cash-out (SEP-10, SEP-24) | | With Stellar's public test anchor: no real bank |
+
+Landfall has not been independently audited. We recommend modest amounts on mainnet.
+
+- Mainnet contract: `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL`
+- Testnet contract: `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
+- Testnet factory, for any business: `CAIPV4PN5N5IRYGMV3EP5ADDFBYCLBQ2QB3I3ABXLIXDFPOMRSH4YHWY`
+
+## What's in here
+
+```
+contracts/landfall/          Invoices, settlement, refunds, withdrawal (Soroban, Rust)
+contracts/landfall-factory/  Opens a separate Landfall contract for each business
+contracts/agent-pay/         Pays an invoice with an x402 payment in one transaction
+contracts/passkey-account/   An account only a device's passkey can use, and passkey-factory/ to open them
+contracts/evm-depot/         A deposit address per invoice on EVM chains (Solidity, Foundry)
+services/relayer/            Settles, credits and notifies. Run your own, or use the hosted service on testnet
+packages/sdk/                Developer kit: invoices, addresses, signed notifications
+packages/mcp/                Lets AI assistants send, check and pay invoices
+examples/shop/               A small shop built with the kit, and the one-command demo
+apps/web/                    The site: static pages that read the chain live
+docs/                        Every on-chain proof, the threat model, design notes
+```
+
+## Run the tests
+
+```bash
+cargo test                                              # Soroban contracts (Rust with the wasm32v1-none target)
+cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test
+cd services/relayer && npm install && npm test
+cd packages/sdk && npm install && npm test
+cd packages/mcp && npm install && npm test
+cd apps/web && npm install && npm run lint && npm run build
+```
+
+[GitHub runs all of these](.github/workflows/ci.yml) on every push.
+
+## Trust, in short
+
+- **Enforced by the contract:** only Circle's message for this contract is accepted. The credit equals the measured change in balance. No payment is credited twice. Only the owner withdraws, and only money that paid an invoice. A bad invoice number never strands money: it stays unassigned.
+- **Trusted:** Circle, for USDC and CCTP. The operator key, for crediting plain Stellar transfers and returning extra money. It can't withdraw, and the owner can remove it.
+
+Details: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md). Built for Stellar Hacks: Full Orbit. License: Apache-2.0.

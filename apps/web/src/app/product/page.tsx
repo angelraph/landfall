@@ -36,7 +36,7 @@ const MODULES = [
     tag: "Treasury",
     t: "Owner and operator, cleanly separated",
     d: "An operator can attribute and refund. Only the owner can withdraw, and only what has been applied to invoices.",
-    points: ["withdraw() ≤ available", "Two-party ownership transfer", "Built for a passkey smart-account owner"],
+    points: ["withdraw() ≤ available", "Two-party ownership transfer", "The owner can be a passkey (testnet)"],
   },
   {
     tag: "Desk",

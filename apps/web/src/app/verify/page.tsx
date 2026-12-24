@@ -23,9 +23,8 @@ export default function VerifyPage() {
           <a href={`${REPO_URL}/blob/main/docs/EVIDENCE.md`} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
             docs/EVIDENCE.md
           </a>
-          . To reproduce them yourself, run <code className="font-mono text-[12.5px]">npm run demo</code> in{" "}
-          <code className="font-mono text-[12.5px]">services/relayer</code>: it creates an invoice, pays it three ways and refunds the
-          surplus to Base, printing every hash.
+          . To make new ones yourself, run <code className="font-mono text-[12.5px]">npm run demo</code> in a clone of the
+          repository. It needs no keys, and prints a link for every transaction.
         </p>
       </Container>
     </>

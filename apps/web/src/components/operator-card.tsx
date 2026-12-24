@@ -57,7 +57,7 @@ export function OperatorCard({ owner }: { owner: string }) {
         </span>
       </div>
       <p className="mt-1 text-[13px] leading-relaxed text-slate">
-        Landfall's service matches payments to invoices and can send extra money back. It can never withdraw, create invoices or change the owner.
+        Landfall&apos;s service matches payments to invoices and can send extra money back. It can never withdraw, create invoices or change the owner.
       </p>
       <p className="mt-3 break-all font-mono text-[11.5px] leading-relaxed text-slate">{wanted}</p>
       {current !== undefined && !active ? (

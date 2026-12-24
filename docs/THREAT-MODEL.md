@@ -1,6 +1,6 @@
 # Landfall threat model
 
-Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `contracts/evm-depot`, the relayer `services/relayer`, and the web app `apps/web`. Status: **unaudited**. Mainnet use should stay at small amounts.
+Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `contracts/evm-depot`, the relayer `services/relayer`, and the web app `apps/web`. The testnet additions (`landfall-factory`, `agent-pay`, `passkey-account`, the hosted service in `apps/web/src/app/api`, `packages/mcp`) are covered below. Status: **not independently audited**. Mainnet use should stay at modest amounts.
 
 ## Assets
 1. USDC held by the Landfall contract on Stellar, split into **available** (applied to invoices, owner-withdrawable), **held** (overpayment surplus, refundable only) and **unassigned** (received but not yet matched).
@@ -15,12 +15,16 @@ Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `con
 | Payer | pay, send to a W address or deposit address, burn via CCTP; withdraw from their own deposit address before a flush if they set a refund address | anything else |
 | Anyone | call `settle_cctp`, flush deposit addresses, read everything | redirect funds: all destinations are fixed by the contracts |
 | Circle (attesters, CCTP contracts) | attest and mint USDC | — (trusted; see below) |
+| Hosted service (testnet) | the same as the relayer, with test keys: it is the operator of each business opened on the site | withdraw, create invoices, change owners |
+| Fee relay (testnet) | pay the network fee for a call its owner has already approved | change the call, or approve anything |
+| Assistant (`packages/mcp`) | everything its own test key can, through tools with a limit per payment and per day | pass its limits through the tools |
 | Relayer | submit settlements, attributions and flushes | anything an "anyone" or the operator key cannot; it holds the operator key, so it is as trusted as the operator |
 
 ## Trust boundaries and assumptions
 - **Circle is trusted** for USDC itself, attestation honesty and liveness. If attestation stops, cross-chain payments stop; Stellar-native routes keep working.
 - **The operator key is trusted for attribution correctness.** W-address attribution is the only step where an off-chain reading (the transfer event's `to_muxed_id`) is turned into an on-chain credit. Bounds: amount ≤ unassigned, one use per reference, owner/operator auth only. Anyone can audit it against the SAC events.
-- The web app holds no keys and no state; it reads the chain and asks the wallet to sign.
+- The pages hold no server keys. They read the chain and ask the wallet or passkey to sign. A quick-start test key, and a passkey owner's payout account during a cash-out, are kept in the visitor's own browser, on testnet only.
+- **The hosted service's keys are test keys**, in the host's encrypted settings. It runs on testnet only. If they leaked: test money for the demo customer could be taken, unassigned money could be credited to the wrong invoice, and extra money could be sent to the wrong Stellar address (`refund_stellar` takes any address). Business balances could not be withdrawn. Each owner can remove the operator.
 
 ## Threats and mitigations
 
@@ -39,6 +43,12 @@ Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `con
 | T11 | Admin key compromise on EVM side | There is none: factory and depots are immutable, ownerless and not upgradeable | `contracts/evm-depot` |
 | T12 | Fee deduction leaves invoices short | Fast-transfer fees come off the top; the client grosses up the burn, and any shortfall shows as Partial and can be completed by any route | `pay:cctp`, Pay page |
 | T13 | Operator key compromise | Can mis-attribute unassigned money or refund surplus to the payer's recorded route or a Stellar address; cannot withdraw. Rotate with `set_operator` | roles |
+| T15 | An x402 payment arrives without its invoice, is replayed, or pays twice | `agent-pay` transfers and credits in one transaction, refuses more than is due, and uses the payer's one-time approval as the reference | `agent-pay` |
+| T16 | The fee relay is used to act for someone else, or as a free service | Every approval must carry its own signature; only calls to Landfall contracts and factories are carried; Stellar checks each signature | `lib/server/relay.ts` |
+| T17 | Someone registers another person's passkey id first, with their own key | The browser checks the account's public key before using it | `lib/passkey.ts` |
+| T18 | An invoice's words are guessed from its on-chain hash | A 128-bit random key is hashed with them and travels only in the link's fragment | `privateWords` |
+| T19 | Text in an invoice tells an assistant to pay more | Tools read only the contract and number from a link; limits are checked in code against what will be signed | `packages/mcp/wallet.js` |
+| T20 | The bank partner's sign-in request is really a payment | The SEP-10 challenge is checked against the partner's published key, network and domain before it is signed | `lib/cashout.ts` |
 | T14 | Phishing UI shows a wrong W address | The W address is derived client-side from the published contract id; receipts link to the explorer for independent checks | web |
 
 ## Invariants (tested)
@@ -52,4 +62,9 @@ The contract tests run a 200-step randomized sequence over all entry points and 
 - Not audited. W-address attribution depends on the operator key.
 - CCTP refunds need a refund route in the hook; otherwise refunds are Stellar-only.
 - Dust below 0.000001 USDC can't be burned through CCTP and stays on Stellar.
-- Exchange withdrawals to a deposit address with a refund route won't be auto-flushed unless the sender is the refund address; the payer or anyone can flush manually (`npm run flush`).
+- Money sent to a deposit address with a refund route, from a different address than the one it refunds to, is found only while the invoice's page is open. Anyone can move it on (`npm run flush`), or the payer can withdraw it. The sweep looks back three hours on testnet.
+- A passkey account has no recovery. If the passkey is lost and not synced, the account is lost.
+- Two parties paying one invoice at the same moment by plain transfer are both accepted; the second becomes extra money.
+- An assistant that can read files on its computer could read its own key. It holds test money only.
+- The bank cash-out uses Stellar's public test anchor. A real one adds trust in that company and its identity checks.
+- Amounts and addresses are public. We considered zero-knowledge proofs and left them out: a proof about an amount hides nothing while the USDC transfer beside it shows the same amount.

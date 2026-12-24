@@ -31,7 +31,8 @@ async function run(check: Check): Promise<{ ok: boolean; detail: string }> {
     return { ok: rc.status === "0x1", detail: `${rc.status === "0x1" ? "succeeded" : "reverted"} · block ${parseInt(rc.blockNumber ?? "0", 16).toLocaleString("en-US")}` };
   }
   if (check.kind === "invoice") {
-    const inv = await readInvoice(NETWORKS[check.network], check.id);
+    const net = NETWORKS[check.network];
+    const inv = await readInvoice(check.account ? { ...net, landfall: check.account } : net, check.id);
     return { ok: inv.status === check.status, detail: `status ${inv.status} (read from the contract just now)` };
   }
   const c = CHAINS[check.chain];
@@ -42,7 +43,7 @@ async function run(check: Check): Promise<{ ok: boolean; detail: string }> {
 function link(check: Check): string | null {
   if (check.kind === "tx") return CHAINS[check.chain].explorerTx + check.hash;
   if (check.kind === "code") return CHAINS[check.chain].explorerAddr + check.address;
-  return `/receipt?id=${check.id}&net=${check.network}`;
+  return `/receipt?${check.account ? `m=${check.account}&` : ""}id=${check.id}&net=${check.network}`;
 }
 
 function chainLabel(check: Check): string {

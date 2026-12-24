@@ -108,6 +108,7 @@ const STEPS = [
   ["invoice", "Create an invoice"],
   ["notifications", "Know when you're paid"],
   ["check", "Check, then ship"],
+  ["assistants", "Let assistants pay"],
   ["own", "Run everything yourself"],
   ["before-you-ship", "Before you ship"],
 ];
@@ -200,6 +201,23 @@ export default function IntegratePage() {
 
           <Step n={6}>
             <p>
+              Every testnet invoice also has an address for software. Any <a className={link} href="https://www.x402.org">x402</a> client
+              that supports Stellar can pay it, and the transfer and the invoice&apos;s credit are one transaction.
+            </p>
+            <CodeBlock title="Any x402 client">{`GET https://landfall-tau.vercel.app/api/x402/{business contract}/{invoice number}
+→ 402, with what is owed     → 200 and a receipt, once it is paid`}</CodeBlock>
+            <p>
+              To give an AI assistant its own invoices and a spending limit, connect our{" "}
+              <a className={link} href={`${REPO_URL}/tree/main/packages/mcp`}>
+                MCP server
+              </a>
+              . It works with Claude and other assistants that support MCP. See two of them do business first:
+            </p>
+            <CodeBlock title="Terminal, in the repository">npm run demo:agents</CodeBlock>
+          </Step>
+
+          <Step n={7}>
+            <p>
               You don&apos;t have to rely on our hosted service. Deploy the contract yourself and run the open-source relayer: it settles
               payments from other chains, credits direct Stellar payments and sends the same signed notifications. You need Rust and Stellar
               CLI 30. Call <code className={mono}>set_operator</code> as the owner first, so it can act for you.
@@ -218,7 +236,7 @@ export default function IntegratePage() {
             </p>
           </Step>
 
-          <Step n={7}>
+          <Step n={8}>
             <ul className="space-y-3">
               {[
                 "Opening a business and the hosted service work on testnet today. On mainnet, Landfall currently serves its own contract only.",

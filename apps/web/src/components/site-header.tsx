@@ -115,7 +115,7 @@ export function SiteHeader() {
         }`}
       >
         <nav className="flex flex-col divide-y divide-line border-y border-line" aria-label="Mobile">
-          {[...NAV, { href: "/compare", label: "Compare" }, { href: "/integrate", label: "Integrate" }, { href: "/desk", label: "Desk" }, { href: "/pay", label: "Pay an invoice" }, { href: "/changelog", label: "Changelog" }, { href: "/about", label: "About" }].map((n) => (
+          {[...NAV, { href: "/compare", label: "Compare" }, { href: "/integrate", label: "Integrate" }, { href: "/desk", label: "Desk" }, { href: "/pay", label: "Pay an invoice" }, { href: "/judge", label: "For judges" }, { href: "/changelog", label: "Changelog" }, { href: "/about", label: "About" }].map((n) => (
             <Link
               key={n.href}
               href={n.href}

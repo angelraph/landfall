@@ -7,13 +7,17 @@ export const metadata: Metadata = {
 };
 
 const ROADMAP: [string, string, string][] = [
-  ["Done", "Landfall contract on Stellar testnet", "Invoices, direct pay, CCTP settlement, W-address attribution, refunds, 23 tests"],
+  ["Done", "Landfall contract on Stellar testnet", "Invoices, direct pay, settlement from other chains, W addresses and refunds"],
   ["Done", "Live Desk, Pay and Receipt pages", "Read straight from the chain, wallet payments through Varial (formerly Freighter)"],
   ["Done", "End-to-end CCTP on testnet", "12 USDC from Base Sepolia settled into an invoice on Stellar, surplus refunded back to Base Sepolia"],
-  ["Done", "Automatic relayer", "Settled a Base burn and attributed a W transfer on testnet with no manual step"],
-  ["Done", "Per-invoice deposit address on Base", "The payer just sends USDC; the relayer (or anyone) flushes it to Stellar"],
+  ["Done", "Per-invoice deposit address on Base", "The payer just sends USDC, and anyone can move it on to Stellar"],
   ["Done", "Contracts on Stellar and Base mainnet", "In beta ahead of an independent audit, with every address published"],
   ["Done", "First mainnet payment", "1.10 USDC from Base settled into an invoice on Stellar, with the overpayment refunded to Base"],
+  ["Done", "Open to any business, on testnet", "Its own contract in under a minute, with a fingerprint or face. Payments settle on our hosted service, with nobody's computer on"],
+  ["Done", "Developer kit, example shop and AI assistants, on testnet", "Signed notifications for every payment, and invoices software can pay with x402"],
+  ["Next", "An independent audit", "Before any business but ours uses it on mainnet"],
+  ["Next", "Open to any business, on mainnet", "The same factory and hosted settlement, after the audit"],
+  ["Next", "Cash out to real banks", "With a licensed Stellar anchor. The steps work today with Stellar's public test anchor"],
 ];
 
 export default function AboutPage() {

@@ -13,10 +13,18 @@ type Entry = [string, string, string, string];
 const DAYS: { day: string; note: string; items: Entry[] }[] = [
   {
     day: "24 December",
-    note: "Mainnet",
+    note: "Mainnet, then open to everyone",
     items: [
+      ["13:59", "837090c", "Closed pages finish by themselves", "Money left at a deposit address is found and moved on even if nobody opens the invoice again."],
+      ["13:53", "d6a426b", "Invoice words can't be guessed", "The chain's fingerprint of who and what an invoice is for now includes a random key that only the link carries."],
+      ["13:49", "350477f", "AI assistants, x402 and bank cash-out", "An assistant can send, check and pay invoices inside limits. Desk can cash out through Stellar's public test anchor."],
+      ["13:11", "3e6eeac", "Developer kit and example shop", "Also fixed: Base's blocks are ten times faster than they were, so waits are now measured in time, not blocks."],
+      ["11:27", "6000244", "Sign up with a fingerprint or face", "The business owner is a passkey. No wallet, no secret words, no network fee."],
+      ["11:06", "d272c89", "Try it with no wallet", "Open a business, get paid from Base and send back the extra, in the browser. The pay page now speaks plainly."],
+      ["10:41", "d2bbedf", "Hosted settlement", "Testnet payments and refunds finish through the site itself. No computer of ours has to be on."],
+      ["10:26", "a81271b", "Open to any business, on testnet", "A factory opens a separate contract for each business, each with its own deposit addresses."],
       ["09:34", "cc427a3", "Paid by W address on mainnet", "A plain 1 USDC transfer with no memo, credited automatically 10 seconds later. The Pay page now blocks a second payment while the first is being credited."],
-      ["09:29", "d832e6e", "Send to a W address from Freighter", "Also fixed: wallet links on mainnet named the testnet USDC issuer. The relayer re-reads recent blocks, so a lagging node can't hide a payment."],
+      ["09:29", "d832e6e", "Send to a W address from a wallet", "Also fixed: wallet links on mainnet named the testnet USDC issuer. The relayer re-reads recent blocks, so a lagging node can't hide a payment."],
       ["09:26", "3130d03", "Second EVM chain proven", "A test invoice paid from Arbitrum Sepolia, settled on Stellar and refunded to Arbitrum."],
       ["09:17", "d279741", "First mainnet payment", "1.10 USDC sent on Base settled on Stellar 25 seconds later. The overpayment went back to Base."],
       ["08:57", "0e50166", "Withdraw from Desk", "The owner can move settled USDC to their own wallet."],

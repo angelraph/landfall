@@ -38,7 +38,19 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
     items: [
       [
         "Where does the money go?",
-        "Into the Landfall contract on Stellar. Money applied to your invoices becomes available, and the owner can withdraw it to any Stellar address, including an anchor for cash-out.",
+        "Into the Landfall contract on Stellar. Money applied to your invoices becomes available, and the owner can withdraw it to any Stellar address.",
+      ],
+      [
+        "Can I cash out to my bank?",
+        "On testnet you can walk through it on Desk: Stellar's public test partner plays the bank, so no real money moves. A real payout needs a licensed partner, called an anchor, which Landfall doesn't have yet.",
+      ],
+      [
+        "Do I need a wallet or secret words?",
+        "Not to try it. On testnet you can open a business with your fingerprint or face. Keep that passkey synced or on a device you won't lose, because nobody can reset it.",
+      ],
+      [
+        "Who can see what my invoice is for?",
+        "Whoever you give the link to. The words stay in the link and are never sent to our server. The blockchain keeps only a fingerprint of them, made with a random key so it can't be guessed. Amounts and addresses are public, as they are for every USDC payment.",
       ],
       [
         "What happens to money I can't match?",
@@ -46,7 +58,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
       ],
       [
         "Can someone on my team work without access to the treasury?",
-        "Yes. Set an operator. Operators can attribute payments and refund surplus, but only the owner can withdraw.",
+        "Yes. Set an operator. Operators can match payments and refund surplus, but only the owner can withdraw.",
       ],
       [
         "Can I cancel an invoice?",
@@ -100,7 +112,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
       ],
       [
         "Is Landfall a bank or custodian?",
-        "No. Landfall is open-source software. Funds sit in a smart contract whose rules are public, controlled by the business that deployed it.",
+        "No. Landfall is open-source software. Funds sit in a smart contract whose rules are public, controlled by the business that owns it.",
       ],
     ],
   },

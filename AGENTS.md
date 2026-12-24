@@ -19,8 +19,8 @@ cargo test && cargo clippy --all-targets   # must be 0 failures, 0 warnings
 stellar contract build
 (cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test -vv)   # add --fork-url https://sepolia.base.org for the fork test
 (cd services/relayer && npx tsc --noEmit && npm test)
-(cd packages/sdk && npm test)
-(cd apps/web && npm run build)                          # all pages must print ○ (Static); only /api is ƒ
+(cd packages/sdk && npm test) && (cd packages/mcp && npm test)
+(cd apps/web && npm run lint && npm run build)                          # all pages must print ○ (Static); only /api is ƒ
 ```
 
 ## Rules that matter
@@ -32,4 +32,6 @@ stellar contract build
 - Base's public RPC caps `eth_getLogs` at 200 blocks.
 - Keys: the Stellar CLI identities live in the CLI config; the EVM test key is in `~/.config/landfall/`. Never commit keys or `.env` files.
 - Mainnet: `LANDFALL_NETWORK=mainnet` for the relayer. The Landfall id is compiled into `ChainConfig`, so changing it changes the factory address on every chain. `LANDFALL_CONTRACT` points the scripts at another deployment, with its own relayer state.
+- `apps/web/src/lib/server/depot-code.json` is `MerchantDepot`'s creation code: refresh it from `forge build` if that contract ever changes (the sweep checks it against the factory).
+- `JUDGE.md` and `/judge` say the same thing. Change them together, and check `/verify` after editing `lib/evidence.ts`.
 - Every on-chain action you perform for evidence goes into `docs/EVIDENCE.md`, with the hash.

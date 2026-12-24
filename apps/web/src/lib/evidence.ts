@@ -6,7 +6,7 @@ export type Chain = "stellar-testnet" | "stellar-mainnet" | "base-sepolia" | "ba
 
 export type Check =
   | { kind: "tx"; chain: Chain; hash: string }
-  | { kind: "invoice"; network: "testnet" | "mainnet"; id: number; status: string }
+  | { kind: "invoice"; network: "testnet" | "mainnet"; id: number; status: string; account?: string }
   | { kind: "code"; chain: Chain; address: string };
 
 export type Claim = { group: string; claim: string; check: Check };
@@ -95,8 +95,28 @@ export const CLAIMS: Claim[] = [
   { group: "Deposit address on any EVM chain", claim: "Invoice #6 is Paid", check: { kind: "invoice", network: "testnet", id: 6, status: "Paid" } },
 
   // Demo
-  { group: "One-command demo (npm run demo)", claim: "W transfer, attributed by the relayer", check: st("e55f9d91a86d46eaa4267663d88d028dfbc83da3029caa6f4898da23df25df5b") },
-  { group: "One-command demo (npm run demo)", claim: "CCTP from Base settled", check: st("1a5d3e52d6d473ecf9e58fbe85190d9941e0d4cebd40edb05906c592afec5571") },
-  { group: "One-command demo (npm run demo)", claim: "Refund minted on Base", check: bs("0x6e98482f806a64271711f9884ded13432231aeba90275e2c2679bf2f24159f2b") },
-  { group: "One-command demo (npm run demo)", claim: "Invoice #7: Open → Partial → Overpaid → Paid", check: { kind: "invoice", network: "testnet", id: 7, status: "Paid" } },
+  { group: "First demo script, 15 December", claim: "W transfer, attributed by the relayer", check: st("e55f9d91a86d46eaa4267663d88d028dfbc83da3029caa6f4898da23df25df5b") },
+  { group: "First demo script, 15 December", claim: "CCTP from Base settled", check: st("1a5d3e52d6d473ecf9e58fbe85190d9941e0d4cebd40edb05906c592afec5571") },
+  { group: "First demo script, 15 December", claim: "Refund minted on Base", check: bs("0x6e98482f806a64271711f9884ded13432231aeba90275e2c2679bf2f24159f2b") },
+  { group: "First demo script, 15 December", claim: "Invoice #7: Open → Partial → Overpaid → Paid", check: { kind: "invoice", network: "testnet", id: 7, status: "Paid" } },
+
+  // Open to everyone (testnet)
+  { group: "Open to any business, settled by the hosted service", claim: "Factory that opens a separate contract for each business", check: st("13be52225d3f71b7d60bd35a6abd52b8ae3700f5ec2ff10b1cb79e62eb3f64a4") },
+  { group: "Open to any business, settled by the hosted service", claim: "One deposit-address factory for every business, on Base Sepolia", check: { kind: "code", chain: "base-sepolia", address: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c" } },
+  { group: "Open to any business, settled by the hosted service", claim: "Ann opens her business", check: st("b1ef8307815a7983843eaee669333aa8036c4156bb2749849decb5581b6249cc") },
+  { group: "Open to any business, settled by the hosted service", claim: "Her customer pays from Base", check: bs("0x97b94922477b2f0ca548ad4ab2ac422a7c9e740c3e5a548c1ed7acfed56a310e") },
+  { group: "Open to any business, settled by the hosted service", claim: "The hosted service credits it, with no relayer running", check: st("51ad58be0bcf3869b0b11feee3a6651da7d569c09f01a7faf96c748aabb8ae4f") },
+  { group: "Open to any business, settled by the hosted service", claim: "A payment whose page was closed, finished by the sweep", check: st("e578c167796347f4adfdaa91eaaf2910061964c3a405ac6dc7d4ab36a5fd06ad") },
+  { group: "A business owned by a passkey", claim: "Opened with a passkey: no wallet, no secret key", check: st("2efaa7272873b080d6d63a3d2ad8201fc726dfd974d57488dd8c4b1f3d87d388") },
+  { group: "A business owned by a passkey", claim: "Extra money sent back, approved by the passkey", check: st("4f6870be6eb2651405073a7c5b8fbae38e714613bdd34523a8649ef578b92116") },
+  { group: "A business owned by a passkey", claim: "A second browser with the same passkey withdraws", check: st("1fb60f4dc521d7abf7ffc2947c9a93eec87c8ce57252ac4683e500bf1951cba1") },
+  { group: "npm run demo, from a fresh clone", claim: "The customer sends 0.30 USDC on Base", check: bs("0x13fe9a0f80fe5ceb3a6ca2528a700155f531970a8d265aed22ae2248db6ba12a") },
+  { group: "npm run demo, from a fresh clone", claim: "Settled on Stellar", check: st("b9be3de94e4b819ca12d5a996077fdca5970cb0bab5099e0183b14b1fb77bf58") },
+  { group: "npm run demo, from a fresh clone", claim: "The refund arrives on Base", check: bs("0x986b15cca3cf97cdf82ae8d22a3e2c126bf6f09cdb7228e7f7a937a100274fb0") },
+  { group: "npm run demo, from a fresh clone", claim: "Its invoice is Paid right now", check: { kind: "invoice", network: "testnet", id: 1, status: "Paid", account: "CBC4MIZYXFK45HCZSY4QBBBARBRQTYFQTGIMNYIPK6HRJYY7MSFJ4JUF" } },
+  { group: "Assistants and x402", claim: "Contract that pays an invoice with x402 in one transaction", check: st("e08fea8ee0cb50859c67b0b718dccb5d51d3bb0293e0ed59b6b19ce32c6ce7dc") },
+  { group: "Assistants and x402", claim: "One assistant pays another's invoice", check: st("f51c362cb53fae004c3aae228895e2b38e0b2c432ee1a749e3b0e2c56d0b059a") },
+  { group: "Assistants and x402", claim: "That invoice is Paid right now", check: { kind: "invoice", network: "testnet", id: 1, status: "Paid", account: "CAO75WUMFORGPQOYYRF6YRG6OPQ6UPY6YHGKC3RIAUW3H35JL2NNPRFF" } },
+  { group: "Bank cash-out with Stellar's test anchor", claim: "1 USDC paid to the test anchor by a business owner", check: st("c012dea86779d400ed5ea7cf92a0dbd50e7f3a58ac94f8e8a95dbbd7f915c811") },
+  { group: "Bank cash-out with Stellar's test anchor", claim: "The same for a passkey owner", check: st("87487e85419adb98bdb0a7d99a363a8c2f9d94b8b2367039dd49b95b50afd56d") },
 ];
