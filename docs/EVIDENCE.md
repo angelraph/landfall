@@ -221,3 +221,24 @@ Bug found and fixed here: the first version of the demo customer only remembered
 | Extra money arrived on Base | `0x83e88e855ad98e02bf0feef852aec8be9ea8513f6c1b13d39ed6d4af3907b6c2` |
 | Invoice #2 (0.40), from Desk: a plain transfer of 0.41 on **Arbitrum Sepolia**, noticed by the open pay page | `0x8c9faa80679721c93ce2ee307768c73083a8ca825d9216384eafe8f9ea5169d5` |
 | ... and moved to Stellar | `0x3052c8a05ca72cfdc0d96ed9fe47455c523c74ec24103a3fa27d5a0d7beb3082` |
+
+## A business opened with a passkey, no wallet and no secret key (24 December, testnet)
+
+The owner is a contract account that only the device's passkey can use (`contracts/passkey-account`). The device approves each call; the site's relay pays the network fee and signs nothing else. This run used Chrome with its built-in **virtual** authenticator, which makes real P-256 WebAuthn signatures but stands in for a fingerprint reader. It has not been run on a physical phone.
+
+- Passkey account code: wasm `6f6228c98de55a39982aef661ea3f9a9a292a0b39795d4b62aac1cf1c4a467a3`, uploaded in `84e763ebd4594f231bb13699b147f1f5a01d5b38970fb01d9fa3082b160d0778`
+- Passkey factory: `CDZ5F3P5MQRGIHQVME5ZCIVVZX3WDIU72EHXEBXQI6BHE6KV4AQAGIIR`, created in `955ea9d3f3805932fe4f744a8de8b03ae609134af2c773fe1000a5dd086623f0`
+- Owner (passkey account): `CCO7QQY3DNQGR4GZ4YDSY6SH22TFECYZ4Y6F7UQD6TVMBZZURBTV7B2J`; its business: `CDW3JNTRDZEHWOWHMWFVE5U2URG7WSVV3QMAMZ4HY7TYTC2XKQZG6CD7`
+
+| Chain | What | Tx |
+|---|---|---|
+| Stellar testnet | Business opened, approved by the passkey | `2efaa7272873b080d6d63a3d2ad8201fc726dfd974d57488dd8c4b1f3d87d388` |
+| Stellar testnet | Invoice #1 created: 0.25 USDC, approved by the passkey | `f43ce01263f52a45a1b67e231467660fb2395ca790f1660dc9a4a15b7776051b` |
+| Base Sepolia | Demo customer sends 0.30 USDC | `0x75c0aecc11fb36bc4923dcc5b2d0747ee102bf73748ddad3b6ff9a6ecaafd5b8` |
+| Base Sepolia | Site flushes it into Circle CCTP | `0xd1bbd0e2f1c8b45f6ccbb2f36e6ccdac3ae92ed98b2dd29e653ea03d22b09441` |
+| Stellar testnet | Site settles it | `69b1bc8dfd3a6d44556ff7d3df5dc86c691dd8d28aa5e2332fadb5e1b1200a5c` |
+| Stellar testnet | Extra sent back, approved by the passkey | `4f6870be6eb2651405073a7c5b8fbae38e714613bdd34523a8649ef578b92116` |
+| Base Sepolia | Refund arrives | `0x2fe87205626707003ed67034059c8f7ad1fea11d238d1103996e7207bf71e0dc` |
+| Stellar testnet | A second, empty browser holding the same passkey finds the account from the chain and withdraws 0.10 USDC | `1fb60f4dc521d7abf7ffc2947c9a93eec87c8ce57252ac4683e500bf1951cba1` |
+
+Refused by the relay or by Stellar: a withdrawal with no approval, an unsigned one, a forged signature, one borrowing the fee payer's approval, a USDC transfer, and an operator call.

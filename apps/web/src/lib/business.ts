@@ -1,19 +1,23 @@
 "use client";
 
 /**
- * Trial businesses: a testnet account made in this browser, so anyone can try Landfall without a wallet.
- * The key is kept in this browser's storage and signs here. It only ever controls test money on Stellar's testnet.
+ * Businesses opened on this site, on Stellar's testnet, so anyone can use Landfall without a wallet. The owner is
+ * either a passkey (the device keeps the key and asks for a fingerprint, face or PIN) or a quick test key kept in this
+ * browser's storage. Both only ever control test money.
  */
 import { NETWORKS } from "./config";
-import { signAndSend, type TxStep } from "./wallet";
+import { choosePasskey, createPasskey, credentialHash, openPasskeyAccount, type Passkey } from "./passkey";
+import { view } from "./stellar";
+import { signAndSend } from "./wallet";
 
 export type Business = {
   name: string;
   /** Its own Landfall contract (C…). */
   account: string;
-  /** The owner's Stellar account (G…) and test key. */
+  /** The owner's account on Stellar: C… for a passkey, G… for a test key. */
   owner: string;
-  secret: string;
+  passkey?: Passkey;
+  secret?: string;
 };
 
 const KEY = "landfall.businesses";
@@ -37,6 +41,14 @@ function remember(b: Business) {
   }
 }
 
+function forget(account: string) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(myBusinesses().filter((x) => x.account !== account)));
+  } catch {
+    /* storage blocked: there is nothing to forget */
+  }
+}
+
 /** Ask the test network's faucet to open an account. It is sometimes busy, so try a few times. */
 async function fund(address: string) {
   for (let i = 0; ; i++) {
@@ -51,25 +63,52 @@ async function fund(address: string) {
   }
 }
 
-/** Open a business: a funded test account, then its own Landfall contract through the public factory. */
-export async function openBusiness(name: string, onStage: (s: "account" | "contract") => void, onStep?: (s: TxStep) => void) {
+export type Protection = "passkey" | "test-key";
+
+/** Open a business: an account for its owner, then its own Landfall contract through the public factory. */
+export async function openBusiness(name: string, protection: Protection, onStage: (s: "account" | "contract") => void) {
   const net = NETWORKS.testnet;
-  const { Keypair } = await import("@stellar/stellar-sdk/base");
-  const key = Keypair.random();
-  const owner = key.publicKey();
   onStage("account");
-  await fund(owner);
+  let owner: string;
+  let keys: Pick<Business, "passkey" | "secret">;
+  if (protection === "passkey") {
+    const made = await createPasskey(name);
+    owner = (await openPasskeyAccount(made)).owner;
+    keys = { passkey: { id: made.id } };
+  } else {
+    const { Keypair } = await import("@stellar/stellar-sdk/base");
+    const key = Keypair.random();
+    owner = key.publicKey();
+    await fund(owner);
+    keys = { secret: key.secret() };
+  }
+  // Remembered before the contract exists, because signing looks the owner's key up here.
   onStage("contract");
-  const { hash, value } = await signAndSend(
-    net,
-    owner,
-    net.accounts!.factory,
-    "open",
-    (b) => [new b.Address(owner).toScVal(), new b.Address(net.accounts!.operator).toScVal()],
-    onStep,
-    key.secret(),
-  );
-  const business: Business = { name, account: String(value), owner, secret: key.secret() };
+  const account = String(await view(net, net.accounts!.factory, "address_of", (b) => [new b.Address(owner).toScVal()]));
+  const business: Business = { name, account, owner, ...keys };
   remember(business);
-  return { business, hash };
+  try {
+    const { hash } = await signAndSend(net, owner, net.accounts!.factory, "open", (b) => [
+      new b.Address(owner).toScVal(),
+      new b.Address(net.accounts!.operator).toScVal(),
+    ]);
+    return { business, hash };
+  } catch (e) {
+    forget(account);
+    throw e;
+  }
+}
+
+/** Find the business a passkey already owns. Works on any device the passkey is synced to: nothing is looked up but the chain. */
+export async function signInWithPasskey(): Promise<Business> {
+  const net = NETWORKS.testnet;
+  const passkey = await choosePasskey();
+  const id = await credentialHash(passkey);
+  const owner = String(await view(net, net.accounts!.passkeys, "address_of", (b) => [b.xdr.ScVal.scvBytes(id)]));
+  const account = String(await view(net, net.accounts!.factory, "address_of", (b) => [new b.Address(owner).toScVal()]));
+  const opened = await view(net, net.accounts!.factory, "opened_by", (b) => [new b.Address(account).toScVal()]);
+  if (!opened) throw new Error("This passkey has no business yet. Open one first.");
+  const business: Business = { name: businessFor(account)?.name ?? "My business", account, owner, passkey };
+  remember(business);
+  return business;
 }

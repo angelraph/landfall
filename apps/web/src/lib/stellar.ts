@@ -114,6 +114,12 @@ async function makeReader(net: NetworkConfig) {
   return { base, rpc, server, call };
 }
 
+/** One read of a contract. `args` gets the SDK, to build its values. */
+export async function view(net: NetworkConfig, contractId: string, method: string, args: (base: Any) => Any[] = () => []): Promise<Any> {
+  const { base, call } = await makeReader(net);
+  return call(contractId, method, ...args(base));
+}
+
 function toBig(v: Any): bigint {
   return typeof v === "bigint" ? v : BigInt(v ?? 0);
 }

@@ -1,0 +1,17 @@
+[package]
+name = "passkey-factory"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Opens a passkey account at an address worked out from the passkey's id"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

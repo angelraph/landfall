@@ -39,8 +39,9 @@ export interface NetworkConfig {
   /**
    * Lets any business open its own Landfall contract (contracts/landfall-factory). `operator` is the hosted
    * service that credits payments for it: it can never withdraw, and the owner can remove it.
+   * `passkeys` opens accounts controlled by a fingerprint or face (contracts/passkey-factory).
    */
-  accounts: { factory: string; operator: string } | null;
+  accounts: { factory: string; operator: string; passkeys: string } | null;
 }
 
 export type DepotChain = { id: number; name: string; short: string; rpc: string; usdc: string; explorer: string; live: boolean };
@@ -77,6 +78,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     accounts: {
       factory: "CAIPV4PN5N5IRYGMV3EP5ADDFBYCLBQ2QB3I3ABXLIXDFPOMRSH4YHWY",
       operator: "GALDTWTV2RR4FMQSB7PBJBP2MBEHPB7NHORKYIMYMFN342OC43JFCUFQ",
+      passkeys: "CDZ5F3P5MQRGIHQVME5ZCIVVZX3WDIU72EHXEBXQI6BHE6KV4AQAGIIR",
     },
   },
   mainnet: {

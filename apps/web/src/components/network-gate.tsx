@@ -2,9 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import { createContext, Fragment, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { businessFor, myBusinesses } from "@/lib/business";
+import { businessFor, myBusinesses, signInWithPasskey } from "@/lib/business";
 import { DEFAULT_NETWORK, NETWORKS, type NetworkId } from "@/lib/config";
 import { setActiveNetwork } from "@/lib/hooks";
+import { passkeysWork } from "@/lib/passkey";
 import { shortAddr } from "@/lib/strkey";
 
 const KEY = "landfall.network";
@@ -80,9 +81,38 @@ export function BusinessSwitch() {
   const { account, id, open } = useContext(Ctx);
   const [mine, setMine] = useState<{ name: string; account: string }[]>([]);
   useEffect(() => setMine(myBusinesses()), [account]);
-  if (id !== "testnet" || (!mine.length && !account)) return null;
+  const [canPasskey, setCanPasskey] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => setCanPasskey(passkeysWork()), []);
+  if (id !== "testnet") return null;
+  const signIn = async () => {
+    setErr(null);
+    try {
+      open((await signInWithPasskey()).account);
+    } catch (e) {
+      setErr(e instanceof Error ? e.message : String(e));
+    }
+  };
   const known = !account || businessFor(account);
+  const button = canPasskey ? (
+    <button type="button" onClick={signIn} className="text-[13px] font-medium text-navy-700 hover:underline">
+      Sign in with fingerprint or face
+    </button>
+  ) : null;
+  const problem = err ? (
+    <span role="alert" className="max-w-xs text-[12.5px] text-rose">
+      {err}
+    </span>
+  ) : null;
+  if (!mine.length && !account)
+    return (
+      <span className="flex flex-col gap-1 md:items-end">
+        {button}
+        {problem}
+      </span>
+    );
   return (
+    <span className="flex flex-col gap-2 md:items-end">
     <label className="inline-flex items-center gap-2 text-[13px] text-slate">
       Business
       <select
@@ -99,6 +129,9 @@ export function BusinessSwitch() {
         <option value="">Landfall&apos;s own demo</option>
       </select>
     </label>
+    {businessFor(account)?.passkey ? null : button}
+    {problem}
+    </span>
   );
 }
 /** Remounts its children when the network changes, so every live read starts again on the new one. */

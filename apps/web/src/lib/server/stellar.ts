@@ -58,16 +58,20 @@ async function loadAccount(kp: Keypair) {
 }
 
 /** Anyone may make this call: send it from the invoice's sender account. */
-export const invokeAnyone = (key: string, contract: string, method: string, ...args: xdr.ScVal[]) => submit(sender(key), contract, method, args);
+export const invokeAnyone = (key: string, contract: string, method: string, ...args: xdr.ScVal[]) =>
+  submit(sender(key), new Contract(contract).call(method, ...args)).then((r) => r.hash);
 /** This call needs the hosted operator's own signature. */
-export const invokeOperator = (contract: string, method: string, ...args: xdr.ScVal[]) => submit(hostedKeypair(), contract, method, args);
+export const invokeOperator = (contract: string, method: string, ...args: xdr.ScVal[]) =>
+  submit(hostedKeypair(), new Contract(contract).call(method, ...args)).then((r) => r.hash);
+/** Send an operation that carries its own approvals. The sender only pays the fee. */
+export const submitOperation = (key: string, op: xdr.Operation) => submit(sender(key), op);
 
 /** Sign, submit and wait. If another request used the same sequence number first, build the transaction again. */
-async function submit(kp: Keypair, contract: string, method: string, args: xdr.ScVal[]): Promise<string> {
+async function submit(kp: Keypair, op: xdr.Operation): Promise<{ hash: string; value: xdr.ScVal | undefined }> {
   for (let attempt = 0; ; attempt++) {
     const account = await loadAccount(kp);
     const tx = new TransactionBuilder(account, { fee: "1000000", networkPassphrase: NET.passphrase })
-      .addOperation(new Contract(contract).call(method, ...args))
+      .addOperation(op)
       .setTimeout(60)
       .build();
     const ready = await rpc.prepareTransaction(tx); // throws with the contract's error if it would fail
@@ -77,7 +81,7 @@ async function submit(kp: Keypair, contract: string, method: string, args: xdr.S
     for (let i = 0; i < 20 && !lost; i++) {
       await sleep(1000);
       const r = await rpc.getTransaction(sent.hash);
-      if (r.status === "SUCCESS") return sent.hash;
+      if (r.status === "SUCCESS") return { hash: sent.hash, value: r.returnValue };
       if (r.status === "FAILED") throw new Error(`Transaction ${sent.hash} failed on Stellar.`);
       // Not in a ledger, but its sequence number is used: another transaction took its place, for good.
       if (i >= 4 && i % 3 === 1) {

@@ -4,18 +4,19 @@ A guide for AI coding agents and new contributors.
 
 ## Layout
 - `contracts/landfall/`: Soroban contract (Rust, soroban-sdk 30, `hazmat-address` feature for `MuxedAddress`). Entry points in `src/lib.rs`, CCTP parsing in `src/cctp.rs`, types, errors and events in `src/types.rs`, tests in `src/test.rs` with mocks in `src/mocks.rs`.
+- `contracts/landfall-factory/`: opens a separate Landfall contract per business. `contracts/passkey-account/` and `contracts/passkey-factory/`: accounts owned by a WebAuthn passkey (testnet). The factory's tests use `testdata/passkey_account.wasm`; rebuild and copy it after changing the account.
 - `contracts/evm-depot/`: Foundry project. `DepotFactory` plus a CREATE2 `InvoiceDepot` per (invoice, refund address).
 - `services/relayer/`: Node/TypeScript (viem, @stellar/stellar-sdk). `npm run relayer` loops through three jobs: flush deposit addresses, settle CCTP burns, attribute W transfers. One-off scripts: `pay:cctp`, `settle`, `receive:evm`, `flush`, `keygen`.
-- `apps/web/`: Next.js 16 App Router with Cache Components. **Read `apps/web/node_modules/next/dist/docs/` before using Next APIs**; this version differs from older Next.js. Every route must stay static: don't use `useSearchParams` (read the URL in `useEffect`), and don't read `Date.now()` during render.
+- `apps/web/`: Next.js 16 App Router with Cache Components. **Read `apps/web/node_modules/next/dist/docs/` before using Next APIs**; this version differs from older Next.js. Every page must stay static (only `/api` routes are dynamic): don't use `useSearchParams` (read the URL in `useEffect`), and don't read `Date.now()` during render.
 - `docs/`: `EVIDENCE.md` (every on-chain proof), `THREAT-MODEL.md`, `DESIGN-RESEARCH.md`.
 
 ## Commands
 ```bash
-cargo test -p landfall && cargo clippy --all-targets   # must be 0 failures, 0 warnings
+cargo test && cargo clippy --all-targets   # must be 0 failures, 0 warnings
 stellar contract build
 (cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test -vv)   # add --fork-url https://sepolia.base.org for the fork test
 (cd services/relayer && npx tsc --noEmit)
-(cd apps/web && npm run build)                          # all routes must print ○ (Static)
+(cd apps/web && npm run build)                          # all pages must print ○ (Static); only /api is ƒ
 ```
 
 ## Rules that matter

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { openBusiness, type Business } from "@/lib/business";
+import { openBusiness, signInWithPasskey, type Business, type Protection } from "@/lib/business";
 import { NETWORKS } from "@/lib/config";
 import { createInvoice, invoiceLink, rememberWords } from "@/lib/invoice-link";
+import { passkeysWork } from "@/lib/passkey";
 import { settle, tryPay, type Progress, type TryPayment } from "@/lib/progress";
 import { usdc } from "@/lib/stellar";
 import { signAndSend, toStroops } from "@/lib/wallet";
@@ -17,7 +18,7 @@ const KEY = "landfall.try";
 
 type Run = {
   business: Business;
-  openTx: string;
+  openTx?: string;
   what: string;
   amount: string;
   id?: number;
@@ -67,6 +68,8 @@ export function TryFlow() {
   const [name, setName] = useState("");
   const [what, setWhat] = useState("");
   const [amount, setAmount] = useState("0.25");
+  const [protection, setProtection] = useState<Protection>("test-key");
+  const [canPasskey, setCanPasskey] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
   /** What this browser is doing right now. */
   const [busy, setBusy] = useState<"account" | "contract" | "invoice" | "pay" | "refund" | null>(null);
@@ -87,6 +90,7 @@ export function TryFlow() {
   };
 
   useEffect(() => {
+    setCanPasskey(passkeysWork());
     try {
       const r = JSON.parse(localStorage.getItem(KEY) ?? "null") as Run | null;
       if (r?.business?.account) setRun(r);
@@ -114,7 +118,7 @@ export function TryFlow() {
       top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       let r = run;
       if (!r) {
-        const { business, hash } = await openBusiness(name.trim(), setBusy);
+        const { business, hash } = await openBusiness(name.trim(), protection, setBusy);
         r = { business, openTx: hash, what: what.trim(), amount };
         save(r);
       }
@@ -125,6 +129,12 @@ export function TryFlow() {
       save({ ...r, what: what.trim(), amount, id: inv.id, invoiceTx: inv.hash });
     });
   };
+
+  const signIn = () =>
+    attempt(async () => {
+      const business = await signInWithPasskey();
+      save({ business, what: "", amount: "0.25" });
+    });
 
   const pay = () =>
     attempt(async () => {
@@ -232,9 +242,41 @@ export function TryFlow() {
           <p id="try-max" className="mt-2 text-[12.5px] text-slate">
             Up to 0.50, so there is enough test money for everyone.
           </p>
+          {run || !canPasskey ? null : (
+            <fieldset className="mt-6">
+              <legend className="text-[13.5px] font-medium text-ink">Who can open this account?</legend>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                {(
+                  [
+                    ["test-key", "Quick start", "Anyone using this browser. Nothing to set up."],
+                    ["passkey", "Only you", "Uses your fingerprint, face or device PIN. Works on your other devices too."],
+                  ] as const
+                ).map(([k, t, d]) => (
+                  <label
+                    key={k}
+                    className={`cursor-pointer rounded-2xl border p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-navy-700 ${
+                      protection === k ? "border-teal bg-teal/8 ring-1 ring-teal" : "border-line hover:bg-mist"
+                    }`}
+                  >
+                    <input type="radio" name="protection" value={k} checked={protection === k} onChange={() => setProtection(k)} className="sr-only" />
+                    <span className="block text-[14.5px] font-semibold text-ink">{t}</span>
+                    <span className="mt-1 block text-[12.5px] leading-snug text-slate">{d}</span>
+                  </label>
+                ))}
+              </div>
+              {protection === "passkey" ? (
+                <p className="mt-2 text-[12.5px] text-slate">Your device will ask three times: to create the passkey, open the account and approve the invoice.</p>
+              ) : null}
+            </fieldset>
+          )}
           <button className={`${primary} mt-7 w-full sm:w-auto`}>
             Create my invoice <ArrowRight />
           </button>
+          {run || !canPasskey ? null : (
+            <button type="button" onClick={signIn} className="mt-4 block text-[13.5px] font-medium text-navy-700 hover:underline sm:ml-1">
+              Already have an account? Use your fingerprint or face
+            </button>
+          )}
           {problem}
         </form>
         <aside className="h-fit rounded-3xl bg-mist p-6 sm:p-7">
@@ -360,7 +402,7 @@ export function TryFlow() {
         <h2 className="mb-5 text-[15px] font-semibold text-ink">Live, step by step</h2>
         <ol>
           <Step state={st(!!run, busy === "account" || busy === "contract")} title="Your business account">
-            {run ? <Proof href={stellarTx(run.openTx)} /> : busy === "contract" ? "Opening it on Stellar" : "Getting a test account"}
+            {run ? (run.openTx ? <Proof href={stellarTx(run.openTx)} /> : "Already open") : busy === "contract" ? "Opening it on Stellar" : protection === "passkey" ? "Follow your device's prompt" : "Getting a test account"}
           </Step>
           <Step state={st(!!run?.id, busy === "invoice")} title="Your invoice">
             {run?.invoiceTx ? <Proof href={stellarTx(run.invoiceTx)} /> : null}

@@ -1,11 +1,12 @@
 "use client";
 
 /**
- * Signing. A visitor's own wallet (Varial, formerly Freighter) signs, unless the account is a trial business
- * made in this browser on testnet, whose test key signs here.
+ * Signing. A visitor's own wallet (Varial, formerly Freighter) signs, unless the account is a business opened on
+ * this site: then its passkey signs on the device, or its test key signs here.
  */
 import { myBusinesses } from "./business";
 import type { NetworkConfig } from "./config";
+import { callWithPasskey } from "./passkey";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
@@ -63,6 +64,17 @@ export async function signAndSend(
   onStep?: (s: TxStep) => void,
   secret?: string,
 ): Promise<{ hash: string; value: Any }> {
+  const passkey = trialKey(net, (b) => b.owner === source)?.passkey;
+  if (passkey) {
+    onStep?.("building");
+    try {
+      const r = await callWithPasskey(net, passkey, source, contractId, method, args, () => onStep?.("signing"), () => onStep?.("submitting"));
+      onStep?.("done");
+      return r;
+    } catch (e) {
+      throw explain(e);
+    }
+  }
   const [base, rpc] = await Promise.all([import("@stellar/stellar-sdk/base"), import("@stellar/stellar-sdk/rpc")]);
   const server = new rpc.Server(net.rpc);
   onStep?.("building");
@@ -83,6 +95,7 @@ export async function signAndSend(
 
 /** Make sure an account can hold USDC, which Stellar asks each classic account to accept once. */
 export async function acceptUsdc(net: NetworkConfig, account: string): Promise<void> {
+  if (account.startsWith("C")) return; // contract accounts can hold any token already
   const r = await fetch(`${net.horizon}/accounts/${account}`);
   if (!r.ok) throw new Error("This wallet's account isn't open on Stellar yet. It needs a small amount of XLM first.");
   const { balances } = (await r.json()) as { balances: { asset_code?: string; asset_issuer?: string }[] };
