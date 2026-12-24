@@ -26,6 +26,17 @@ export type InvoiceEvent = {
 };
 /** The first topic of each event worth telling a business about. */
 export declare const TOPICS: string[];
+/** The ledger a cursor points to. @param {string} cursor */
+export declare const cursorLedger: (cursor: string) => number;
+/**
+ * The ledgers a Stellar server still has, if that is why it refused. It says the same thing about a place that has expired
+ * and one it hasn't reached yet, so compare with `oldest` before giving up a place.
+ * @param {unknown} e @returns {{ oldest: number, latest: number } | null}
+ */
+export declare function ledgerRange(e: unknown): {
+    oldest: number;
+    latest: number;
+} | null;
 /**
  * `id` is the event's own id on Stellar, so it is the same on every retry, restart and machine.
  * `via` is how it was paid: "direct" (a Stellar wallet), "cctp" (another chain) or "attributed" (the invoice's W address).

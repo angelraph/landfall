@@ -10,6 +10,19 @@
 /** The first topic of each event worth telling a business about. */
 export const TOPICS = ["payment_credited", "surplus_refunded"];
 
+/** The ledger a cursor points to. @param {string} cursor */
+export const cursorLedger = (cursor) => Number(BigInt(cursor.split("-")[0]) >> 32n);
+
+/**
+ * The ledgers a Stellar server still has, if that is why it refused. It says the same thing about a place that has expired
+ * and one it hasn't reached yet, so compare with `oldest` before giving up a place.
+ * @param {unknown} e @returns {{ oldest: number, latest: number } | null}
+ */
+export function ledgerRange(e) {
+  const m = /ledger range: (\d+) - (\d+)/.exec(/** @type {any} */ (e)?.message ?? "");
+  return m && { oldest: Number(m[1]), latest: Number(m[2]) };
+}
+
 /** An enum without data arrives as ["Paid"]. @param {unknown} v */
 const name = (v) => String(Array.isArray(v) ? v[0] : v).toLowerCase();
 

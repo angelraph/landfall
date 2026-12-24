@@ -8,7 +8,7 @@
  */
 import { scValToNative, xdr } from "@stellar/stellar-sdk/base";
 import type { Server } from "@stellar/stellar-sdk/rpc";
-import { TOPICS, invoiceEvent } from "../../../packages/sdk/src/events.js";
+import { TOPICS, cursorLedger, invoiceEvent, ledgerRange } from "../../../packages/sdk/src/events.js";
 import { deliver } from "../../../packages/sdk/src/webhooks.js";
 
 export const WEBHOOK_URL = process.env.WEBHOOK_URL;
@@ -17,8 +17,6 @@ if (WEBHOOK_URL && !SECRET) throw new Error("WEBHOOK_URL is set without WEBHOOK_
 
 type Reader = Pick<Server, "getEvents" | "getLatestLedger">;
 type Options = { contract: string; network: string; cursor: string | null; log: (m: string) => void; save: (cursor: string) => void };
-
-const cursorLedger = (cursor: string) => Number(BigInt(cursor.split("-")[0]) >> 32n);
 
 /** Deliver everything new since `cursor`, in order. Throws, keeping the place, if one can't be delivered. */
 export async function notifyPass(rpc: Reader, { contract, network, cursor, log, save }: Options) {
@@ -31,10 +29,11 @@ export async function notifyPass(rpc: Reader, { contract, network, cursor, log, 
       res = await rpc.getEvents({ cursor, filters, limit: 100 });
     } catch (e) {
       // Only an expired cursor loses our place; a rate limit or outage must not.
-      const oldest = /ledger range: (\d+)/.exec((e as { message?: string })?.message ?? "")?.[1];
-      if (!oldest) throw e;
-      log(`webhooks: saved place has expired; re-reading from ledger ${oldest}`);
-      res = await from(Number(oldest) + 100);
+      const range = ledgerRange(e);
+      if (!range) throw e;
+      if (cursorLedger(cursor) >= range.oldest) return; // this server is behind; ask again next time
+      log(`webhooks: saved place has expired; re-reading from ledger ${range.oldest}`);
+      res = await from(range.oldest + 100);
     }
   } else {
     res = await from((await rpc.getLatestLedger()).sequence - 60);

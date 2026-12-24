@@ -5,7 +5,7 @@
 import { Account, Address, Asset, Contract, Keypair, Operation, StrKey, TransactionBuilder, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { Api, Server } from "@stellar/stellar-sdk/rpc";
 import { NETWORKS, referenceFor } from "./index.js";
-import { TOPICS, invoiceEvent } from "./events.js";
+import { TOPICS, cursorLedger, invoiceEvent, ledgerRange } from "./events.js";
 
 /** @typedef {import("./index.js").Network} Network */
 /** @typedef {import("./events.js").InvoiceEvent} InvoiceEvent */
@@ -176,9 +176,6 @@ export async function withdraw(owner, contract, { to, amount, network = "testnet
   return { tx };
 }
 
-/** @param {string} cursor */
-const cursorLedger = (cursor) => Number(BigInt(cursor.split("-")[0]) >> 32n);
-
 /**
  * One page of what happened on a contract since `cursor`. Without a cursor it starts about five minutes back.
  * Stellar's public servers keep about seven days; an older cursor is refused, and this starts from the oldest they have.
@@ -194,9 +191,10 @@ export async function eventsSince(contract, cursor = null, { network = "testnet"
     try {
       res = await rpc.getEvents({ cursor, filters, limit: 100 });
     } catch (e) {
-      const oldest = /ledger range: (\d+)/.exec(/** @type {any} */ (e)?.message ?? "")?.[1];
-      if (!oldest) throw e; // a rate limit or outage must not lose our place
-      res = await rpc.getEvents({ startLedger: Number(oldest) + 100, filters, limit: 100 });
+      const range = ledgerRange(e);
+      if (!range) throw e; // a rate limit or outage must not lose our place
+      if (cursorLedger(cursor) >= range.oldest) return { events: [], cursor, more: false }; // this server is behind; ask again later
+      res = await rpc.getEvents({ startLedger: range.oldest + 100, filters, limit: 100 });
     }
   } else {
     res = await rpc.getEvents({ startLedger: (await rpc.getLatestLedger()).sequence - 60, filters, limit: 100 });

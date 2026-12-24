@@ -24,7 +24,9 @@ import { createPublicClient, erc20Abi, http, parseAbi, type Hex, type PublicClie
 import { NET, type EvmChain } from "./config.js";
 import { evmClients, stellarInvoke, strkeyToBytes32, waitForAttestation } from "./lib.js";
 import { DEPOT_CHAINS, DEPOT_FACTORY, FACTORY_ABI, ZERO, depotAddress } from "./depot.js";
+import { readForward, reason } from "./transfers.js";
 import { WEBHOOK_URL, notifyPass } from "./webhooks.js";
+import { cursorLedger } from "../../../packages/sdk/src/events.js";
 
 const ONCE = process.argv.includes("--once");
 const POLL_MS = Number(process.env.RELAYER_POLL_MS ?? 10_000);
@@ -75,16 +77,21 @@ type State = {
   /** Last scanned block per EVM chain key, for each job. */
   cctpBlock: Record<string, string>;
   depotBlock: Record<string, string>;
+  /** The next Stellar ledger to read for direct transfers. */
   stellarLedger: number | null;
-  stellarCursor: string | null;
   /** The last contract event the merchant's server accepted. */
   webhookCursor: string | null;
   done: Record<string, string>; // key → outcome
 };
 
 function loadState(): State {
-  const empty: State = { cctpBlock: {}, depotBlock: {}, stellarLedger: null, stellarCursor: null, webhookCursor: null, done: {} };
-  if (existsSync(STATE_FILE)) return { ...empty, ...JSON.parse(readFileSync(STATE_FILE, "utf8")) };
+  const empty: State = { cctpBlock: {}, depotBlock: {}, stellarLedger: null, webhookCursor: null, done: {} };
+  // Versions before 24 December kept a cursor instead of a ledger.
+  const place = (o: { stellarCursor?: string | null; stellarLedger?: number | null }) => (o.stellarCursor ? cursorLedger(o.stellarCursor) : (o.stellarLedger ?? null));
+  if (existsSync(STATE_FILE)) {
+    const { stellarCursor, ...saved } = JSON.parse(readFileSync(STATE_FILE, "utf8"));
+    return { ...empty, ...saved, stellarLedger: place({ stellarCursor, ...saved }) };
+  }
   // Carry over the single-chain testnet state from before multi-chain support.
   const legacy = join(STATE_DIR, "relayer.json");
   if (NET.name === "testnet" && !STATE_TAG && existsSync(legacy)) {
@@ -93,8 +100,7 @@ function loadState(): State {
       ...empty,
       cctpBlock: o.baseBlock ? { "base-sepolia": o.baseBlock } : {},
       depotBlock: o.depotBlock ? { "base-sepolia": o.depotBlock } : {},
-      stellarLedger: o.stellarLedger ?? null,
-      stellarCursor: o.stellarCursor ?? null,
+      stellarLedger: place(o),
       done: o.done ?? {},
     };
   }
@@ -221,7 +227,7 @@ async function flushAll(c: EvmChain, state: State, pending: Map<string, { id: bi
       state.done[`depot:${c.key}:${hash}`] = `flushed #${id}`;
       log(`  flushed (${fast ? "fast" : "standard"}) ${c.explorer}/tx/${hash}`);
     } catch (e) {
-      log(`  flush failed, will retry: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+      log(`  flush failed, will retry: ${reason(e)}`);
       return false;
     }
   }
@@ -279,83 +285,62 @@ const TRANSFER_TOPICS = [
 
 async function wPass(state: State) {
   const filters = [{ type: "contract" as const, contractIds: [NET.stellar.usdcSac], topics: TRANSFER_TOPICS }];
-  let res!: Api.GetEventsResponse;
-  let resumed = false;
-  if (state.stellarCursor) {
-    try {
-      res = await rpc.getEvents({ cursor: state.stellarCursor, filters, limit: 100 });
-      resumed = true;
-    } catch (e) {
-      // RPC keeps about 7 days of events and rejects an older cursor, naming the range it still has.
-      // Only that error drops our place: a rate limit or outage must not, or transfers could be skipped.
-      const why = (e as { message?: string })?.message ?? String(e);
-      const oldest = why.match(/ledger range: (\d+)/)?.[1];
-      if (!oldest) throw new Error(why.split("\n")[0]);
-      log(`w: saved cursor has expired; re-reading everything the RPC still has, from ledger ${oldest}`);
-      state.stellarCursor = null;
-      state.stellarLedger = Number(oldest) + 100; // the window moves while we read
-    }
-  }
-  if (!resumed) {
-    const start = state.stellarLedger ?? (await rpc.getLatestLedger()).sequence - 500;
-    res = await rpc.getEvents({ startLedger: start, filters, limit: 100 });
-  }
-  for (let page = 0; page < 20; page++) {
-    for (const ev of res.events) {
-      const key = `w:${ev.id}`;
-      if (state.done[key]) continue;
-      const data = scValToNative(ev.value);
-      if (typeof data !== "object" || data === null || data.to_muxed_id === undefined) continue; // not a W transfer
-      const invoice = BigInt(data.to_muxed_id);
-      const amount = BigInt(data.amount);
-      const ref = createHash("sha256").update(ev.id).digest("hex");
-      log(`W transfer ${ev.txHash.slice(0, 10)}… · ${Number(amount) / 1e7} USDC → invoice #${invoice}`);
-      // Legacy manual attributions used the raw tx hash as reference; treat either as done.
-      const [byRef, byTx] = await Promise.all([view("is_attributed", bytesVal(ref)), view("is_attributed", bytesVal(ev.txHash))]);
-      if (byRef || byTx) {
-        state.done[key] = "already attributed";
-        log("  already attributed");
-        saveState(state);
-        continue;
-      }
-      try {
-        stellarInvoke(NET.stellar.operator, "attribute", [
-          "--by",
-          NET.stellar.operatorAddress,
-          "--id",
-          invoice.toString(),
-          "--amount",
-          amount.toString(),
-          "--reference",
-          ref,
-        ]);
-        state.done[key] = `attributed to #${invoice}`;
-        log(`  attributed to invoice #${invoice}`);
-      } catch (e) {
-        const why = cliError(e);
-        // #1 unknown invoice, #4 already used, #5 not unassigned: leave it for the Desk's exceptions queue.
-        if (/#1\b|#5\b|#4\b/.test(why)) {
-          state.done[key] = `left unassigned (${why})`;
-          log(`  left unassigned: ${why}`);
-        } else {
-          log(`  will retry: ${why}`);
-          return;
-        }
-      }
+  const from = state.stellarLedger ?? (await rpc.getLatestLedger()).sequence - 500;
+  const credit = async (ev: Api.EventResponse): Promise<boolean> => {
+    const key = `w:${ev.id}`;
+    if (state.done[key]) return true;
+    const data = scValToNative(ev.value);
+    if (typeof data !== "object" || data === null || data.to_muxed_id === undefined) return true; // not a W transfer
+    const invoice = BigInt(data.to_muxed_id);
+    const amount = BigInt(data.amount);
+    const ref = createHash("sha256").update(ev.id).digest("hex");
+    log(`W transfer ${ev.txHash.slice(0, 10)}… · ${Number(amount) / 1e7} USDC → invoice #${invoice}`);
+    // Legacy manual attributions used the raw tx hash as reference; treat either as done.
+    const [byRef, byTx] = await Promise.all([view("is_attributed", bytesVal(ref)), view("is_attributed", bytesVal(ev.txHash))]);
+    if (byRef || byTx) {
+      state.done[key] = "already attributed";
+      log("  already attributed");
       saveState(state);
+      return true;
     }
-    state.stellarCursor = res.cursor;
+    try {
+      stellarInvoke(NET.stellar.operator, "attribute", [
+        "--by",
+        NET.stellar.operatorAddress,
+        "--id",
+        invoice.toString(),
+        "--amount",
+        amount.toString(),
+        "--reference",
+        ref,
+      ]);
+      state.done[key] = `attributed to #${invoice}`;
+      log(`  attributed to invoice #${invoice}`);
+    } catch (e) {
+      const why = cliError(e);
+      // #1 unknown invoice, #4 already used, #5 not unassigned: leave it for the Desk's exceptions queue.
+      if (/#1\b|#5\b|#4\b/.test(why)) {
+        state.done[key] = `left unassigned (${why})`;
+        log(`  left unassigned: ${why}`);
+      } else {
+        log(`  will retry: ${why}`);
+        return false;
+      }
+    }
     saveState(state);
-    const cursorLedger = Number(BigInt(res.cursor.split("-")[0]) >> 32n);
-    if (res.events.length < 100 && cursorLedger >= res.latestLedger) break;
-    res = await rpc.getEvents({ cursor: res.cursor, filters, limit: 100 });
-  }
+    return true;
+  };
+  const save = (ledger: number) => {
+    state.stellarLedger = ledger;
+    saveState(state);
+  };
+  await readForward(rpc, { filters, from, each: credit, save, log });
 }
 
 // ---------- loop ----------
 const state = loadState();
 if (process.env.RELAYER_BASE_FROM && !state.cctpBlock[NET.base.key]) state.cctpBlock[NET.base.key] = String(BigInt(process.env.RELAYER_BASE_FROM) - 1n);
-if (process.env.RELAYER_STELLAR_FROM && !state.stellarCursor) state.stellarLedger = Number(process.env.RELAYER_STELLAR_FROM);
+if (process.env.RELAYER_STELLAR_FROM && state.stellarLedger === null) state.stellarLedger = Number(process.env.RELAYER_STELLAR_FROM);
 const chains = (process.env.RELAYER_CHAINS?.split(",") ?? NET.evm.map((c) => c.key)).map((k) => NET.evm.find((c) => c.key === k)!).filter(Boolean);
 log(
   `Landfall relayer · ${NET.name} · contract ${NET.stellar.landfall} · EVM ${chains.map((c) => c.name).join(", ")}` +
@@ -378,7 +363,7 @@ async function webhooks() {
         },
       });
     } catch (e) {
-      log(`webhooks: will retry: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+      log(`webhooks: will retry: ${reason(e)}`);
     }
     if (!ONCE) await new Promise((r) => setTimeout(r, POLL_MS));
   } while (!ONCE);
@@ -390,7 +375,7 @@ for (;;) {
   try {
     if (DEPOT_FACTORY && chains.some((c) => DEPOT_CHAINS.has(c.key))) ids = await liveInvoiceIds();
   } catch (e) {
-    log(`invoice list error: ${e instanceof Error ? e.message : e}`);
+    log(`invoice list error: ${reason(e)}`);
   }
   const jobs: [string, () => Promise<void>][] = [
     // flush first on each chain, so the resulting burn is settled in the same pass
@@ -404,7 +389,7 @@ for (;;) {
     try {
       await job();
     } catch (e) {
-      log(`${name} pass error: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
+      log(`${name} pass error: ${reason(e)}`);
     }
   }
   if (ONCE) {
