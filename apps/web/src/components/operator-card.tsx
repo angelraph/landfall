@@ -1,0 +1,81 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { activeNetwork as net } from "@/lib/hooks";
+import { readOperator } from "@/lib/stellar";
+import { shortAddr } from "@/lib/strkey";
+import { connectFreighter, invokeWithFreighter, type TxStep } from "@/lib/wallet";
+
+const STEP: Record<TxStep, string> = {
+  building: "Preparing…",
+  signing: "Approve in Freighter…",
+  submitting: "Sending…",
+  confirming: "Confirming…",
+  done: "Done",
+};
+
+/** Lets the owner authorise Landfall's relayer to credit W-address payments and issue refunds. */
+export function OperatorCard({ owner }: { owner: string }) {
+  const [current, setCurrent] = useState<string | null | undefined>(undefined);
+  const [step, setStep] = useState<TxStep | null>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [hash, setHash] = useState<string | null>(null);
+  const wanted = net.operator;
+
+  useEffect(() => {
+    let alive = true;
+    readOperator(net)
+      .then((o) => alive && setCurrent(o))
+      .catch(() => alive && setMsg("Could not read the operator. Reload to try again."));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function authorise() {
+    setMsg(null);
+    try {
+      const addr = await connectFreighter(net);
+      if (addr !== owner) throw new Error(`Switch Freighter to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
+      const h = await invokeWithFreighter(net, addr, net.landfall!, "set_operator", (b) => [new b.Address(wanted).toScVal()], setStep);
+      setHash(h);
+      setCurrent(await readOperator(net));
+      setStep(null);
+    } catch (e) {
+      setStep(null);
+      setMsg(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  const active = current === wanted;
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-[15px] font-semibold text-ink">Automatic crediting</h3>
+        <span className={`rounded-full px-2.5 py-1 text-[12px] ${active ? "bg-teal/12 text-[#067a64]" : "bg-mist text-slate"}`}>
+          {current === undefined ? "Reading…" : active ? "On" : current ? "Other operator" : "Off"}
+        </span>
+      </div>
+      <p className="mt-1 text-[13px] leading-relaxed text-slate">
+        The operator matches payments to invoices and sends refunds. It cannot withdraw, create invoices or change the owner.
+      </p>
+      <p className="mt-3 break-all font-mono text-[11.5px] leading-relaxed text-slate">{wanted}</p>
+      {current !== undefined && !active ? (
+        <button
+          type="button"
+          onClick={authorise}
+          disabled={!!step}
+          className="mt-4 h-10 w-full rounded-full bg-ink px-4 text-[13.5px] font-medium text-white disabled:opacity-60"
+        >
+          {step ? STEP[step] : "Authorise this operator"}
+        </button>
+      ) : null}
+      {hash ? (
+        <a href={`${net.explorer}/tx/${hash}`} target="_blank" rel="noreferrer" className="mt-3 block font-mono text-[12px] text-navy-700 hover:underline">
+          {hash.slice(0, 10)}… ↗
+        </a>
+      ) : null}
+      {msg ? <p className="mt-3 text-[12.5px] text-rose">{msg}</p> : null}
+    </div>
+  );
+}

@@ -10,7 +10,7 @@ Landfall turns an invoice into an on-chain object on Stellar that any chain can 
 
 Overpayments become reserved surplus and can be refunded on Stellar or **burned back to the payer's own chain** through CCTP (`refund_cctp`).
 
-**Live site:** https://landfall-tau.vercel.app · **Testnet contract:** `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
+**Live site:** https://landfall-tau.vercel.app · **Mainnet contract:** `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL` · **Testnet contract:** `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
 
 ## Status (honest)
 
@@ -22,8 +22,8 @@ Overpayments become reserved surplus and can be refunded on Stellar or **burned 
 | Base Sepolia → Stellar CCTP payment, refund back to Base Sepolia | Done on testnet: 12 USDC in, invoice Overpaid, 1.99844 refunded to Base, see [docs/EVIDENCE.md](docs/EVIDENCE.md) |
 | CCTP scripts (`services/relayer`: pay, settle, receive refund, flush, demo) | Done |
 | Automatic relayer: flushes deposit addresses, settles CCTP burns, attributes W transfers, idempotent | Done, proven hands-off on testnet |
-| EVM per-invoice deposit address (`DepotFactory` + CREATE2 `InvoiceDepot`, immutable, ownerless) | Done: 12 Foundry tests + fuzz + Base Sepolia fork test; factory `0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F` on Base Sepolia; plain 3 USDC transfer → invoice #6 settled 23 s later, surplus refunded to Base |
-| Mainnet deployment | After the testnet CCTP proof; unaudited, small amounts only |
+| EVM per-invoice deposit address (`DepotFactory` + CREATE2 `InvoiceDepot`, immutable, ownerless) | Done: Foundry tests + fuzz + fork tests against Circle's real contracts; factory `0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59`, the same address on Base, Base Sepolia and Arbitrum Sepolia. With the first (v1) factory, a plain 3 USDC transfer → invoice #6 settled 23 s later, surplus refunded to Base |
+| Mainnet deployment | Landfall on Stellar and the deposit factory on Base are deployed; no mainnet payment yet. Unaudited, small amounts only |
 
 ## Repository
 

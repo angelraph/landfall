@@ -39,6 +39,10 @@ const st = (hash: string): Check => ({ kind: "tx", chain: "stellar-testnet", has
 const bs = (hash: string): Check => ({ kind: "tx", chain: "base-sepolia", hash });
 
 export const CLAIMS: Claim[] = [
+  // Mainnet
+  { group: "Stellar mainnet", claim: "Landfall contract created on Stellar mainnet", check: { kind: "tx", chain: "stellar-mainnet", hash: "ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e" } },
+  { group: "Stellar mainnet", claim: "Deposit-address factory live on Base mainnet, at the same address as on testnet", check: { kind: "code", chain: "base", address: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59" } },
+
   // Contract
   { group: "Landfall contract", claim: "Deployed on Stellar testnet, wired to Circle CCTP", check: st("05e5fcaf9ad264294d8b947fb64738a1616bf856bd16c89b48429c85c7386011") },
   { group: "Landfall contract", claim: "Invoice #3 paid in full with pay()", check: st("96dfed9702de796430ecd259cdd97bc0f3eb61233dd1df1ef1880aa835aa4e6d") },
@@ -59,7 +63,8 @@ export const CLAIMS: Claim[] = [
   { group: "Cross-chain with Circle CCTP", claim: "Relayer settles a 5 USDC Base burn by itself", check: st("b693e9720328a5a39677453fea83cef0483a74163b589f6089fffe5eb3f884bd") },
 
   // Deposit addresses
-  { group: "Deposit address on any EVM chain", claim: "Same-address factory live on Base Sepolia", check: { kind: "code", chain: "base-sepolia", address: "0x5E73C5A43827aB52E9c7eee46Be4c128F9241c57" } },
+  { group: "Deposit address on any EVM chain", claim: "Same-address factory live on Base Sepolia", check: { kind: "code", chain: "base-sepolia", address: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59" } },
+  { group: "Deposit address on any EVM chain", claim: "The same factory address is live on Arbitrum Sepolia", check: { kind: "code", chain: "arbitrum-sepolia", address: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59" } },
   { group: "Deposit address on any EVM chain", claim: "Payer sends plain USDC to invoice #6's deposit address", check: bs("0xcaac43bc82152c7bbd469b75bc751995ab6feb67a545b995fd59d43d8b9362b0") },
   { group: "Deposit address on any EVM chain", claim: "Relayer flushes it through CCTP two seconds later", check: bs("0x552fa91992664bef6912a33e65ac661da07ffc44315a789a56f69bb83fb9154a") },
   { group: "Deposit address on any EVM chain", claim: "Relayer settles it on Stellar → Overpaid", check: st("f0a966db7738de79ff0684e3205309ab9f4b28e2002d63132a2f0e6bb9738da4") },

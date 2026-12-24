@@ -7,6 +7,7 @@ import { invoiceWAddress, shortAddr } from "@/lib/strkey";
 import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@/lib/wallet";
 import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
+import { OperatorCard } from "./operator-card";
 import { Ticker } from "./live";
 
 function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
@@ -185,6 +186,7 @@ export function Desk() {
 
         <div className="space-y-6">
           {data ? <CreateInvoice owner={data.owner} onDone={() => {}} /> : null}
+          {data ? <OperatorCard owner={data.owner} /> : null}
           <div className="overflow-hidden rounded-3xl border border-line bg-white">
             <div className="border-b border-line px-5 py-4">
               <h2 className="text-[16px] font-semibold text-ink">Activity</h2>

@@ -1,13 +1,23 @@
 {
-  "factory": "0x5E73C5A43827aB52E9c7eee46Be4c128F9241c57",
-  "contract": "LandfallDepotFactory (same address on every chain; deterministic CREATE2 deployer, salt keccak256(\"landfall.depot-factory.v2\"))",
+  "factory": "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
+  "contract": "LandfallDepotFactory (same address on every chain, testnet and mainnet; deterministic CREATE2 deployer, salt keccak256(\"landfall.depot-factory.v3\"))",
   "chains": {
-    "base-sepolia": "0xce40179a40c8b4da921ac6c9605ac0d791c3b9e8dae26176cfbfa86c688b0c89"
+    "base-sepolia": "0xc511873ef35f58a65b9bb329eb4890a4436e4b6c1d1c637ef10e0169f99e1556",
+    "arbitrum-sepolia": "0x40a8e6b20a6df8a08caefb7c7dc3a556e73828d78a175b0ae44db9a1d1d1a831"
   },
-  "previous": {
-    "factory": "0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F",
-    "chains": {
-      "base-sepolia": "0xbb4ed82591078d569054855bda8d380f20d46442ae0a2df83008fec7bb2f9117"
+  "previous": [
+    {
+      "factory": "0x5E73C5A43827aB52E9c7eee46Be4c128F9241c57",
+      "chains": {
+        "base-sepolia": "0xce40179a40c8b4da921ac6c9605ac0d791c3b9e8dae26176cfbfa86c688b0c89",
+        "arbitrum-sepolia": "0x8439757c667527a4c5531c99766026261174226c32b8dfe38ecbcecd44494464"
+      }
+    },
+    {
+      "factory": "0xf92DDF5eD841De3aBf585Eae3fFA692C0b67528F",
+      "chains": {
+        "base-sepolia": "0xbb4ed82591078d569054855bda8d380f20d46442ae0a2df83008fec7bb2f9117"
+      }
     }
-  }
+  ]
 }

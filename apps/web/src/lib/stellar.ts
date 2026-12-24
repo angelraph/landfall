@@ -190,6 +190,14 @@ export async function readInvoice(net: NetworkConfig, invoiceId: number): Promis
   return toInvoice(invoiceId, raw);
 }
 
+/** The delegated operator, or null when the owner has not set one. */
+export async function readOperator(net: NetworkConfig): Promise<string | null> {
+  if (!net.landfall) throw new Error("not deployed on this network");
+  const { call } = await makeReader(net);
+  const op = await call(net.landfall, "operator");
+  return op ? String(op) : null;
+}
+
 /** Recent Landfall contract events (RPC keeps ~7 days on testnet). */
 export async function readEvents(net: NetworkConfig, limit = 25): Promise<ContractEvent[]> {
   if (!net.landfall) return [];

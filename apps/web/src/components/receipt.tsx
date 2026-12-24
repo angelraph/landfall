@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { activeNetwork as net, useQueryParam } from "@/lib/hooks";
+import { activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
 import { readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
 import { ActivityFeed } from "./activity-feed";
@@ -72,7 +72,7 @@ export function Receipt() {
         ) : null}
         <div className="relative mt-8 flex flex-wrap gap-2">
           {inv && (inv.status === "Open" || inv.status === "Partial") ? (
-            <Link href={`/pay?id=${id}`} className="rounded-full bg-ink px-4 py-2 text-[13.5px] font-medium text-white">
+            <Link href={withNetwork(`/pay?id=${id}`)} className="rounded-full bg-ink px-4 py-2 text-[13.5px] font-medium text-white">
               Pay this invoice
             </Link>
           ) : null}

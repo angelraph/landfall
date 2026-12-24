@@ -81,11 +81,11 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
       [
         "Is it live?",
         <>
-          Yes, on Stellar testnet, with real transactions you can check on the{" "}
+          Yes. The contract is deployed on Stellar mainnet and testnet. The full payment and refund flow has been proven on testnet, with real transactions you can check on the{" "}
           <Link href="/network" className="text-navy-700 underline">
             live network page
           </Link>
-          . Mainnet deployment follows the end-to-end testnet CCTP proof.
+          . Mainnet is unaudited: use small amounts.
         </>,
       ],
       [

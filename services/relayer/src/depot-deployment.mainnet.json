@@ -1,0 +1,7 @@
+{
+  "factory": "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
+  "contract": "LandfallDepotFactory (same address on every chain, testnet and mainnet; deterministic CREATE2 deployer, salt keccak256(\"landfall.depot-factory.v3\"))",
+  "chains": {
+    "base": "0x3c9e2fce3f20a5a6492f41c487f3806c1657a278daaafd38a89e57528a26ccf7"
+  }
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./logo";
-import { NETWORKS, REPO_URL } from "@/lib/config";
-import { shortAddr } from "@/lib/strkey";
+import { REPO_URL } from "@/lib/config";
+import { ContractLink, NetworkLabel } from "./network-gate";
 
 const COLS = [
   {
@@ -20,7 +20,7 @@ const COLS = [
       { href: "/developers", label: "Developers" },
       { href: "/network", label: "Live network" },
       { href: "/verify", label: "Verify every claim" },
-      { href: "/receipt?id=1", label: "Sample receipt" },
+      { href: "/receipt?id=1&net=testnet", label: "Sample receipt" },
       { href: REPO_URL, label: "Source on GitHub" },
     ],
   },
@@ -35,7 +35,6 @@ const COLS = [
 ];
 
 export function SiteFooter() {
-  const t = NETWORKS.testnet;
   return (
     <footer className="mt-24 border-t border-line bg-mist/60">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
@@ -45,15 +44,10 @@ export function SiteFooter() {
             <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-slate">
               One invoice, every chain, no memo. Settled, reconciled and refundable on Stellar.
             </p>
-            <a
-              href={`${t.explorer}/contract/${t.landfall}`}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 font-mono text-[12px] text-slate hover:text-ink"
-            >
+            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 font-mono text-[12px] text-slate">
               <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-teal" />
-              Testnet · {shortAddr(t.landfall!, 6, 6)}
-            </a>
+              <NetworkLabel /> · <ContractLink short className="hover:text-ink" />
+            </p>
           </div>
           {COLS.map((c) => (
             <div key={c.title}>

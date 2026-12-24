@@ -6,8 +6,9 @@ import {LandfallDepotFactory, ChainConfig} from "../src/LandfallDepotFactory.sol
 import {IERC20} from "../src/Interfaces.sol";
 
 contract LandfallDepotFactoryTest is Test {
-    bytes32 constant SALT = keccak256("landfall.depot-factory.v2");
+    bytes32 constant SALT = keccak256("landfall.depot-factory.v3");
     bytes32 constant LANDFALL_TESTNET = 0xa96ff2a5665adeeaf864fc62ab5c974a09ccb154a2cd3385a2bb8b66898cdf86;
+    bytes32 constant LANDFALL_MAINNET = 0xe03cf22895377630978192fca8f046acf1901f461305d861be94d2f78eb47aad;
     address constant PAYER = 0xD771555b69D404A3bd119bDFb506E86151da7E00;
 
     function test_configPerChain() public {
@@ -32,7 +33,7 @@ contract LandfallDepotFactoryTest is Test {
     }
 
     function test_sameFactoryAndDepotAddressOnEveryChain() public {
-        uint256[3] memory chains = [uint256(84532), 421614, 11155111];
+        uint256[5] memory chains = [uint256(84532), 421614, 11155111, 8453, 42161];
         address firstFactory;
         address firstDepot;
         address firstDepotNoRefund;
@@ -69,11 +70,20 @@ contract LandfallDepotFactoryTest is Test {
         new LandfallDepotFactory();
     }
 
-    function test_mainnetRefusesUntilLandfallIsConfigured() public {
-        if (ChainConfig.LANDFALL_MAINNET != bytes32(0)) return; // configured: covered by the fork test
+    function test_mainnetConfig() public {
         vm.chainId(8453);
-        vm.expectRevert(abi.encodeWithSelector(ChainConfig.LandfallNotConfigured.selector, 8453));
-        new LandfallDepotFactory();
+        LandfallDepotFactory base = new LandfallDepotFactory();
+        assertEq(address(base.usdc()), 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913);
+        assertEq(address(base.messenger()), 0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d);
+        assertEq(base.localDomain(), 6);
+        assertEq(base.landfall(), LANDFALL_MAINNET);
+
+        vm.chainId(42161);
+        LandfallDepotFactory arb = new LandfallDepotFactory();
+        assertEq(address(arb.usdc()), 0xaf88d065e77c8cC2239327C5EDb3A432268e5831);
+        assertEq(address(arb.messenger()), 0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d);
+        assertEq(arb.localDomain(), 3);
+        assertEq(arb.landfall(), LANDFALL_MAINNET);
     }
 }
 

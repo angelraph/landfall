@@ -25,4 +25,5 @@ stellar contract build
 - Circle IRIS: EVM-source burns are looked up by `0x…` tx hash, Stellar-source burns by the bare hex hash.
 - Base's public RPC caps `eth_getLogs` at 200 blocks.
 - Keys: the Stellar CLI identities live in the CLI config; the EVM test key is in `~/.config/landfall/`. Never commit keys or `.env` files.
+- Mainnet: `LANDFALL_NETWORK=mainnet` for the relayer. The Landfall id is compiled into `ChainConfig`, so changing it changes the factory address on every chain. `LANDFALL_CONTRACT` points the scripts at another deployment, with its own relayer state.
 - Every on-chain action you perform for evidence goes into `docs/EVIDENCE.md`, with the hash.

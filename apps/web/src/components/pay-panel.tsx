@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { activeNetwork as net, useQueryParam } from "@/lib/hooks";
+import { activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
 import { readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
 import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@/lib/wallet";
@@ -199,7 +199,7 @@ export function PayPanel() {
             const n = Number(idInput);
             if (Number.isInteger(n) && n > 0) {
               setId(n);
-              window.history.replaceState(null, "", `/pay?id=${n}`);
+              window.history.replaceState(null, "", withNetwork(`/pay?id=${n}`));
             }
           }}
         >
@@ -258,7 +258,7 @@ export function PayPanel() {
                   {inv.due ? new Date(inv.due * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}
                 </dd>
               </dl>
-              <Link href={`/receipt?id=${inv.id}`} className="mt-5 inline-block text-[13px] font-medium text-navy-700 hover:underline">
+              <Link href={withNetwork(`/receipt?id=${inv.id}`)} className="mt-5 inline-block text-[13px] font-medium text-navy-700 hover:underline">
                 View receipt and on-chain history →
               </Link>
             </>
@@ -476,7 +476,9 @@ export function PayPanel() {
               ) : null}
               {txErr ? <p className="mt-4 text-[13.5px] text-rose">{txErr}</p> : null}
               <p className="mt-6 text-[12.5px] leading-relaxed text-slate">
-                You need testnet USDC and a USDC trustline in Freighter. Circle&apos;s faucet at faucet.circle.com gives free testnet USDC.
+                {net.id === "mainnet"
+                  ? "This pays with real USDC. You need a USDC trustline in Freighter."
+                  : "You need testnet USDC and a USDC trustline in Freighter. Circle's faucet at faucet.circle.com gives free testnet USDC."}
               </p>
             </div>
           ) : null}

@@ -18,6 +18,8 @@ export interface NetworkConfig {
   deployLedger: number;
   /** An existing account used only as the source for read-only simulations. */
   readAccount: string;
+  /** The Landfall relayer's account: the operator an owner can authorise on Desk. */
+  operator: string;
   usdc: string;
   cctp: {
     domain: number;
@@ -45,6 +47,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     landfall: "CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO",
     deployLedger: 6250791,
     readAccount: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
+    operator: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
     usdc: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
     cctp: {
       domain: 27,
@@ -53,10 +56,10 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       forwarder: "CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ",
     },
     depot: {
-      factory: "0x5E73C5A43827aB52E9c7eee46Be4c128F9241c57",
+      factory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
       chains: [
         { name: "Base Sepolia", short: "Base", rpc: "https://sepolia.base.org", usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", explorer: "https://sepolia.basescan.org", live: true },
-        { name: "Arbitrum Sepolia", short: "Arbitrum", rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", explorer: "https://sepolia.arbiscan.io", live: false },
+        { name: "Arbitrum Sepolia", short: "Arbitrum", rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", explorer: "https://sepolia.arbiscan.io", live: true },
         { name: "Ethereum Sepolia", short: "Ethereum", rpc: "https://ethereum-sepolia-rpc.publicnode.com", usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", explorer: "https://sepolia.etherscan.io", live: false },
       ],
     },
@@ -68,9 +71,10 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     rpc: "https://mainnet.sorobanrpc.com",
     passphrase: "Public Global Stellar Network ; September 2015",
     explorer: "https://stellar.expert/explorer/public",
-    landfall: null,
-    deployLedger: 0,
-    readAccount: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
+    landfall: "CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL",
+    deployLedger: 66161909,
+    readAccount: "GDLPQDUFYJJZJCWUOZ3BZWUODD2HVMKLJTFYV2O47UOATNBVQEIVA7GL",
+    operator: "GDLPQDUFYJJZJCWUOZ3BZWUODD2HVMKLJTFYV2O47UOATNBVQEIVA7GL",
     usdc: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
     cctp: {
       domain: 27,
@@ -78,7 +82,13 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       tokenMessengerMinter: "CAE2G5Z77UP7GYPYGFOWFGW7C7J6I4YP2AFGSADRKQY62SYUFLPNFTXL",
       forwarder: "CBZL2IH7F6BIDAA3WBNXYKIXSATJGMSW7K5P5MJ6STX5RXN47TZJDF5T",
     },
-    depot: null,
+    depot: {
+      factory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
+      chains: [
+        { name: "Base", short: "Base", rpc: "https://mainnet.base.org", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", explorer: "https://basescan.org", live: true },
+        { name: "Arbitrum One", short: "Arbitrum", rpc: "https://arb1.arbitrum.io/rpc", usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", explorer: "https://arbiscan.io", live: false },
+      ],
+    },
   },
 };
 
@@ -86,6 +96,9 @@ export const DEFAULT_NETWORK: NetworkId = "testnet";
 
 export const DEPLOY_TX_TESTNET =
   "05e5fcaf9ad264294d8b947fb64738a1616bf856bd16c89b48429c85c7386011";
+
+export const DEPLOY_TX_MAINNET =
+  "ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e";
 
 export const REPO_URL = "https://github.com/angelraph/landfall";
 

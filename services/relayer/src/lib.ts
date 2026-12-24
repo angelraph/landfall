@@ -89,7 +89,8 @@ export function stellarInvoke(source: string, fn: string, args: string[]): strin
   const out = execFileSync(
     "stellar",
     ["contract", "invoke", "--id", NET.stellar.landfall, "--source", source, "--network", NET.name, "--", fn, ...args],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
+    // The CLI bids 100 stroops by default, which mainnet rejects when it is busy. This is a cap (0.001 XLM).
+    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], env: { STELLAR_INCLUSION_FEE: "10000", ...process.env } },
   );
   return out.trim();
 }

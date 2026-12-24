@@ -148,7 +148,7 @@ export default function HowItWorks() {
         <ButtonLink href="/developers">
           Contract reference <ArrowRight />
         </ButtonLink>
-        <ButtonLink href="/pay?id=2" variant="secondary">
+        <ButtonLink href="/pay?id=2&net=testnet" variant="secondary">
           Try it on testnet
         </ButtonLink>
       </Container>

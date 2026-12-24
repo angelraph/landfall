@@ -10,7 +10,7 @@ import {LandfallDepotFactory} from "../src/LandfallDepotFactory.sol";
 /// Re-running on a chain where it already exists is a no-op.
 contract DeployEverywhere is Script {
     address constant CREATE2_DEPLOYER = 0x4e59b44847b379578588920cA78FbF26c0B4956C;
-    bytes32 constant SALT = keccak256("landfall.depot-factory.v2");
+    bytes32 constant SALT = keccak256("landfall.depot-factory.v3");
 
     function predicted() public pure returns (address) {
         bytes32 h = keccak256(type(LandfallDepotFactory).creationCode);

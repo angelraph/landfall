@@ -27,7 +27,9 @@ import { notify } from "./webhooks.js";
 const ONCE = process.argv.includes("--once");
 const POLL_MS = Number(process.env.RELAYER_POLL_MS ?? 10_000);
 const STATE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", ".state");
-const STATE_FILE = join(STATE_DIR, `relayer-${NET.name}.json`);
+/** A LANDFALL_CONTRACT override (such as a rehearsal deployment) keeps its own progress. */
+const STATE_TAG = process.env.LANDFALL_CONTRACT ? `-${process.env.LANDFALL_CONTRACT.slice(0, 8)}` : "";
+const STATE_FILE = join(STATE_DIR, `relayer-${NET.name}${STATE_TAG}.json`);
 const LANDFALL_B32 = strkeyToBytes32(NET.stellar.landfall).toLowerCase();
 /** After a long stop, don't crawl through days of blocks: resume this many blocks back at most. */
 const MAX_CATCHUP = BigInt(process.env.RELAYER_MAX_CATCHUP ?? 20_000);
@@ -57,7 +59,7 @@ function loadState(): State {
   if (existsSync(STATE_FILE)) return { ...empty, ...JSON.parse(readFileSync(STATE_FILE, "utf8")) };
   // Carry over the single-chain testnet state from before multi-chain support.
   const legacy = join(STATE_DIR, "relayer.json");
-  if (NET.name === "testnet" && existsSync(legacy)) {
+  if (NET.name === "testnet" && !STATE_TAG && existsSync(legacy)) {
     const o = JSON.parse(readFileSync(legacy, "utf8"));
     return {
       ...empty,

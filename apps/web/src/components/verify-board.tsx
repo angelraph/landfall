@@ -42,7 +42,7 @@ async function run(check: Check): Promise<{ ok: boolean; detail: string }> {
 function link(check: Check): string | null {
   if (check.kind === "tx") return CHAINS[check.chain].explorerTx + check.hash;
   if (check.kind === "code") return CHAINS[check.chain].explorerAddr + check.address;
-  return `/receipt?id=${check.id}`;
+  return `/receipt?id=${check.id}&net=${check.network}`;
 }
 
 function chainLabel(check: Check): string {

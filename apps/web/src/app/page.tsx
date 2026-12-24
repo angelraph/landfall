@@ -4,6 +4,7 @@ import { LiveStrip } from "@/components/live";
 import { InvoiceTable } from "@/components/invoice-table";
 import { Reveal } from "@/components/reveal";
 import { ArrowRight, ButtonLink, Check, Container, Eyebrow, TwoTone } from "@/components/ui";
+import { ContractLink, NetworkLabel } from "@/components/network-gate";
 import { NETWORKS } from "@/lib/config";
 import { invoiceWAddress, shortAddr } from "@/lib/strkey";
 
@@ -58,7 +59,7 @@ export default function Home() {
                 <ButtonLink href="/desk" variant="teal">
                   Open the live Desk <ArrowRight />
                 </ButtonLink>
-                <ButtonLink href="/pay?id=2" variant="ghost-dark">
+                <ButtonLink href="/pay?id=2&net=testnet" variant="ghost-dark">
                   Pay a testnet invoice
                 </ButtonLink>
               </div>
@@ -81,7 +82,7 @@ export default function Home() {
       <Container className="mt-4">
         <div className="flex flex-col items-start gap-2 rounded-2xl bg-mist px-4 py-3 text-[12.5px] text-slate sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>
-            <strong className="font-medium text-ink">Live on Stellar testnet.</strong> Every number on this site is read from the chain
+            <strong className="font-medium text-ink">Live on Stellar mainnet and testnet.</strong> Every number on this site is read from the chain
             as you watch. The contracts are open source and unaudited.
           </span>
           <Link href="/security" className="shrink-0 font-medium text-navy-700 hover:underline">
@@ -290,7 +291,7 @@ export default function Home() {
                 <TwoTone
                   className="mt-5 max-w-3xl text-[32px] sm:text-[44px]"
                   strong="Watch invoices settle themselves."
-                  muted="This table is the testnet contract, read live."
+                  muted="This table is the contract itself, read live."
                 />
               </div>
               <ButtonLink href="/desk" variant="secondary" className="self-start md:self-auto">
@@ -305,7 +306,7 @@ export default function Home() {
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="ml-3 truncate font-mono text-[11.5px] text-white/40">
-                  landfall · testnet · {shortAddr(t.landfall!, 6, 6)}
+                  landfall · <NetworkLabel lower /> · <ContractLink short />
                 </span>
               </div>
               <div className="rounded-2xl border border-white/8 bg-navy-900">
@@ -420,7 +421,7 @@ export default function Home() {
               Try the full flow on testnet. Open an invoice, pay it from a wallet or another chain, and watch it settle.
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
-              <ButtonLink href="/pay?id=2" variant="teal">
+              <ButtonLink href="/pay?id=2&net=testnet" variant="teal">
                 Pay a testnet invoice <ArrowRight />
               </ButtonLink>
               <ButtonLink href="/developers" variant="ghost-dark">

@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { NetworkProvider, NetworkScope } from "@/components/network-gate";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", display: "swap" });
@@ -38,9 +39,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Skip to content
         </a>
-        <SiteHeader />
-        <main id="main">{children}</main>
-        <SiteFooter />
+        <NetworkProvider>
+          <SiteHeader />
+          <main id="main">
+            <NetworkScope>{children}</NetworkScope>
+          </main>
+          <SiteFooter />
+        </NetworkProvider>
       </body>
     </html>
   );

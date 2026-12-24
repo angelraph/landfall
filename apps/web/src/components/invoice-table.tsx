@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useContract, activeNetwork as net } from "@/lib/hooks";
+import { useContract, activeNetwork as net, withNetwork } from "@/lib/hooks";
 import { usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress, shortAddr } from "@/lib/strkey";
 import { StatusPill } from "./ui";
@@ -18,7 +18,7 @@ function Row({ inv, dark }: { inv: InvoiceView; dark: boolean }) {
   return (
     <tr className={`group border-t ${dark ? "border-white/8 hover:bg-white/[0.03]" : "border-line hover:bg-mist/70"}`}>
       <td className="py-3.5 pl-4 pr-3 sm:pl-5">
-        <Link href={`/receipt?id=${inv.id}`} className={`font-mono text-[12.5px] ${strong} hover:underline`}>
+        <Link href={withNetwork(`/receipt?id=${inv.id}`)} className={`font-mono text-[12.5px] ${strong} hover:underline`}>
           #{String(inv.id).padStart(4, "0")}
         </Link>
       </td>
@@ -40,7 +40,7 @@ function Row({ inv, dark }: { inv: InvoiceView; dark: boolean }) {
       <td className={`hidden px-3 py-3.5 text-[12.5px] lg:table-cell ${muted}`}>{dueLabel(inv.due)}</td>
       <td className="py-3.5 pl-3 pr-4 text-right sm:pr-5">
         <Link
-          href={`/pay?id=${inv.id}`}
+          href={withNetwork(`/pay?id=${inv.id}`)}
           className={`text-[12.5px] font-medium ${dark ? "text-teal" : "text-navy-700"} opacity-80 hover:opacity-100`}
         >
           {inv.status === "Paid" || inv.status === "Void" ? "Receipt" : "Pay"} →

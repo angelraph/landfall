@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEvents, activeNetwork as net } from "@/lib/hooks";
+import { useEvents, activeNetwork as net, withNetwork } from "@/lib/hooks";
 import { eventLabel, usdc, type ContractEvent } from "@/lib/stellar";
 
 function amountOf(e: ContractEvent): string | null {
@@ -59,7 +59,7 @@ export function ActivityFeed({ filterId, limit = 20 }: { filterId?: number; limi
                   <p className="text-[14px] font-medium text-ink">
                     {eventLabel(e.name)}
                     {id && !filterId ? (
-                      <Link href={`/receipt?id=${id}`} className="ml-1.5 font-mono text-[12.5px] font-normal text-navy-700 hover:underline">
+                      <Link href={withNetwork(`/receipt?id=${id}`)} className="ml-1.5 font-mono text-[12.5px] font-normal text-navy-700 hover:underline">
                         #{id.padStart(4, "0")}
                       </Link>
                     ) : null}

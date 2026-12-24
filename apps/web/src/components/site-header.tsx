@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Logo } from "./logo";
+import { NetworkSwitch } from "./network-gate";
 
 export const NAV = [
   { href: "/product", label: "Product" },
@@ -52,7 +53,7 @@ export function SiteHeader() {
               <Link
                 key={n.href}
                 href={n.href}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[14px] transition-colors ${
+                className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[14px] transition-colors ${
                   active ? "bg-mist text-ink" : "text-slate hover:text-ink"
                 }`}
               >
@@ -70,20 +71,22 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 xl:flex">
+          <NetworkSwitch />
           <Link
             href="/desk"
-            className="rounded-full px-4 py-2 text-[14px] font-medium text-ink transition-colors hover:bg-mist"
+            className="whitespace-nowrap rounded-full px-3 py-2 text-[14px] font-medium text-ink transition-colors hover:bg-mist"
           >
-            Open Desk
+            Desk
           </Link>
           <Link
             href="/pay"
-            className="rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-white transition-transform hover:-translate-y-px hover:bg-navy-700"
+            className="whitespace-nowrap rounded-full bg-ink px-4 py-2 text-[14px] font-medium text-white transition-transform hover:-translate-y-px hover:bg-navy-700"
           >
-            Pay an invoice
+            Pay
           </Link>
         </div>
 
+        <NetworkSwitch className="ml-auto mr-3 xl:hidden" />
         <button
           type="button"
           className="relative -mr-2 grid h-10 w-10 place-items-center rounded-full xl:hidden"

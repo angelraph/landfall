@@ -142,7 +142,7 @@ export const TESTNET: Network = {
     passphrase: "Test SDF Network ; September 2015",
     explorer: "https://stellar.expert/explorer/testnet",
     domain: 27,
-    landfall: "CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO",
+    landfall: process.env.LANDFALL_CONTRACT ?? "CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO",
     usdcSac: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
     transmitter: "CBJ6MTCKKZG73PMDZCJMSFRD7DQEMI4FKDH7CGDSV4W6FHCRBCQAVVJY",
     submitter: process.env.LANDFALL_SUBMITTER ?? "landfall-payer",

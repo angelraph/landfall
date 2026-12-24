@@ -75,7 +75,7 @@ export default function NetworkPage() {
                   <td className="px-5 py-4 text-[14px] font-medium text-ink">{name}</td>
                   <td className="px-5 py-4">{a ? <Addr href={`${t.explorer}/contract/${a}`}>{a}</Addr> : <Addr>—</Addr>}</td>
                   <td className="px-5 py-4">
-                    {b ? <Addr href={`${m.explorer}/contract/${b}`}>{b}</Addr> : <Addr>Deploying after the testnet CCTP proof</Addr>}
+                    {b ? <Addr href={`${m.explorer}/contract/${b}`}>{b}</Addr> : <Addr>Not deployed</Addr>}
                   </td>
                 </tr>
               ))}

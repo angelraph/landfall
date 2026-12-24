@@ -9,7 +9,6 @@ import {DepotFactory} from "./DepotFactory.sol";
 ///         All Circle addresses were checked on-chain on 23 Dec 2026.
 library ChainConfig {
     error UnsupportedChain(uint256 chainId);
-    error LandfallNotConfigured(uint256 chainId);
 
     uint32 internal constant STELLAR_DOMAIN = 27;
     /// 2 basis points, in 1/100 bps: the most any flusher may pay Circle for a fast transfer.
@@ -17,8 +16,7 @@ library ChainConfig {
 
     // Landfall on Stellar, as the 32-byte contract id.
     bytes32 internal constant LANDFALL_TESTNET = 0xa96ff2a5665adeeaf864fc62ab5c974a09ccb154a2cd3385a2bb8b66898cdf86;
-    /// Set when the mainnet contract is deployed; until then mainnet chains refuse to deploy.
-    bytes32 internal constant LANDFALL_MAINNET = bytes32(0);
+    bytes32 internal constant LANDFALL_MAINNET = 0xe03cf22895377630978192fca8f046acf1901f461305d861be94d2f78eb47aad;
 
     address internal constant TESTNET_MESSENGER = 0x8FE6B999Dc680CcFDD5Bf7EB0974218be2542DAA;
     address internal constant MAINNET_MESSENGER = 0x28b5a0e9C621a5BadaA536219b3a228C8168cf5d;
@@ -37,7 +35,6 @@ library ChainConfig {
         else if (chainId == 8453) c = Config(IERC20(0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913), ITokenMessengerV2(MAINNET_MESSENGER), 6, LANDFALL_MAINNET); // Base
         else if (chainId == 42161) c = Config(IERC20(0xaf88d065e77c8cC2239327C5EDb3A432268e5831), ITokenMessengerV2(MAINNET_MESSENGER), 3, LANDFALL_MAINNET); // Arbitrum One
         else revert UnsupportedChain(chainId);
-        if (c.landfall == bytes32(0)) revert LandfallNotConfigured(chainId);
     }
 }
 

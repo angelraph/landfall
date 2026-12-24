@@ -12,7 +12,8 @@ const ROADMAP: [string, string, string][] = [
   ["Done", "End-to-end CCTP on testnet", "12 USDC from Base Sepolia settled into an invoice on Stellar, surplus refunded back to Base Sepolia"],
   ["Done", "Automatic relayer", "Settled a Base burn and attributed a W transfer on testnet with no manual step"],
   ["Done", "Per-invoice deposit address on Base", "The payer just sends USDC; the relayer (or anyone) flushes it to Stellar"],
-  ["Next", "Mainnet with a passkey owner", "Small limits, unaudited, every address published"],
+  ["Done", "Contracts on Stellar and Base mainnet", "Unaudited, small amounts only, every address published"],
+  ["Next", "First mainnet payments", "A real USDC invoice paid from Base, with the overpayment refunded"],
 ];
 
 export default function AboutPage() {

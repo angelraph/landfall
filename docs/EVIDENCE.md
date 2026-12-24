@@ -1,6 +1,48 @@
-# On-chain evidence (Stellar testnet)
+# On-chain evidence
 
-Every line can be checked on stellar.expert/explorer/testnet. Nothing is simulated.
+Every line can be checked on an explorer. Nothing is simulated.
+
+## Stellar mainnet and Base mainnet
+
+Unaudited: small amounts only. No payment has been made on mainnet yet; this section records the deployments.
+
+- Landfall: `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL` (stellar.expert/explorer/public), owner `GAJLCQNDXJKUHV3ND6BDARIXC4RLGN62ZPHLW6JVIQZGZIY3DOFNZHCT`
+- Wasm sha256 `5565240c75336e90b51781e06e0abe2bb04106be72a8fbdfa21af873ab694b09`: the output of `stellar contract build` (CLI 30.0.1, Rust 1.96.0) on this repository
+- Deposit-address factory: `0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59`, the same address on mainnet and testnet chains
+
+| When (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 24 Dec | Stellar | Upload the Landfall wasm | `f5a7b1de1728d00103bf1630dc4bf867da7211fe3505b13d15f27b589008a422` |
+| 24 Dec | Stellar | Create Landfall, wired to Circle's mainnet USDC and CCTP v2 contracts | `ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e` |
+| 24 Dec | Base | Deploy LandfallDepotFactory | `0x3c9e2fce3f20a5a6492f41c487f3806c1657a278daaafd38a89e57528a26ccf7` |
+
+### Rehearsal of the exact mainnet build on testnet
+
+The main testnet contract below was built just before a lint auto-fix, so its bytes differ from the published source (wasm `789fcaba…`; identical interface). The mainnet wasm was therefore deployed to testnet as `CALY5ZZCN4QLFLQDSNRZRSD4K54AYAL2PFNU4KGQZFBLLODB4FIRDEEY` and put through the full demo first.
+
+| Chain | What | Tx |
+|---|---|---|
+| Stellar testnet | Create the rehearsal contract | `27990e4dbc4e329251bc87b5b0f3efcf9758884c53b00a75c68904a14d3e1e8a` |
+| Stellar testnet | Invoice #1 created: 1.50 USDC | `0c225ca57f054262b28674b6f7048cea8516baf55436100cfc55a446971af3f3` |
+| Stellar testnet | 0.50 USDC to its W address | `fdf78e8117ec43fa93e516e693c9f186684bd4590bf2d2d7e9c432a346a15fc7` |
+| Stellar testnet | Relayer attributes it → **Partial** | `2faa270597bc200c03a518283b8e26882e7ac4e033c00961ea3ce6a78bde66f5` |
+| Base Sepolia | 1.20 USDC burned with a refund route | `0x0a20b47f325ba3078641110c3ee10bfd7cb75e91232b3c1d9ebab710419e3ba2` |
+| Stellar testnet | `settle_cctp` → **Overpaid**, 0.19984 surplus | `698f18adbc008020abf65a04bcce6d46b647ba629d56302f1be22d9a22245b75` |
+| Stellar testnet | `refund_cctp` | `43de324196253d67120e659150c2e621a36d0f500da6e3107559ee4a658f26f8` |
+| Base Sepolia | Refund minted: 40.297894 → 40.497738 USDC; invoice **Paid** | `0x865784742b6567c02ade66cdbcf035aed9b995b2a4e6e4898ff78145e666f635` |
+
+### One factory address on every chain (testnet)
+
+`LandfallDepotFactory` takes no constructor arguments and is deployed through the deterministic CREATE2 deployer, so each invoice has the same deposit address on every chain.
+
+| Chain | Version | Factory | Tx |
+|---|---|---|---|
+| Base Sepolia | v3 (current) | `0xcFAC1b7A…2CBd59` | `0xc511873ef35f58a65b9bb329eb4890a4436e4b6c1d1c637ef10e0169f99e1556` |
+| Arbitrum Sepolia | v3 (current) | `0xcFAC1b7A…2CBd59` | `0x40a8e6b20a6df8a08caefb7c7dc3a556e73828d78a175b0ae44db9a1d1d1a831` |
+| Base Sepolia | v2 (superseded: no mainnet id) | `0x5E73C5A4…241c57` | `0xce40179a40c8b4da921ac6c9605ac0d791c3b9e8dae26176cfbfa86c688b0c89` |
+| Arbitrum Sepolia | v2 (superseded) | `0x5E73C5A4…241c57` | `0x8439757c667527a4c5531c99766026261174226c32b8dfe38ecbcecd44494464` |
+
+## Stellar testnet: first payments
 
 Contract: `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
 
