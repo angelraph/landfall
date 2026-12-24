@@ -33,8 +33,14 @@ export interface NetworkConfig {
   /**
    * Per-invoice deposit addresses (contracts/evm-depot). The factory has the same address on every chain,
    * so each invoice's deposit address is identical on all of them. `live` = factory deployed there.
+   * `perAccount` = DepotFactoryV4, which serves every business; false = the first factory, which serves only `landfall`.
    */
-  depot: { factory: string; chains: DepotChain[] } | null;
+  depot: { factory: string; chains: DepotChain[]; perAccount: boolean } | null;
+  /**
+   * Lets any business open its own Landfall contract (contracts/landfall-factory). `operator` is the hosted
+   * service that credits payments for it: it can never withdraw, and the owner can remove it.
+   */
+  accounts: { factory: string; operator: string } | null;
 }
 
 export type DepotChain = { name: string; short: string; rpc: string; usdc: string; explorer: string; live: boolean };
@@ -50,7 +56,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     landfall: "CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO",
     deployLedger: 6250791,
     readAccount: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
-    operator: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
+    operator: "GALDTWTV2RR4FMQSB7PBJBP2MBEHPB7NHORKYIMYMFN342OC43JFCUFQ",
     usdc: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
     usdcIssuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
     cctp: {
@@ -60,12 +66,17 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       forwarder: "CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ",
     },
     depot: {
-      factory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
+      factory: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c",
+      perAccount: true,
       chains: [
         { name: "Base Sepolia", short: "Base", rpc: "https://sepolia.base.org", usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", explorer: "https://sepolia.basescan.org", live: true },
         { name: "Arbitrum Sepolia", short: "Arbitrum", rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", explorer: "https://sepolia.arbiscan.io", live: true },
         { name: "Ethereum Sepolia", short: "Ethereum", rpc: "https://ethereum-sepolia-rpc.publicnode.com", usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238", explorer: "https://sepolia.etherscan.io", live: false },
       ],
+    },
+    accounts: {
+      factory: "CAIPV4PN5N5IRYGMV3EP5ADDFBYCLBQ2QB3I3ABXLIXDFPOMRSH4YHWY",
+      operator: "GALDTWTV2RR4FMQSB7PBJBP2MBEHPB7NHORKYIMYMFN342OC43JFCUFQ",
     },
   },
   mainnet: {
@@ -89,11 +100,13 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     },
     depot: {
       factory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
+      perAccount: false,
       chains: [
         { name: "Base", short: "Base", rpc: "https://base-rpc.publicnode.com", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", explorer: "https://basescan.org", live: true },
         { name: "Arbitrum One", short: "Arbitrum", rpc: "https://arb1.arbitrum.io/rpc", usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", explorer: "https://arbiscan.io", live: false },
       ],
     },
+    accounts: null,
   },
 };
 
