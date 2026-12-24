@@ -34,10 +34,16 @@ const LANDFALL_B32 = strkeyToBytes32(NET.stellar.landfall).toLowerCase();
 /** After a long stop, don't crawl through days of blocks: resume this many blocks back at most. */
 const MAX_CATCHUP = BigInt(process.env.RELAYER_MAX_CATCHUP ?? 20_000);
 
-/** Where to start scanning a chain: just after the saved block, but never further back than MAX_CATCHUP. */
+/**
+ * Public RPCs are load-balanced, and a node a few blocks behind can answer "no logs" for blocks it hasn't seen.
+ * Re-reading the last blocks every pass catches those; every job skips work it has already done.
+ */
+const RESCAN = 60n;
+
+/** Where to start scanning a chain: RESCAN blocks before the saved one, but never further back than MAX_CATCHUP. */
 function startBlock(saved: string | undefined, head: bigint, coldBack: bigint, label: string): bigint {
   if (!saved) return head - coldBack;
-  const next = BigInt(saved) + 1n;
+  const next = BigInt(saved) + 1n - RESCAN;
   if (head - next > MAX_CATCHUP) {
     log(`${label}: ${head - next} blocks behind; skipping ahead to the last ${MAX_CATCHUP} (set RELAYER_MAX_CATCHUP to go further)`);
     return head - MAX_CATCHUP;

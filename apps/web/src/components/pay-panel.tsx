@@ -148,7 +148,7 @@ export function PayPanel() {
   const due = inv ? inv.amount - inv.applied : 0n;
   const payable = inv && (inv.status === "Open" || inv.status === "Partial");
   const sep7 = inv
-    ? `web+stellar:pay?destination=${w}&amount=${usdc(due > 0n ? due : 0n, 7).replace(/,/g, "")}&asset_code=USDC&asset_issuer=GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5&network_passphrase=${encodeURIComponent(net.passphrase)}`
+    ? `web+stellar:pay?destination=${w}&amount=${usdc(due > 0n ? due : 0n, 7).replace(/,/g, "")}&asset_code=USDC&asset_issuer=${net.usdcIssuer}&network_passphrase=${encodeURIComponent(net.passphrase)}`
     : "";
 
   async function payWithWallet() {
@@ -179,6 +179,58 @@ export function PayPanel() {
       setTxErr(e instanceof Error ? e.message : String(e));
     }
   }
+
+  /** A plain USDC transfer to the W address: no Landfall call, so the invoice updates once it is attributed. */
+  async function sendToW() {
+    if (!id) return;
+    setTxErr(null);
+    setTxHash(null);
+    try {
+      const from = addr ?? (await connectFreighter(net));
+      setAddr(from);
+      const hash = await invokeWithFreighter(
+        net,
+        from,
+        net.usdc,
+        "transfer",
+        (b) => [new b.Address(from).toScVal(), new b.Address(w).toScVal(), b.nativeToScVal(due, { type: "i128" })],
+        setStep,
+      );
+      setTxHash(hash);
+      for (const s of [8, 20, 40]) setTimeout(() => load(id), s * 1000);
+    } catch (e) {
+      setStep(null);
+      setTxErr(e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  const txStatus = (
+    <>
+      {step ? (
+        <div className="mt-5 flex items-center gap-3 rounded-2xl border border-line p-4 text-[14px] text-ink">
+          {step === "done" ? (
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-teal text-navy-900">
+              <Check className="h-3.5 w-3.5" />
+            </span>
+          ) : (
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-teal" />
+          )}
+          {STEP_LABEL[step]}
+          {txHash ? (
+            <a
+              className="ml-auto font-mono text-[12px] text-navy-700 hover:underline"
+              href={`${net.explorer}/tx/${txHash}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {txHash.slice(0, 10)}… ↗
+            </a>
+          ) : null}
+        </div>
+      ) : null}
+      {txErr ? <p className="mt-4 text-[13.5px] text-rose">{txErr}</p> : null}
+    </>
+  );
 
   let hook = "";
   try {
@@ -323,12 +375,23 @@ export function PayPanel() {
                     <p className="mt-1 text-[14px] font-medium text-ink">None needed</p>
                   </div>
                 </div>
-                <a
-                  href={sep7}
-                  className="mt-5 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-medium text-white hover:bg-navy-700"
-                >
-                  Open in a SEP-7 wallet
-                </a>
+                <div className="mt-5 flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    onClick={sendToW}
+                    disabled={!payable || (!!step && step !== "done")}
+                    className="h-11 rounded-full bg-teal px-5 text-[14px] font-semibold text-navy-900 transition-colors hover:bg-[#3fe3c3] disabled:opacity-60"
+                  >
+                    {payable ? `Send ${usdc(due, 2)} USDC with Freighter` : "Nothing due"}
+                  </button>
+                  <a
+                    href={sep7}
+                    className="inline-flex h-11 items-center rounded-full border border-line px-5 text-[14px] font-medium text-ink hover:bg-mist"
+                  >
+                    Open in a SEP-7 wallet
+                  </a>
+                </div>
+                {txStatus}
                 <p className="mt-4 text-[12.5px] leading-relaxed text-slate">
                   The USDC transfer event carries <code className="font-mono">to_muxed_id</code>, the invoice number. The invoice&apos;s
                   operator reads it and calls <code className="font-mono">attribute</code>, which credits each transfer exactly once (proven on
@@ -452,29 +515,7 @@ export function PayPanel() {
                 </button>
               </div>
               {addr ? <p className="mt-2 font-mono text-[12px] text-slate">From {addr.slice(0, 6)}…{addr.slice(-6)}</p> : null}
-              {step ? (
-                <div className="mt-5 flex items-center gap-3 rounded-2xl border border-line p-4 text-[14px] text-ink">
-                  {step === "done" ? (
-                    <span className="grid h-6 w-6 place-items-center rounded-full bg-teal text-navy-900">
-                      <Check className="h-3.5 w-3.5" />
-                    </span>
-                  ) : (
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-line border-t-teal" />
-                  )}
-                  {STEP_LABEL[step]}
-                  {txHash ? (
-                    <a
-                      className="ml-auto font-mono text-[12px] text-navy-700 hover:underline"
-                      href={`${net.explorer}/tx/${txHash}`}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {txHash.slice(0, 10)}… ↗
-                    </a>
-                  ) : null}
-                </div>
-              ) : null}
-              {txErr ? <p className="mt-4 text-[13.5px] text-rose">{txErr}</p> : null}
+              {txStatus}
               <p className="mt-6 text-[12.5px] leading-relaxed text-slate">
                 {net.id === "mainnet"
                   ? "This pays with real USDC. You need a USDC trustline in Freighter."

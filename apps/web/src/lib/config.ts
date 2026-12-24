@@ -20,7 +20,10 @@ export interface NetworkConfig {
   readAccount: string;
   /** The Landfall relayer's account: the operator an owner can authorise on Desk. */
   operator: string;
+  /** USDC's Stellar Asset Contract. */
   usdc: string;
+  /** Circle's classic issuer account for the same USDC (wallet links need it). */
+  usdcIssuer: string;
   cctp: {
     domain: number;
     messageTransmitter: string;
@@ -49,6 +52,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     readAccount: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
     operator: "GDBPIZC56HO7UHI3JPSGREXGVRADC4RRBWEO7AJ4C2V6VJK2ARYNBXVW",
     usdc: "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+    usdcIssuer: "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5",
     cctp: {
       domain: 27,
       messageTransmitter: "CBJ6MTCKKZG73PMDZCJMSFRD7DQEMI4FKDH7CGDSV4W6FHCRBCQAVVJY",
@@ -76,6 +80,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     readAccount: "GDLPQDUFYJJZJCWUOZ3BZWUODD2HVMKLJTFYV2O47UOATNBVQEIVA7GL",
     operator: "GDLPQDUFYJJZJCWUOZ3BZWUODD2HVMKLJTFYV2O47UOATNBVQEIVA7GL",
     usdc: "CCW67TSZV3SSS2HXMBQ5JFGCKJNXKZM7UQUWUZPUTHXSTZLEO7SJMI75",
+    usdcIssuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
     cctp: {
       domain: 27,
       messageTransmitter: "CACMENFFJPJMSDAJQLX4R7K3SFZIW2LJSE3R2UMLGSWHFHS353FVXAZV",
