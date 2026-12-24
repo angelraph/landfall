@@ -11,6 +11,7 @@ import { connectWallet, signAndSend, toStroops } from "@/lib/wallet";
 import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
 import { OperatorCard } from "./operator-card";
+import { CashOutCard } from "./cash-out-card";
 import { WithdrawCard } from "./withdraw-card";
 import { Ticker } from "./live";
 
@@ -285,6 +286,7 @@ export function Desk() {
           {data ? <CreateInvoice owner={data.owner} /> : null}
           {data ? <SendBack invoices={data.invoices} owner={data.owner} /> : null}
           {data ? <WithdrawCard owner={data.owner} available={data.available} /> : null}
+          {data && net.anchor ? <CashOutCard key={net.landfall} owner={data.owner} available={data.available} /> : null}
           {data ? <OperatorCard owner={data.owner} /> : null}
           <div className="overflow-hidden rounded-3xl border border-line bg-white">
             <div className="border-b border-line px-5 py-4">

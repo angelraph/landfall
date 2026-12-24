@@ -13,7 +13,7 @@ import { ArrowRight, Check } from "./ui";
 
 const net = NETWORKS.testnet;
 /** The demo customer pays invoices up to this much (see api/try-pay). */
-const MAX = 5_000_000n;
+const MAX = 10_000_000n;
 const KEY = "landfall.try";
 
 type Run = {
@@ -114,7 +114,7 @@ export function TryFlow() {
     e.preventDefault();
     void attempt(async () => {
       const value = toStroops(amount);
-      if (value <= 0n || value > MAX) throw new Error("Choose an amount between 0.01 and 0.50 test dollars.");
+      if (value <= 0n || value > MAX) throw new Error("Choose an amount between 0.01 and 1.00 test dollars.");
       top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
       let r = run;
       if (!r) {
@@ -240,7 +240,7 @@ export function TryFlow() {
             />
           </label>
           <p id="try-max" className="mt-2 text-[12.5px] text-slate">
-            Up to 0.50, so there is enough test money for everyone.
+            Up to 1.00, so there is enough test money for everyone.
           </p>
           {run || !canPasskey ? null : (
             <fieldset className="mt-6">

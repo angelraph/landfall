@@ -1,7 +1,8 @@
 /**
- * The part of the kit that needs nothing installed: addresses to pay to, links to share, and the hosted service that
- * moves a payment along. Works in Node and in browsers.
+ * Where software pays an invoice with x402. Testnet today. Any standard x402 client for Stellar can pay it.
+ * @param {string} contract @param {number} id
  */
+export declare const x402Link: (contract: string, id: number) => string;
 export type Network = "testnet" | "mainnet";
 export type Chain = {
     name: string;
@@ -34,6 +35,10 @@ export type NetworkInfo = {
     onlyContract: string | null;
     chains: Chain[];
 };
+/**
+ * The part of the kit that needs nothing installed: addresses to pay to, links to share, and the hosted service that
+ * moves a payment along. Works in Node and in browsers.
+ */
 /** @typedef {"testnet" | "mainnet"} Network */
 /** @typedef {{ name: string, id: number, rpc: string, usdc: string }} Chain */
 /**
@@ -153,7 +158,7 @@ export type Progress = {
  */
 export declare const settle: (contract: string, id: number, refundTo?: string) => Promise<Progress>;
 /**
- * For demos: a test customer pays this invoice (up to 0.50) with real test USDC on Base Sepolia, plus 0.05 extra.
+ * For demos: a test customer pays this invoice (up to 1.00) with real test USDC on Base Sepolia, plus 0.05 extra.
  * @param {string} contract @param {number} id
  * @returns {Promise<{ chain: string, amount: string, from: string, depositAddress: string, tx: string, url: string }>}
  */

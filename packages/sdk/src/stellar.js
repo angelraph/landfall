@@ -67,6 +67,7 @@ async function send(network, owner, contract, method, ...args) {
   const source = await rpc.getAccount(owner.publicKey());
   return submit(network, owner, await rpc.prepareTransaction(build(network, source, contract, method, args)));
 }
+
 /** A new test account with test XLM for fees. Testnet only. */
 export async function createTestOwner() {
   const owner = Keypair.random();
@@ -122,6 +123,26 @@ export async function getInvoice(contract, id, { network = "testnet" } = {}) {
     due: Number(v.due) ? new Date(Number(v.due) * 1000) : null,
     canRefundToChain: Boolean(v.has_refund_route),
   };
+}
+
+/**
+ * What a business holds: `available` to withdraw, `held` for payers who sent too much, `unassigned` not yet matched.
+ * @param {string} contract @param {{ network?: Network }} [options]
+ */
+export async function getBalances(contract, { network = "testnet" } = {}) {
+  const [totals, unassigned] = await Promise.all([read(network, contract, "totals"), read(network, contract, "unassigned")]);
+  return { available: BigInt(totals.available), held: BigInt(totals.held), unassigned: BigInt(unassigned) };
+}
+
+/** The USDC an account holds. 0 if it has never accepted USDC. @param {string} account @param {{ network?: Network }} [options] */
+export async function usdcBalance(account, { network = "testnet" } = {}) {
+  const { passphrase, usdcIssuer } = NETWORKS[network];
+  try {
+    return BigInt(await read(network, new Asset("USDC", usdcIssuer).contractId(passphrase), "balance", addr(account)));
+  } catch (e) {
+    if (/Contract, #13\)/.test(/** @type {any} */ (e)?.message)) return 0n;
+    throw e;
+  }
 }
 
 /**

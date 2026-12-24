@@ -5,8 +5,8 @@ import { depositAddress, readInvoice, sendRetrying, windowFor } from "@/lib/serv
 
 export const maxDuration = 60;
 
-/** The largest invoice the demo customer pays, and what it adds on top so a refund can be shown (0.50 and 0.05 USDC). */
-const MAX_DUE = 500_000n;
+/** The largest invoice the demo customer pays, and what it adds on top so a refund can be shown (1.00 and 0.05 USDC). */
+const MAX_DUE = 1_000_000n;
 const EXTRA = 50_000n;
 /** Demo payments per hour, for everyone together. Counted on-chain, so it holds across servers and restarts. */
 const HOURLY_LIMIT = 40;
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
     const inv = await readInvoice(r.account, r.id);
     if (inv.status !== "Open") return fail(409, "This invoice already has a payment.");
     const due = (inv.amount + 9n) / 10n; // 7 decimals on Stellar, 6 on Base
-    if (due > MAX_DUE) return fail(400, "The demo customer pays invoices of up to 0.50 test dollars.");
+    if (due > MAX_DUE) return fail(400, "The demo customer pays invoices of up to 1.00 test dollars.");
     const value = due + EXTRA;
 
     const { account: customer, wallet } = hostedEvm(c);

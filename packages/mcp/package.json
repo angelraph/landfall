@@ -1,0 +1,19 @@
+{
+  "name": "@landfall/mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lets an AI assistant send invoices, get paid and pay invoices with Landfall. Test money only.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": { "landfall-mcp": "server.js" },
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.js", "demo": "node demo.js", "test": "node --test" },
+  "dependencies": {
+    "@landfall/sdk": "file:../sdk",
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@stellar/stellar-sdk": "^17.4.0",
+    "@x402/core": "~2.35.0",
+    "@x402/stellar": "~2.35.0",
+    "zod": "^4.0.0"
+  }
+}

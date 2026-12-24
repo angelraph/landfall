@@ -271,3 +271,32 @@ Cloned into an empty folder and run with one command and no keys. Business `CBC4
 | Stellar testnet | Extra sent back | `9ecf7991ae69bb80eb42cae6455e7d0850ad95dbefb423f6d1fe72a4dc84cc52` |
 | Base Sepolia | Refund arrives | `0x986b15cca3cf97cdf82ae8d22a3e2c126bf6f09cdb7228e7f7a937a100274fb0` |
 | Stellar testnet | Business withdraws 0.25 USDC | `a99c1c0b27d0e5d0792cf508e67755ce413fcb171a08d2b376cd57dce83697cb` |
+
+## Assistants that send, pay and check invoices, with x402 (24 December, testnet)
+
+`contracts/agent-pay` is at `CDSI7CYC4NXRPDUHRMREKUNUBBXNIHKJ5T7WURAMTFACF4N7VH3YO6CT` (deployed in `e08fea8ee0cb50859c67b0b718dccb5d51d3bb0293e0ed59b6b19ce32c6ce7dc`, code hash `287003763268057c3f10ce79cb07312ca4175294cd84674adedd9b8112b80f32`). It moves an x402 payment and credits the invoice in one transaction.
+
+`npm run demo:agents`: two assistants, each a separate MCP server with its own key. A script makes the calls; no AI model is involved. Studio `CCVDCDDCNBVW3MKYOD2BMW5JQ6QRFTNRWWR4SSSHNOTEA2525ZHW2KDZ`, supplier `CAO75WUMFORGPQOYYRF6YRG6OPQ6UPY6YHGKC3RIAUW3H35JL2NNPRFF`.
+
+| Chain | What | Tx |
+|---|---|---|
+| Stellar testnet | The studio's invoice #1: 0.30 USDC | `c72b8dc929a24125ae505d4ca448d5a65167ed9e6acf9bc393818f283109cffc` |
+| Base Sepolia | A customer sends 0.35 USDC | `0xc20cf0c54312855001edf286065bc5027f0b0c8d0c63e4a9c2335b512a5b2e5c` |
+| Stellar testnet | The studio withdraws 0.30 to its own wallet | `284b27cbbdd471cab362c78e5c0f301f48f948e5d5e185d16915223b90d4700f` |
+| Stellar testnet | The supplier's invoice #1: 0.20 USDC | `8e3e16d267ea18ea80746068ebb3d62f4c503a9219c7f9d390f42df0895b892a` |
+| Stellar testnet | **The studio pays it with x402: transfer and credit in one transaction** | `f51c362cb53fae004c3aae228895e2b38e0b2c432ee1a749e3b0e2c56d0b059a` |
+
+Two payments were refused before anything was signed: one above the maximum given for that payment, one above the daily limit.
+
+`packages/mcp/attack.mjs` against the live endpoint (business `CDVI7ONFHHGM5DHJMWPXMBLAAGNHP5LS4XGHEIL4PLQBGTHXJOM5JCQN`). Refused: too little, a payment to someone else, nonsense, one payment used for a second invoice. Sending a used payment again took nothing more. Of two payments sent at the same moment, one was taken. The payer spent 0.02 USDC and 0.02 USDC was credited. The first version of the contract took both simultaneous payments and held the second as extra; this version refuses it. The accepted payment: `680209038bae56501bf4f75d7c66b9b1075044c359b875e6d2b61ee5352ba2aa`.
+
+## Cash out to a bank through a Stellar anchor (24 December, testnet)
+
+On the live site, in a phone-sized browser, with Stellar's public **test** anchor (`testanchor.stellar.org`) and made-up bank details. No real bank is involved. The sign-in is SEP-10 and the form is SEP-24, the open standards licensed anchors use. In both runs the page was reloaded halfway and carried on.
+
+| Owner | What | Tx |
+|---|---|---|
+| Test key, business `CBUKWTLUCXTMDY3CFKFTJIEHD4TYXU65M56ASHFZL7MBDCO6OJA37LPG` | 1 USDC to the anchor. It reports `completed`: 0.90 USD paid out, 0.10 fee | `c012dea86779d400ed5ea7cf92a0dbd50e7f3a58ac94f8e8a95dbbd7f915c811` |
+| Passkey, business `CDGMQV5EHOZ35EE7ZG4EAZ4TZIDVTMDIZGANXYKBUGJDZRHCN5JPX223` | The same, through a payout account made for it | `87487e85419adb98bdb0a7d99a363a8c2f9d94b8b2367039dd49b95b50afd56d` |
+
+A direct payment from the contract to the anchor (`914aae2b3eb8e7eb59fae6c4fd92fb71f2546dc933a63238103d337b01fc8cde`) arrived, but the test anchor reported an error for it, so the site pays the anchor from an ordinary account.

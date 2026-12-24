@@ -50,7 +50,7 @@ function forget(account: string) {
 }
 
 /** Ask the test network's faucet to open an account. It is sometimes busy, so try a few times. */
-async function fund(address: string) {
+export async function fund(address: string) {
   for (let i = 0; ; i++) {
     try {
       const r = await fetch(`${NETWORKS.testnet.horizon.replace("horizon-testnet", "friendbot")}?addr=${address}`);

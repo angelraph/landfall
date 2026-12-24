@@ -94,7 +94,7 @@ export async function signAndSend(
 }
 
 /** Make sure an account can hold USDC, which Stellar asks each classic account to accept once. */
-export async function acceptUsdc(net: NetworkConfig, account: string): Promise<void> {
+export async function acceptUsdc(net: NetworkConfig, account: string, secret?: string): Promise<void> {
   if (account.startsWith("C")) return; // contract accounts can hold any token already
   const r = await fetch(`${net.horizon}/accounts/${account}`);
   if (!r.ok) throw new Error("This wallet's account isn't open on Stellar yet. It needs a small amount of XLM first.");
@@ -106,23 +106,31 @@ export async function acceptUsdc(net: NetworkConfig, account: string): Promise<v
     .addOperation(base.Operation.changeTrust({ asset: new base.Asset("USDC", net.usdcIssuer) }))
     .setTimeout(120)
     .build();
-  await signAndSubmit(net, account, tx, server);
+  await signAndSubmit(net, account, tx, server, undefined, secret);
 }
 
 async function signAndSubmit(net: NetworkConfig, source: string, tx: Any, server: Any, onStep?: (s: TxStep) => void, secret?: string) {
-  const base = await import("@stellar/stellar-sdk/base");
   onStep?.("signing");
+  return submitSigned(await signTx(net, source, tx, secret), server, onStep);
+}
+
+/** Sign with this account's key if this browser has it, otherwise ask the visitor's wallet. */
+export async function signTx(net: NetworkConfig, source: string, tx: Any, secret?: string): Promise<Any> {
+  const base = await import("@stellar/stellar-sdk/base");
   const key = secret ?? trialKey(net, (b) => b.owner === source)?.secret;
-  let ready: Any = tx;
   if (key) {
     tx.sign(base.Keypair.fromSecret(key));
-  } else {
-    const f = await import("@stellar/freighter-api");
-    const signed = await f.signTransaction(tx.toXDR(), { networkPassphrase: net.passphrase, address: source });
-    if (signed.error) throw new Error(String(signed.error.message ?? signed.error));
-    ready = base.TransactionBuilder.fromXDR(signed.signedTxXdr, net.passphrase);
+    return tx;
   }
+  const f = await import("@stellar/freighter-api");
+  const signed = await f.signTransaction(tx.toXDR(), { networkPassphrase: net.passphrase, address: source });
+  if (signed.error) throw new Error(String(signed.error.message ?? signed.error));
+  return base.TransactionBuilder.fromXDR(signed.signedTxXdr, net.passphrase);
+}
 
+/** Submit a signed transaction and wait for a ledger to take it. */
+export async function submitSigned(ready: Any, server: Any, onStep?: (s: TxStep) => void) {
+  const base = await import("@stellar/stellar-sdk/base");
   onStep?.("submitting");
   const sent: Any = await server.sendTransaction(ready);
   if (sent.status === "ERROR") throw new Error("The network rejected the transaction.");

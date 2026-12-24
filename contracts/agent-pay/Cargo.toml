@@ -1,0 +1,17 @@
+[package]
+name = "agent-pay"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Takes an x402 payment and credits it to its invoice in one transaction"
+license = "Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }

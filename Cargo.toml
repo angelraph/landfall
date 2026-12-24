@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["contracts/landfall", "contracts/landfall-factory", "contracts/passkey-account", "contracts/passkey-factory"]
+members = ["contracts/agent-pay", "contracts/landfall", "contracts/landfall-factory", "contracts/passkey-account", "contracts/passkey-factory"]
 
 [workspace.dependencies]
 soroban-sdk = "30.0.0"

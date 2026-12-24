@@ -42,6 +42,10 @@ export interface NetworkConfig {
    * `passkeys` opens accounts controlled by a fingerprint or face (contracts/passkey-factory).
    */
   accounts: { factory: string; operator: string; passkeys: string } | null;
+  /** Pays an invoice with an x402 payment in one transaction (contracts/agent-pay). */
+  agentPay: string | null;
+  /** The anchor that turns USDC into a bank payment (SEP-24). Stellar's public test anchor: no real bank is behind it. */
+  anchor: string | null;
 }
 
 export type DepotChain = { id: number; name: string; short: string; rpc: string; usdc: string; explorer: string; live: boolean };
@@ -80,6 +84,8 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       operator: "GALDTWTV2RR4FMQSB7PBJBP2MBEHPB7NHORKYIMYMFN342OC43JFCUFQ",
       passkeys: "CDZ5F3P5MQRGIHQVME5ZCIVVZX3WDIU72EHXEBXQI6BHE6KV4AQAGIIR",
     },
+    agentPay: "CDSI7CYC4NXRPDUHRMREKUNUBBXNIHKJ5T7WURAMTFACF4N7VH3YO6CT",
+    anchor: "testanchor.stellar.org",
   },
   mainnet: {
     id: "mainnet",
@@ -109,6 +115,8 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       ],
     },
     accounts: null,
+    agentPay: null,
+    anchor: null,
   },
 };
 

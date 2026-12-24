@@ -51,6 +51,21 @@ export declare function getInvoice(contract: string, id: number, { network }?: {
     canRefundToChain: boolean;
 }>;
 /**
+ * What a business holds: `available` to withdraw, `held` for payers who sent too much, `unassigned` not yet matched.
+ * @param {string} contract @param {{ network?: Network }} [options]
+ */
+export declare function getBalances(contract: string, { network }?: {
+    network?: Network;
+}): Promise<{
+    available: bigint;
+    held: bigint;
+    unassigned: bigint;
+}>;
+/** The USDC an account holds. 0 if it has never accepted USDC. @param {string} account @param {{ network?: Network }} [options] */
+export declare function usdcBalance(account: string, { network }?: {
+    network?: Network;
+}): Promise<bigint>;
+/**
  * Send an overpayment back to the chain it came from.
  * @param {Keypair} owner @param {string} contract @param {number} id @param {{ network?: Network }} [options]
  */

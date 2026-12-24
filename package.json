@@ -5,6 +5,7 @@
   "license": "Apache-2.0",
   "scripts": {
     "demo": "npm --prefix examples/shop install --no-audit --no-fund && npm --prefix examples/shop run demo",
+    "demo:agents": "npm --prefix packages/mcp install --no-audit --no-fund && npm --prefix packages/mcp run demo",
     "shop": "npm --prefix examples/shop install --no-audit --no-fund && npm --prefix examples/shop start"
   }
 }

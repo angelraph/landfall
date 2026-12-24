@@ -5,10 +5,12 @@ A guide for AI coding agents and new contributors.
 ## Layout
 - `contracts/landfall/`: Soroban contract (Rust, soroban-sdk 30, `hazmat-address` feature for `MuxedAddress`). Entry points in `src/lib.rs`, CCTP parsing in `src/cctp.rs`, types, errors and events in `src/types.rs`, tests in `src/test.rs` with mocks in `src/mocks.rs`.
 - `contracts/landfall-factory/`: opens a separate Landfall contract per business. `contracts/passkey-account/` and `contracts/passkey-factory/`: accounts owned by a WebAuthn passkey (testnet). The factory's tests use `testdata/passkey_account.wasm`; rebuild and copy it after changing the account.
+- `contracts/agent-pay/`: pays an invoice with an x402 payment in one transaction. `packages/mcp/` is the MCP server for AI assistants (`npm run demo:agents` at the root; `attack.mjs` tests the live endpoint). The endpoint is `apps/web/src/app/api/x402/`.
 - `contracts/evm-depot/`: Foundry project. `DepotFactory` plus a CREATE2 `InvoiceDepot` per (invoice, refund address).
 - `services/relayer/`: Node/TypeScript (viem, @stellar/stellar-sdk). `npm run relayer` loops through three jobs: flush deposit addresses, settle CCTP burns, attribute W transfers. One-off scripts: `pay:cctp`, `settle`, `receive:evm`, `flush`, `keygen`.
 - `apps/web/`: Next.js 16 App Router with Cache Components. **Read `apps/web/node_modules/next/dist/docs/` before using Next APIs**; this version differs from older Next.js. Every page must stay static (only `/api` routes are dynamic): don't use `useSearchParams` (read the URL in `useEffect`), and don't read `Date.now()` during render.
 - `packages/sdk/`: the developer kit, plain JavaScript with JSDoc types. Run `npm run types` after changing it. The relayer imports its `events.js` and `webhooks.js`. `examples/shop/` uses it (npm copies the kit in, so reinstall after changing it) and holds `demo.js`, run by `npm run demo` at the root.
+- Bank cash-out: `apps/web/src/lib/cashout.ts` (SEP-10 and SEP-24) with Stellar's public test anchor. Testnet only; label it as a test.
 - `docs/`: `EVIDENCE.md` (every on-chain proof), `THREAT-MODEL.md`, `DESIGN-RESEARCH.md`.
 
 ## Commands

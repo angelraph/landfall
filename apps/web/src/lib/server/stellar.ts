@@ -66,6 +66,9 @@ export const invokeOperator = (contract: string, method: string, ...args: xdr.Sc
 /** Send an operation that carries its own approvals. The sender only pays the fee. */
 export const submitOperation = (key: string, op: xdr.Operation) => submit(sender(key), op);
 
+/** An operation approved by the hosted operator, with everyone else's approvals already in it. */
+export const submitAsOperator = (op: xdr.Operation) => submit(hostedKeypair(), op);
+
 /** Sign, submit and wait. If another request used the same sequence number first, build the transaction again. */
 async function submit(kp: Keypair, op: xdr.Operation): Promise<{ hash: string; value: xdr.ScVal | undefined }> {
   for (let attempt = 0; ; attempt++) {
