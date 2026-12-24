@@ -85,7 +85,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     depot: {
       factory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
       chains: [
-        { name: "Base", short: "Base", rpc: "https://mainnet.base.org", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", explorer: "https://basescan.org", live: true },
+        { name: "Base", short: "Base", rpc: "https://base-rpc.publicnode.com", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", explorer: "https://basescan.org", live: true },
         { name: "Arbitrum One", short: "Arbitrum", rpc: "https://arb1.arbitrum.io/rpc", usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", explorer: "https://arbiscan.io", live: false },
       ],
     },

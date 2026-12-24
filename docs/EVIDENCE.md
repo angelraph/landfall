@@ -14,6 +14,8 @@ Unaudited: small amounts only. No payment has been made on mainnet yet; this sec
 |---|---|---|---|
 | 24 Dec | Stellar | Upload the Landfall wasm | `f5a7b1de1728d00103bf1630dc4bf867da7211fe3505b13d15f27b589008a422` |
 | 24 Dec | Stellar | Create Landfall, wired to Circle's mainnet USDC and CCTP v2 contracts | `ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e` |
+| 24 Dec 08:54 | Stellar | Owner signs `set_operator` (relayer may attribute and refund, not withdraw) | `a76f52691e66d6798aaf864d2457a3459f1649bc481c882700e4e68ed99ea3f1` |
+| 24 Dec 08:54 | Stellar | Owner issues invoice #1: 1 USDC | `0f2cae4a805e47b104c92d223756a9c83ccccf66d103513ad87ed092a0dbcf4e` |
 | 24 Dec | Base | Deploy LandfallDepotFactory | `0x3c9e2fce3f20a5a6492f41c487f3806c1657a278daaafd38a89e57528a26ccf7` |
 
 ### Rehearsal of the exact mainnet build on testnet

@@ -111,7 +111,8 @@ const mainnetEvm: EvmChain[] = [
     key: "base",
     name: "Base",
     chain: base,
-    rpc: process.env.BASE_RPC ?? "https://mainnet.base.org",
+    // mainnet.base.org rate-limits eth_getLogs (HTTP 429), so the default is a public node that serves it.
+    rpc: process.env.BASE_RPC ?? "https://base-rpc.publicnode.com",
     explorer: "https://basescan.org",
     domain: 6,
     usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",

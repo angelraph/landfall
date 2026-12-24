@@ -8,6 +8,7 @@ import { connectFreighter, invokeWithFreighter, toStroops, type TxStep } from "@
 import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
 import { OperatorCard } from "./operator-card";
+import { WithdrawCard } from "./withdraw-card";
 import { Ticker } from "./live";
 
 function Stat({ label, value, hint }: { label: string; value: string; hint: string }) {
@@ -186,6 +187,7 @@ export function Desk() {
 
         <div className="space-y-6">
           {data ? <CreateInvoice owner={data.owner} onDone={() => {}} /> : null}
+          {data ? <WithdrawCard owner={data.owner} available={data.available} /> : null}
           {data ? <OperatorCard owner={data.owner} /> : null}
           <div className="overflow-hidden rounded-3xl border border-line bg-white">
             <div className="border-b border-line px-5 py-4">

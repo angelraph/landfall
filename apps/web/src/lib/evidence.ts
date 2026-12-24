@@ -25,7 +25,7 @@ export const CHAINS: Record<Chain, { label: string; explorerTx: string; explorer
     horizon: "https://horizon.stellar.org",
   },
   "base-sepolia": { label: "Base Sepolia", explorerTx: "https://sepolia.basescan.org/tx/", explorerAddr: "https://sepolia.basescan.org/address/", rpc: "https://sepolia.base.org" },
-  base: { label: "Base", explorerTx: "https://basescan.org/tx/", explorerAddr: "https://basescan.org/address/", rpc: "https://mainnet.base.org" },
+  base: { label: "Base", explorerTx: "https://basescan.org/tx/", explorerAddr: "https://basescan.org/address/", rpc: "https://base-rpc.publicnode.com" },
   "arbitrum-sepolia": {
     label: "Arbitrum Sepolia",
     explorerTx: "https://sepolia.arbiscan.io/tx/",
@@ -41,6 +41,8 @@ const bs = (hash: string): Check => ({ kind: "tx", chain: "base-sepolia", hash }
 export const CLAIMS: Claim[] = [
   // Mainnet
   { group: "Stellar mainnet", claim: "Landfall contract created on Stellar mainnet", check: { kind: "tx", chain: "stellar-mainnet", hash: "ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e" } },
+  { group: "Stellar mainnet", claim: "Owner authorises the relayer as operator", check: { kind: "tx", chain: "stellar-mainnet", hash: "a76f52691e66d6798aaf864d2457a3459f1649bc481c882700e4e68ed99ea3f1" } },
+  { group: "Stellar mainnet", claim: "Invoice #1 issued for 1 USDC", check: { kind: "tx", chain: "stellar-mainnet", hash: "0f2cae4a805e47b104c92d223756a9c83ccccf66d103513ad87ed092a0dbcf4e" } },
   { group: "Stellar mainnet", claim: "Deposit-address factory live on Base mainnet, at the same address as on testnet", check: { kind: "code", chain: "base", address: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59" } },
 
   // Contract
