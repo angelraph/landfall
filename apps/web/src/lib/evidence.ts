@@ -39,6 +39,13 @@ const st = (hash: string): Check => ({ kind: "tx", chain: "stellar-testnet", has
 const bs = (hash: string): Check => ({ kind: "tx", chain: "base-sepolia", hash });
 
 export const CLAIMS: Claim[] = [
+  { group: "Mainnet payment, Base to Stellar and back", claim: "Payer sends 1.10 USDC on Base to invoice #1's deposit address", check: { kind: "tx", chain: "base", hash: "0xd5e062ffeedbab17aa236e5532cd28db05cc3793f7686d84c538ea332043e9ab" } },
+  { group: "Mainnet payment, Base to Stellar and back", claim: "Relayer moves it into Circle CCTP", check: { kind: "tx", chain: "base", hash: "0x72655ce31d39104716a8ce911f69ee65a9009efe0bee43cbacb4674ee3f20101" } },
+  { group: "Mainnet payment, Base to Stellar and back", claim: "Settled on Stellar 25 seconds after payment → Overpaid", check: { kind: "tx", chain: "stellar-mainnet", hash: "46c478a591307ab2c427104c8be450dfbc27c40347781f0f3d5ffd4ee061019d" } },
+  { group: "Mainnet payment, Base to Stellar and back", claim: "The 0.099857 USDC overpayment is burned back to Base", check: { kind: "tx", chain: "stellar-mainnet", hash: "4cf9a05e493ee8e9173c4dd376cddea7cbf7fc55709161592e4377058eda8ebd" } },
+  { group: "Mainnet payment, Base to Stellar and back", claim: "Refund arrives in the payer's wallet on Base", check: { kind: "tx", chain: "base", hash: "0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef" } },
+  { group: "Mainnet payment, Base to Stellar and back", claim: "Invoice #1 is Paid on mainnet right now", check: { kind: "invoice", network: "mainnet", id: 1, status: "Paid" } },
+
   // Mainnet
   { group: "Stellar mainnet", claim: "Landfall contract created on Stellar mainnet", check: { kind: "tx", chain: "stellar-mainnet", hash: "ab1bf9582fb446b981b694b0362a7c5fda4fcaf92bedb218b96598800bee087e" } },
   { group: "Stellar mainnet", claim: "Owner authorises the relayer as operator", check: { kind: "tx", chain: "stellar-mainnet", hash: "a76f52691e66d6798aaf864d2457a3459f1649bc481c882700e4e68ed99ea3f1" } },

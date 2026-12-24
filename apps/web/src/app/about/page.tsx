@@ -13,7 +13,7 @@ const ROADMAP: [string, string, string][] = [
   ["Done", "Automatic relayer", "Settled a Base burn and attributed a W transfer on testnet with no manual step"],
   ["Done", "Per-invoice deposit address on Base", "The payer just sends USDC; the relayer (or anyone) flushes it to Stellar"],
   ["Done", "Contracts on Stellar and Base mainnet", "Unaudited, small amounts only, every address published"],
-  ["Next", "First mainnet payments", "A real USDC invoice paid from Base, with the overpayment refunded"],
+  ["Done", "First mainnet payment", "1.10 USDC from Base settled into an invoice on Stellar, with the overpayment refunded to Base"],
 ];
 
 export default function AboutPage() {

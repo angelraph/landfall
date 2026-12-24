@@ -4,7 +4,7 @@ Every line can be checked on an explorer. Nothing is simulated.
 
 ## Stellar mainnet and Base mainnet
 
-Unaudited: small amounts only. No payment has been made on mainnet yet; this section records the deployments.
+Unaudited: small amounts only.
 
 - Landfall: `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL` (stellar.expert/explorer/public), owner `GAJLCQNDXJKUHV3ND6BDARIXC4RLGN62ZPHLW6JVIQZGZIY3DOFNZHCT`
 - Wasm sha256 `5565240c75336e90b51781e06e0abe2bb04106be72a8fbdfa21af873ab694b09`: the output of `stellar contract build` (CLI 30.0.1, Rust 1.96.0) on this repository
@@ -17,6 +17,18 @@ Unaudited: small amounts only. No payment has been made on mainnet yet; this sec
 | 24 Dec 08:54 | Stellar | Owner signs `set_operator` (relayer may attribute and refund, not withdraw) | `a76f52691e66d6798aaf864d2457a3459f1649bc481c882700e4e68ed99ea3f1` |
 | 24 Dec 08:54 | Stellar | Owner issues invoice #1: 1 USDC | `0f2cae4a805e47b104c92d223756a9c83ccccf66d103513ad87ed092a0dbcf4e` |
 | 24 Dec | Base | Deploy LandfallDepotFactory | `0x3c9e2fce3f20a5a6492f41c487f3806c1657a278daaafd38a89e57528a26ccf7` |
+
+### Real USDC, Base → Stellar → Base (invoice #1)
+
+The payer sent 1.10 USDC on Base to invoice #1's deposit address `0x903B8FeE41e124659567692bCD147050bDe0d30C` as an ordinary transfer. The relayer did the next two steps on its own; the refund was started by the operator. From payment to settlement took **25 seconds**.
+
+| 24 Dec (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 09:14:43 | Base | Payer `0x9Ffe8BF12437D30dC0BB321EE9Ad76b488F664FB` sends 1.10 USDC to the deposit address | `0xd5e062ffeedbab17aa236e5532cd28db05cc3793f7686d84c538ea332043e9ab` |
+| 09:14:53 | Base | Relayer flushes it into Circle CCTP | `0x72655ce31d39104716a8ce911f69ee65a9009efe0bee43cbacb4674ee3f20101` |
+| 09:15:08 | Stellar | Relayer calls `settle_cctp`: 1.099857 received (Circle's fast fee was 0.000143), 1.00 applied, 0.099857 surplus → **Overpaid** | `46c478a591307ab2c427104c8be450dfbc27c40347781f0f3d5ffd4ee061019d` |
+| 09:15:38 | Stellar | Operator calls `refund_cctp`: 0.099857 burned to Base; invoice → **Paid** | `4cf9a05e493ee8e9173c4dd376cddea7cbf7fc55709161592e4377058eda8ebd` |
+| 09:16:07 | Base | `receiveMessage` mints the refund: payer balance 0.905204 → 1.005061 USDC | `0x099b1bb78462b2395055703b936f522f809653163fba7e65dd089c229742cbef` |
 
 ### Rehearsal of the exact mainnet build on testnet
 

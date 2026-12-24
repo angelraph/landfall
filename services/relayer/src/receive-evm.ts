@@ -1,6 +1,6 @@
 /**
- * Complete a Stellar → Base Sepolia CCTP refund: fetch the attestation for the Stellar burn
- * and call MessageTransmitterV2.receiveMessage on Base Sepolia (anyone may call it).
+ * Complete a Stellar → EVM CCTP refund: fetch the attestation for the Stellar burn
+ * and call MessageTransmitterV2.receiveMessage on that chain (anyone may call it).
  * Usage: npm run receive:evm -- <stellarTxHash>
  */
 import { erc20Abi, parseAbi, type Hex } from "viem";
@@ -29,4 +29,4 @@ const hash = await wallet.writeContract({
 const rc = await pub.waitForTransactionReceipt({ hash });
 const after = await pub.readContract({ address: usdc, abi: erc20Abi, functionName: "balanceOf", args: [account.address] });
 console.log(`receiveMessage ${rc.status}: ${EVM.explorer}/tx/${hash}`);
-console.log(`USDC on Base Sepolia: ${Number(before) / 1e6} → ${Number(after) / 1e6}`);
+console.log(`Relayer key's own USDC on ${EVM.name}: ${Number(before) / 1e6} → ${Number(after) / 1e6} (a refund goes to the payer, not here)`);
