@@ -36,6 +36,25 @@ jobs:
           name: contracts
           path: target/wasm32v1-none/release/*.wasm
 
+  mainnet:
+    name: Source matches the mainnet contract
+    # Built on Windows, as the deployed one was. On Linux and macOS the compiler puts the same functions in another order.
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.96.0 --profile minimal --target wasm32v1-none && rustup default 1.96.0
+      - uses: stellar/stellar-cli@v30.0.1
+      - run: stellar contract build --package landfall
+      - name: Compare with the contract on Stellar mainnet
+        run: |
+          stellar contract fetch --id CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL --out-file mainnet.wasm \
+            --rpc-url https://mainnet.sorobanrpc.com --network-passphrase "Public Global Stellar Network ; September 2015"
+          sha256sum mainnet.wasm target/wasm32v1-none/release/landfall.wasm
+          cmp mainnet.wasm target/wasm32v1-none/release/landfall.wasm && echo "Identical, byte for byte"
+
   evm:
     name: EVM contracts
     runs-on: ubuntu-latest
