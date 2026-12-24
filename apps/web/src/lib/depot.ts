@@ -1,4 +1,5 @@
-import type { DepotChain } from "./config";
+import { contractBytes32 } from "./cctp";
+import type { DepotChain, NetworkConfig } from "./config";
 
 async function ethCall(rpc: string, to: string, data: string): Promise<string> {
   const r = await fetch(rpc, {
@@ -16,13 +17,16 @@ const ZERO = "0x0000000000000000000000000000000000000000";
 
 export const isEvmAddress = (a: string) => /^0x[0-9a-fA-F]{40}$/.test(a);
 
-/** DepotFactory.depotAddress(invoiceId, refundTo), read live from the factory on one chain. */
-export async function depotAddress(chain: DepotChain, factory: string, invoiceId: number, refundTo?: string): Promise<string> {
-  const to = refundTo && isEvmAddress(refundTo) ? refundTo : ZERO;
-  const out = await ethCall(chain.rpc, factory, "0x8226e187" + word(invoiceId.toString(16)) + word(to));
-  return "0x" + out.slice(-40);
+/**
+ * An invoice's deposit address, read live from the factory on one chain. DepotFactoryV4 serves every business, so it
+ * also takes the business's Landfall contract; the first factory serves one contract only.
+ */
+export async function depotAddress(net: NetworkConfig, chain: DepotChain, invoiceId: number, refundTo?: string): Promise<string> {
+  const depot = net.depot!;
+  const args = word(invoiceId.toString(16)) + word(refundTo && isEvmAddress(refundTo) ? refundTo : ZERO);
+  const data = depot.perAccount ? "0xe270170b" + word(contractBytes32(net.landfall!)) + args : "0x8226e187" + args;
+  return "0x" + (await ethCall(chain.rpc, depot.factory, data)).slice(-40);
 }
-
 /** USDC waiting at an address on one chain (6 decimals). */
 export async function evmUsdcBalance(chain: DepotChain, owner: string): Promise<bigint> {
   return BigInt(await ethCall(chain.rpc, chain.usdc, "0x70a08231" + word(owner)));

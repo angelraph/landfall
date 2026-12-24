@@ -33,11 +33,12 @@ export async function POST(req: Request) {
     const pub = reader(c);
     const to = await depositAddress(c, r.account, r.id, customer.address);
     const head = await pub.getBlockNumber();
-    const [balance, sent] = await Promise.all([
+    const [balance, sent, toThis] = await Promise.all([
       pub.readContract({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf", args: [customer.address] }),
       pub.getLogs({ address: c.usdc, event: TRANSFER, args: { from: customer.address }, fromBlock: head - BLOCKS_PER_HOUR, toBlock: head }),
+      pub.getLogs({ address: c.usdc, event: TRANSFER, args: { from: customer.address, to }, fromBlock: head - c.lookback, toBlock: head }),
     ]);
-    if (sent.some((l) => l.args.to?.toLowerCase() === to.toLowerCase())) return fail(409, "The demo customer has already paid this invoice.");
+    if (toThis.length) return fail(409, "The demo customer has already paid this invoice.");
     if (sent.length >= HOURLY_LIMIT) return fail(429, "Many people are trying this right now. Please come back in a few minutes.");
     if (balance < value) return fail(503, "The demo customer has run out of test dollars. You can still pay this invoice yourself with test USDC.");
 

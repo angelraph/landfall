@@ -1,0 +1,16 @@
+# Finishes testnet payments and refunds whose page was closed. GitHub may start scheduled runs late;
+# an open pay page doesn't wait for this.
+name: Sweep payments
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency: sweep
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the site to finish what is waiting
+        run: curl --fail-with-body --silent --show-error --max-time 70 --retry 1 -X POST https://landfall-tau.vercel.app/api/sweep

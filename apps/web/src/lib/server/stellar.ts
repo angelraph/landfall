@@ -37,9 +37,9 @@ export function hostedKeypair() {
 }
 
 /**
- * Stellar accepts one transaction per account per ledger from us in practice, so work that needs no authority is sent
- * from a set of sender accounts derived from the hosted key. One invoice always uses the same sender: two tabs
- * working on it build the same transaction instead of competing.
+ * Transactions from one Stellar account queue behind each other, so calls that need no authority are spread over a set
+ * of sender accounts derived from the hosted key. An invoice always uses the same sender, so two tabs settling the
+ * same payment meet on one sequence number instead of both paying to try.
  */
 const SENDERS = 12;
 function sender(key: string): Keypair {

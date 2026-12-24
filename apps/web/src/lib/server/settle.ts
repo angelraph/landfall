@@ -57,7 +57,7 @@ async function fastFeeBps(c: SourceChain): Promise<number> {
 
 type Attested = { message: Hex; attestation: Hex };
 /** Circle's signed message for a burn, or null while it is not signed yet. */
-async function attestation(domain: number, tx: string): Promise<Attested | null> {
+export async function attestation(domain: number, tx: string): Promise<Attested | null> {
   const r = await fetch(`${IRIS}/v2/messages/${domain}?transactionHash=${tx}`, { signal: AbortSignal.timeout(8_000) });
   if (!r.ok) return null;
   const j = (await r.json()) as { messages?: { message: Hex; attestation: Hex | "PENDING"; status: string }[] };
@@ -65,7 +65,7 @@ async function attestation(domain: number, tx: string): Promise<Attested | null>
   return m && m.status === "complete" && m.attestation && m.attestation !== "PENDING" ? { message: m.message, attestation: m.attestation } : null;
 }
 /** The nonce is bytes 12..44 of a CCTP v2 message. */
-const nonceOf = (message: Hex) => message.slice(2 + 24, 2 + 88);
+export const nonceOf = (message: Hex) => message.slice(2 + 24, 2 + 88);
 
 /** Requests for different invoices share one EVM key, so a send can lose the race for a nonce. Take the next one. */
 export async function sendRetrying(send: () => Promise<Hex>): Promise<Hex> {
@@ -99,7 +99,13 @@ async function flush(c: SourceChain, account: string, id: number, refundTo: Hex)
     functionName: "flush",
     args: [contractBytes32(account), BigInt(id), refundTo, fast ? fee : 0n, fast ? 1000 : 2000],
   } as const;
-  await pub.simulateContract({ ...call, account: signer }); // don't pay for a call another request already made
+  try {
+    await pub.simulateContract({ ...call, account: signer }); // don't pay for a call another request already made
+  } catch (e) {
+    const left = await pub.readContract({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf", args: [depot] });
+    if (left < MIN_DEPOSIT) return; // it did, a moment ago
+    throw e;
+  }
   const hash = await sendRetrying(() => wallet.writeContract(call));
   await pub.waitForTransactionReceipt({ hash, timeout: 25_000 });
 }
@@ -137,9 +143,9 @@ async function settleMoves(c: SourceChain, account: string, id: number, waiting:
 
 const cursorLedger = (cursor: string) => Number(BigInt(cursor.split("-")[0]) >> 32n);
 
-/** Recent events matching `topics` on one contract, oldest first. */
-async function recentEvents(contract: string, topics: string[]) {
-  const filters = [{ type: "contract" as const, contractIds: [contract], topics: [topics] }];
+/** Recent events matching `topics`, on one contract or on any, oldest first. */
+export async function recentEvents(contract: string | null, topics: string[]) {
+  const filters = [{ type: "contract" as const, ...(contract ? { contractIds: [contract] } : {}), topics: [topics] }];
   const latest = (await rpc.getLatestLedger()).sequence;
   let res = await rpc.getEvents({ startLedger: Math.max(1, latest - LEDGER_LOOKBACK), filters, limit: 100 });
   const out = [...res.events];
@@ -150,7 +156,7 @@ async function recentEvents(contract: string, topics: string[]) {
   }
   return out;
 }
-const symbol = (s: string) => xdr.ScVal.scvSymbol(s).toXDR("base64");
+export const symbol = (s: string) => xdr.ScVal.scvSymbol(s).toXDR("base64");
 
 /** Direct Stellar transfers to this invoice's own address, credited once each. */
 async function creditTransfers(account: string, id: number, waiting: string[]) {

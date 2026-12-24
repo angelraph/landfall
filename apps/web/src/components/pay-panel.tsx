@@ -95,7 +95,7 @@ export function PayPanel() {
     setDepotErr(null);
     if (refundTo && !isEvmAddress(refundTo) || chains.length === 0) return;
     // The factory has one address everywhere, so any live chain gives the deposit address for all of them.
-    depotAddress(chains[0], d.factory, id, refundTo)
+    depotAddress(net, chains[0], id, refundTo)
       .then(async (a) => {
         if (!live) return;
         setDepot(a);
