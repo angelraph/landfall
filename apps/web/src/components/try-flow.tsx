@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { openBusiness, signInWithPasskey, type Business, type Protection } from "@/lib/business";
 import { NETWORKS } from "@/lib/config";
-import { createInvoice, invoiceLink, rememberWords } from "@/lib/invoice-link";
+import { createInvoice, invoiceLink, privateWords, rememberWords, type Words } from "@/lib/invoice-link";
 import { passkeysWork } from "@/lib/passkey";
 import { settle, tryPay, type Progress, type TryPayment } from "@/lib/progress";
 import { usdc } from "@/lib/stellar";
@@ -20,6 +20,7 @@ type Run = {
   business: Business;
   openTx?: string;
   what: string;
+  words?: Words;
   amount: string;
   id?: number;
   invoiceTx?: string;
@@ -123,10 +124,10 @@ export function TryFlow() {
         save(r);
       }
       setBusy("invoice");
-      const words = { from: r.business.name, what: what.trim() };
+      const words = privateWords(r.business.name, what);
       const inv = await createInvoice(net, r.business.owner, r.business.account, value, 0, words);
       rememberWords(r.business.account, inv.id, words);
-      save({ ...r, what: what.trim(), amount, id: inv.id, invoiceTx: inv.hash });
+      save({ ...r, what: what.trim(), words, amount, id: inv.id, invoiceTx: inv.hash });
     });
   };
 
@@ -200,7 +201,7 @@ export function TryFlow() {
     setError(null);
   };
 
-  const link = run?.id ? invoiceLink("/pay", net, run.business.account, run.id, { from: run.business.name, what: run.what }) : "";
+  const link = run?.id ? invoiceLink("/pay", net, run.business.account, run.id, run.words ?? { from: run.business.name, what: run.what }) : "";
   const surplus = progress ? BigInt(progress.surplus) : 0n;
   const problem = error ? (
     <p role="alert" className="mt-5 rounded-2xl bg-rose/10 px-4 py-3 text-[14px] text-[#a52c40]">
@@ -378,7 +379,7 @@ export function TryFlow() {
               </div>
             ) : null}
             <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-[14.5px] font-medium">
-              <Link href={invoiceLink("/receipt", net, run.business.account, run.id, { from: run.business.name, what: run.what })} className="text-navy-700 hover:underline">
+              <Link href={invoiceLink("/receipt", net, run.business.account, run.id, run.words ?? { from: run.business.name, what: run.what })} className="text-navy-700 hover:underline">
                 Open the receipt →
               </Link>
               <Link href={invoiceLink("/desk", net, run.business.account)} className="text-navy-700 hover:underline">

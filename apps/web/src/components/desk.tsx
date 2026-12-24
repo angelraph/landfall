@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { businessFor } from "@/lib/business";
 import { activeAccount, activeNetwork as net, refreshContract, useContract } from "@/lib/hooks";
-import { createInvoice, invoiceLink, rememberWords } from "@/lib/invoice-link";
+import { createInvoice, invoiceLink, privateWords, rememberWords } from "@/lib/invoice-link";
 import { settle } from "@/lib/progress";
 import { readOperator, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress, shortAddr } from "@/lib/strkey";
@@ -47,7 +47,7 @@ function CreateInvoice({ owner }: { owner: string }) {
       if (value <= 0n) throw new Error("Enter an amount above zero.");
       const signer = await connectWallet(net);
       if (signer !== owner) throw new Error(`Only this business's owner can create invoices. Switch your wallet to ${shortAddr(owner, 5, 5)}.`);
-      const words = { from: from.trim(), what: what.trim() };
+      const words = privateWords(from, what);
       // A due date means the end of that day where the business is.
       const dueAt = due ? Math.floor(new Date(`${due}T23:59:59`).getTime() / 1000) : 0;
       const { id, hash } = await createInvoice(net, owner, net.landfall!, value, dueAt, words);

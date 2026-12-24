@@ -2,15 +2,18 @@
 
 /**
  * Invoice links. What the invoice is for travels in the part of the link after #, which browsers never send to a
- * server; the chain stores only its SHA-256. A reader can therefore check that the words match the invoice.
+ * server; the chain stores only a SHA-256 of it, so a reader can check that the words match the invoice. A random key
+ * goes into the link and the hash too. Without it, anyone could guess common words and compare hashes.
  */
 import { useEffect, useState } from "react";
 import type { NetworkConfig } from "./config";
 import { signAndSend, type TxStep } from "./wallet";
 
-export type Words = { from: string; what: string };
+export type Words = { from: string; what: string; key?: string };
 
-const text = (w: Words) => `${w.from.trim()}\n${w.what.trim()}`;
+const text = (w: Words) => `${w.from.trim()}\n${w.what.trim()}${w.key ? `\n${w.key}` : ""}`;
+/** Words nobody can confirm by guessing: 128 random bits that only the link carries. */
+export const privateWords = (from: string, what: string): Words => ({ from: from.trim(), what: what.trim(), key: hex(crypto.getRandomValues(new Uint8Array(16))) });
 
 async function sha256(s: string): Promise<Uint8Array> {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
@@ -23,7 +26,7 @@ export function invoiceLink(page: "/pay" | "/receipt" | "/desk", net: NetworkCon
   if (account) q.set("m", account);
   if (id) q.set("id", String(id));
   q.set("net", net.id);
-  const h = words ? `#${new URLSearchParams({ from: words.from.trim(), for: words.what.trim() })}` : "";
+  const h = words ? `#${new URLSearchParams({ from: words.from.trim(), for: words.what.trim(), ...(words.key ? { k: words.key } : {}) })}` : "";
   return `${page}?${q}${h}`;
 }
 
@@ -74,7 +77,9 @@ export function useVerifiedWords(reference: string | undefined): Words | null {
     setWords(null);
     if (!reference) return;
     const p = new URLSearchParams(window.location.hash.slice(1));
-    const w = { from: (p.get("from") ?? "").slice(0, 200), what: (p.get("for") ?? "").slice(0, 400) };
+    const w: Words = { from: (p.get("from") ?? "").slice(0, 200), what: (p.get("for") ?? "").slice(0, 400) };
+    const key = p.get("k");
+    if (key) w.key = key.slice(0, 64);
     if (!w.from && !w.what) return;
     let alive = true;
     sha256(text(w)).then((h) => alive && hex(h) === reference && setWords(w));

@@ -24,11 +24,11 @@ const OPEN = `import { createTestOwner, openBusiness } from "@landfall/sdk/stell
 const owner = await createTestOwner();        // a funded test account; keep owner.secret() on your server
 const { contract } = await openBusiness(owner);`;
 
-const INVOICE = `import { amountToSend, payOptions, toUnits } from "@landfall/sdk";
+const INVOICE = `import { amountToSend, payOptions, privateWords, toUnits } from "@landfall/sdk";
 import { createInvoice } from "@landfall/sdk/stellar";
 
 const amount = toUnits("25.00");
-const words = { from: "Your Shop", what: "Order 1042: speckled mug" };
+const words = privateWords({ from: "Your Shop", what: "Order 1042: speckled mug" });
 const { id } = await createInvoice(owner, contract, { amount, words });
 
 const pay = await payOptions(contract, id, { words });
@@ -175,7 +175,7 @@ export default function IntegratePage() {
           <Step n={3}>
             <p>
               Show the customer the link, or put the addresses on your own page. Whichever way they pay, the money lands on that invoice. The
-              words stay in the link: the chain stores only their fingerprint.
+              words stay in the link. The chain stores only a fingerprint, made with a random key so nobody can guess them.
             </p>
             <CodeBlock title="checkout.js">{INVOICE}</CodeBlock>
           </Step>

@@ -11,7 +11,7 @@ import { randomBytes, randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { Keypair } from "@stellar/stellar-sdk";
-import { amountToSend, demoCustomerPays, fromUnits, payOptions, referenceFor, settle, toUnits } from "@landfall/sdk";
+import { amountToSend, demoCustomerPays, fromUnits, payOptions, privateWords, referenceFor, settle, toUnits } from "@landfall/sdk";
 import { createInvoice, createTestOwner, getInvoice, openBusiness, watch } from "@landfall/sdk/stellar";
 import { deliver, verifyWebhook } from "@landfall/sdk/webhooks";
 import { homePage, orderPage } from "./pages.js";
@@ -44,7 +44,7 @@ const owner = Keypair.fromSecret(shop.ownerSecret);
 
 async function buy(product) {
   const id = randomUUID().slice(0, 8);
-  const words = { from: "Kiln & Clay", what: `Order ${id}: ${product.name}` };
+  const words = privateWords({ from: "Kiln & Clay", what: `Order ${id}: ${product.name}` });
   const { id: invoice, tx } = await createInvoice(owner, shop.contract, { amount: toUnits(product.price), words });
   const pay = await payOptions(shop.contract, invoice, { words });
   const toSend = amountToSend(toUnits(product.price));

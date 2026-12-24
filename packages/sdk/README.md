@@ -9,13 +9,13 @@ Invoices for your shop or app that can be paid from Stellar, Base or Arbitrum. P
 | `@landfall/sdk/webhooks` | Sign, send and verify notifications | Node |
 
 ```js
-import { payOptions, toUnits } from "@landfall/sdk";
+import { payOptions, privateWords, toUnits } from "@landfall/sdk";
 import { createInvoice, createTestOwner, getInvoice, openBusiness, watch } from "@landfall/sdk/stellar";
 
 const owner = await createTestOwner();
 const { contract } = await openBusiness(owner);
 
-const words = { from: "Your Shop", what: "Order 1042: speckled mug" };
+const words = privateWords({ from: "Your Shop", what: "Order 1042: speckled mug" }); // keep these: the chain stores only their fingerprint
 const { id } = await createInvoice(owner, contract, { amount: toUnits("0.25"), words });
 console.log((await payOptions(contract, id, { words })).link);
 

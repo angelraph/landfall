@@ -86,12 +86,22 @@ export declare function depositAddress(contract: string, id: number | bigint, { 
 export type Words = {
     from: string;
     what: string;
+    key?: string;
 };
 /**
  * What the invoice is for. The chain stores only the SHA-256 of these words, and the link carries them after `#`,
- * which browsers never send to a server.
- * @typedef {{ from: string, what: string }} Words
+ * which browsers never send to a server. Make them with `privateWords`, so nobody can confirm a guess.
+ * @typedef {{ from: string, what: string, key?: string }} Words
  */
+/**
+ * Adds a random key to an invoice's words. Without one, anyone could guess common words and compare hashes with the
+ * chain. Keep the result: the link and the check both need the key.
+ * @param {{ from: string, what: string }} words @returns {Words}
+ */
+export declare function privateWords({ from, what }: {
+    from: string;
+    what: string;
+}): Words;
 /** The 32-byte reference to create the invoice with. @param {Words} words */
 export declare function referenceFor(words: Words): Promise<Uint8Array<ArrayBuffer>>;
 /**

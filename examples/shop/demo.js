@@ -4,7 +4,7 @@
  *
  *   npm run demo        (from the repository's root, or from this folder)
  */
-import { demoCustomerPays, fromUnits, payLink, settle, toUnits } from "@landfall/sdk";
+import { demoCustomerPays, fromUnits, payLink, privateWords, settle, toUnits } from "@landfall/sdk";
 import { acceptUsdc, createInvoice, createTestOwner, getInvoice, openBusiness, refund, withdraw } from "@landfall/sdk/stellar";
 
 const stellar = (tx) => `https://stellar.expert/explorer/testnet/tx/${tx}`;
@@ -31,7 +31,7 @@ try {
   const { contract, tx: opened } = await openBusiness(owner);
   step(`A business opens its own contract: ${contract}`, stellar(opened));
 
-  const words = { from: "Demo Studio", what: "Website design" };
+  const words = privateWords({ from: "Demo Studio", what: "Website design" });
   const amount = toUnits("0.25");
   const { id, tx: created } = await createInvoice(owner, contract, { amount, words });
   step(`It writes invoice ${id} for 0.25 USDC`, stellar(created), payLink(contract, id, { words }));

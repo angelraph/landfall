@@ -6,7 +6,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { demoCustomerPays, fromUnits, payLink, settle, toUnits, wAddress, x402Link } from "@landfall/sdk";
+import { demoCustomerPays, fromUnits, payLink, privateWords, settle, toUnits, wAddress, x402Link } from "@landfall/sdk";
 import { createInvoice, getBalances, getInvoice, openBusiness, refund, usdcBalance, withdraw } from "@landfall/sdk/stellar";
 import { DAILY_LIMIT, load, payX402, readLink, save, spentToday, wallet } from "./wallet.js";
 
@@ -72,7 +72,7 @@ server.registerTool(
   },
   answer(async (a) => {
     const { key, contract, name } = await business();
-    const words = { from: name, what: a.what };
+    const words = privateWords({ from: name, what: a.what });
     const due = a.dueInDays ? new Date(Date.now() + a.dueInDays * 86_400_000) : undefined;
     const { id, tx } = await createInvoice(key, contract, { amount: toUnits(a.amount), words, due });
     return { invoice: id, amount: a.amount, linkForPeople: payLink(contract, id, { words }), linkForAssistants: x402Link(contract, id), stellarAddress: wAddress(contract, id), transaction: explorer(tx) };

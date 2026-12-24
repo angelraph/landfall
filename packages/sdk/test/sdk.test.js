@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { test } from "node:test";
-import { amountToSend, fromUnits, payLink, referenceFor, toUnits, wAddress } from "../src/index.js";
+import { amountToSend, fromUnits, payLink, privateWords, referenceFor, toUnits, wAddress } from "../src/index.js";
 import { invoiceEvent } from "../src/events.js";
 import { deliver, signWebhook, verifyWebhook } from "../src/webhooks.js";
 
@@ -42,6 +42,11 @@ test("the words stay after #, and their hash is the reference", async () => {
   assert.equal(new URLSearchParams(u.hash.slice(1)).get("from"), "Kiln & Clay");
   assert.equal((await referenceFor(words)).length, 32);
   assert.deepEqual(await referenceFor(words), await referenceFor({ from: "Kiln & Clay", what: " Order 7: mug" }));
+  // The same words twice give two references, and the link carries what is needed to check them.
+  const [a, b] = [privateWords(words), privateWords(words)];
+  assert.notDeepEqual(await referenceFor(a), await referenceFor(b));
+  const h = new URLSearchParams(new URL(payLink(MAINNET, 7, { words: a })).hash.slice(1));
+  assert.deepEqual(await referenceFor({ from: h.get("from"), what: h.get("for"), key: h.get("k") }), await referenceFor(a));
 });
 
 const raw = (topic, value) => ({ id: "0001-01", contract: MAINNET, tx: "ab", at: "2026-12-24T00:00:00Z", topic, value });

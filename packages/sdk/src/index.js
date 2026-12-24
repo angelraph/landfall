@@ -176,13 +176,23 @@ export async function depositAddress(contract, id, { network = "testnet", refund
 
 /**
  * What the invoice is for. The chain stores only the SHA-256 of these words, and the link carries them after `#`,
- * which browsers never send to a server.
- * @typedef {{ from: string, what: string }} Words
+ * which browsers never send to a server. Make them with `privateWords`, so nobody can confirm a guess.
+ * @typedef {{ from: string, what: string, key?: string }} Words
  */
+
+/**
+ * Adds a random key to an invoice's words. Without one, anyone could guess common words and compare hashes with the
+ * chain. Keep the result: the link and the check both need the key.
+ * @param {{ from: string, what: string }} words @returns {Words}
+ */
+export function privateWords({ from, what }) {
+  const key = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
+  return { from: from.trim(), what: what.trim(), key };
+}
 
 /** The 32-byte reference to create the invoice with. @param {Words} words */
 export async function referenceFor(words) {
-  const text = `${words.from.trim()}\n${words.what.trim()}`;
+  const text = `${words.from.trim()}\n${words.what.trim()}${words.key ? `\n${words.key}` : ""}`;
   return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
 }
 
@@ -191,7 +201,7 @@ export async function referenceFor(words) {
  * @param {string} contract @param {number | bigint} id @param {{ network?: Network, words?: Words }} [options]
  */
 export function payLink(contract, id, { network = "testnet", words } = {}) {
-  const hash = words ? `#${new URLSearchParams({ from: words.from.trim(), for: words.what.trim() })}` : "";
+  const hash = words ? `#${new URLSearchParams({ from: words.from.trim(), for: words.what.trim(), ...(words.key ? { k: words.key } : {}) })}` : "";
   return `${SITE}/pay?${new URLSearchParams({ m: contract, id: String(id), net: network })}${hash}`;
 }
 
