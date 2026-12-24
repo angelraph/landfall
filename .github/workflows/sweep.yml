@@ -1,9 +1,9 @@
 # Finishes testnet payments and refunds whose page was closed. GitHub may start scheduled runs late;
-# an open pay page doesn't wait for this.
+# an open pay page doesn't wait for this, and Vercel runs the same sweep once a day.
 name: Sweep payments
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "3,13,23,33,43,53 * * * *"
   workflow_dispatch:
 permissions: {}
 concurrency: sweep

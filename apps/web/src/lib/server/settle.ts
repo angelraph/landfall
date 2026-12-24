@@ -224,6 +224,21 @@ async function returnRefunds(account: string, id: number, seconds: number, waiti
   return out;
 }
 
+/** Sees one payment through on the server, so it finishes even if the page that started it is closed. */
+export async function seeThrough(account: string, id: number, refundTo: Hex, seconds: number) {
+  const until = Date.now() + seconds * 1000;
+  while (Date.now() < until) {
+    // The open page usually does the work. This only looks now and then, and does what is left.
+    await new Promise((done) => setTimeout(done, 15_000));
+    try {
+      const p = await advance(account, id, refundTo);
+      if (p.moves.length && p.moves.every((m) => m.stage === "paid")) return;
+    } catch (e) {
+      console.error("see through", short(e));
+    }
+  }
+}
+
 /** One step for one invoice. `refundTo` picks which of its deposit addresses to look at. */
 export async function advance(account: string, id: number, refundTo: Hex = zeroAddress): Promise<Progress> {
   const seconds = windowFor(await readInvoice(account, id)); // throws "Contract, #1" for an invoice that doesn't exist

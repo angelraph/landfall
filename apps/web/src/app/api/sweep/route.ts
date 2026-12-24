@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { sweep } from "@/lib/server/sweep";
 
 export const maxDuration = 60;
@@ -6,9 +7,17 @@ export const maxDuration = 60;
 const EVERY_MS = 60_000;
 let last = 0;
 
-/** POST: finish payments and refunds whose page was closed. Called every few minutes by .github/workflows/sweep.yml. */
+/**
+ * Finish payments and refunds whose page was closed. GitHub calls POST every ten minutes or so (.github/workflows/sweep.yml),
+ * but may skip runs, so Vercel also calls GET once a day (vercel.json). A run looks back one day.
+ */
 export async function POST() {
   if (Date.now() - last < EVERY_MS) return Response.json({ skipped: "ran less than a minute ago" });
   last = Date.now();
   return Response.json(await sweep());
+}
+
+export async function GET() {
+  await connection(); // never answered from the build
+  return POST();
 }

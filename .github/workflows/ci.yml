@@ -17,7 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: rustup toolchain install stable --profile minimal --component clippy --component rustfmt --target wasm32v1-none && rustup default stable
+      # The versions the mainnet contract was built with.
+      - run: rustup toolchain install 1.96.0 --profile minimal --component clippy --target wasm32v1-none && rustup default 1.96.0
+      - uses: stellar/stellar-cli@v30.0.1
       - uses: actions/cache@v4
         with:
           path: |
@@ -26,7 +28,9 @@ jobs:
           key: cargo-${{ hashFiles('Cargo.lock') }}
       - run: cargo test --locked
       - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo build --locked --release --target wasm32v1-none
+      - run: stellar contract build
+      - name: Show the built contracts' hashes
+        run: sha256sum target/wasm32v1-none/release/*.wasm
 
   evm:
     name: EVM contracts

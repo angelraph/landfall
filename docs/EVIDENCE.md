@@ -200,7 +200,7 @@ Ann's contract is `CDNIJDP7VTRFBV662ZO6M5NS55XQMYMM573YTIBOJRHQMBHUGGG3SHGL`, Bo
 | Ann #2 credited 22 s after the payment | `ac41eafea9d410e5af7d28feb89224c3d19ae881e6fac3fe0ce83aae4b00e696` |
 | Bob #2 credited 25 s after the payment | `46fbda9e627be805ece9ca062fc6b263a080b857af8633b7e6dc1d5964cc58d5` |
 | Bob #3, on the live site: customer sends 0.15, then the page is closed | `0xed7a4005dd19be6c7d3f896991f31dd2308d8ebe85c559bccbacc3390d46a12b` |
-| Bob #3 finished by the scheduled sweep (`/api/sweep`) | `e578c167796347f4adfdaa91eaaf2910061964c3a405ac6dc7d4ab36a5fd06ad` |
+| Bob #3 finished by the sweep (`/api/sweep`), started by hand from GitHub | `e578c167796347f4adfdaa91eaaf2910061964c3a405ac6dc7d4ab36a5fd06ad` |
 
 Isolation: with Ann's contract, Bob's refund call failed with `Error(Contract, #15)` (not authorised), and his withdrawal could not be signed because it needs Ann's key.
 

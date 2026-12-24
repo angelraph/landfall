@@ -1,9 +1,10 @@
+import { after } from "next/server";
 import { erc20Abi, formatUnits, parseAbiItem, type Hex } from "viem";
 import { CHAINS, HOUR, hostedEvm, reader, recentLogs } from "@/lib/server/chains";
 import { fail, invoiceRequest } from "@/lib/server/request";
-import { depositAddress, readInvoice, sendRetrying, windowFor } from "@/lib/server/settle";
+import { depositAddress, readInvoice, seeThrough, sendRetrying, windowFor } from "@/lib/server/settle";
 
-export const maxDuration = 60;
+export const maxDuration = 180;
 
 /** The largest invoice the demo customer pays, and what it adds on top so a refund can be shown (1.00 and 0.05 USDC). */
 const MAX_DUE = 1_000_000n;
@@ -42,6 +43,7 @@ export async function POST(req: Request) {
     if (balance < value) return fail(503, "The demo customer has run out of test dollars. You can still pay this invoice yourself with test USDC.");
 
     const tx: Hex = await sendRetrying(() => wallet.writeContract({ address: c.usdc, abi: erc20Abi, functionName: "transfer", args: [to, value] }));
+    after(() => seeThrough(r.account, r.id, customer.address, 100));
     await pub.waitForTransactionReceipt({ hash: tx, timeout: 30_000 });
     return Response.json({ chain: c.name, amount: formatUnits(value, 6), from: customer.address, depositAddress: to, tx, url: `${c.explorer}/tx/${tx}` });
   } catch (e) {
