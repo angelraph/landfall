@@ -12,6 +12,17 @@ export const metadata: Metadata = {
 type Entry = [string, string, string, string];
 const DAYS: { day: string; note: string; items: Entry[] }[] = [
   {
+    day: "25 December",
+    note: "Easier to use, harder to fool",
+    items: [
+      ["09:17", "af697e7", "Check a payment", "Paste the code a customer sent. It says if the payment is real, counterfeit, or went to someone else."],
+      ["09:17", "af697e7", "Proof of income", "One link to the paid invoices you choose. The reader's own browser checks every amount."],
+      ["09:17", "af697e7", "Try to steal it", "Seven attacks on the live mainnet contract, answered by a public Stellar node. All seven are refused."],
+      ["09:17", "af697e7", "Cancel and share", "Cancel an invoice nobody has paid. Send a link by WhatsApp or email. Also fixed: Desk showed only the twelve latest invoices."],
+      ["23:50", "6e3d0bd", "The demo video", "Recorded on the live site, with real transactions."],
+    ],
+  },
+  {
     day: "24 December",
     note: "Mainnet, then open to everyone",
     items: [
