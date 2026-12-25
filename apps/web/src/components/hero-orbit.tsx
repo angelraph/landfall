@@ -12,11 +12,9 @@ type NodeDef = { key: string; label: string; sub: string; x: number; y: number; 
 
 const NODES: NodeDef[] = [
   { key: "base", label: "Base", sub: "USDC · CCTP", x: 92, y: 110, color: "#3b82f6" },
-  { key: "eth", label: "Ethereum", sub: "USDC · CCTP", x: 300, y: 40, color: "#8b9ab3" },
-  { key: "arb", label: "Arbitrum", sub: "USDC · CCTP", x: 508, y: 110, color: "#28a0f0" },
+  { key: "arb", label: "Arbitrum", sub: "test network", x: 508, y: 110, color: "#28a0f0" },
   { key: "xlm", label: "Stellar wallet", sub: "W address", x: 70, y: 430, color: "#12d6b0" },
-  { key: "cex", label: "Exchange", sub: "withdraw to W", x: 300, y: 525, color: "#22c3e6" },
-  { key: "sol", label: "Solana", sub: "USDC · CCTP", x: 530, y: 430, color: "#9b6dff" },
+  { key: "cex", label: "Exchange or app", sub: "sends on Base", x: 510, y: 430, color: "#22c3e6" },
 ];
 
 type Packet = { from: string; start: number; end: number; reverse?: boolean };
@@ -35,7 +33,7 @@ type Phase = {
   line: string;
 };
 const PHASES: Phase[] = [
-  { at: 0, status: "Open", received: 0, line: "Awaiting payment on any chain" },
+  { at: 0, status: "Open", received: 0, line: "Waiting for the payment" },
   { at: 2600, status: "Partial", received: 120, line: "+120.00 from Base · CCTP message settled" },
   { at: 5400, status: "Paid", received: 250, line: "+130.00 to W address · attributed" },
   { at: 8600, status: "Overpaid", received: 280, line: "+30.00 from Arbitrum · surplus held" },

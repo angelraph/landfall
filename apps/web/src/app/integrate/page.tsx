@@ -6,7 +6,7 @@ import { NETWORKS, REPO_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Integrate",
-  description: "Add invoices that can be paid from any chain to your shop or app: a small kit, signed notifications and a working example shop.",
+  description: "Add invoices that can be paid from Base or Stellar to your shop or app: a small kit, signed notifications and a working example shop.",
 };
 
 const t = NETWORKS.testnet;
@@ -130,7 +130,7 @@ function Step({ n, children }: { n: number; children: ReactNode }) {
 export default function IntegratePage() {
   return (
     <>
-      <PageHero eyebrow="Integrate" strong="Take payment from any chain" muted="with a few lines in your shop or app.">
+      <PageHero eyebrow="Integrate" strong="Take payment from another network" muted="with a few lines in your shop or app.">
         <div className="flex flex-wrap gap-3">
           <ButtonLink href={`${REPO_URL}/tree/main/examples/shop`}>
             Example shop <ArrowRight />

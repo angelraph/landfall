@@ -13,7 +13,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
     items: [
       [
         "Do I need a Stellar account to pay?",
-        "No. If your USDC is on Base, Ethereum, Arbitrum or another CCTP chain, you pay from there. The money is minted on Stellar straight into the Landfall contract.",
+        "No. If your USDC is on Base, you pay from there, and it arrives on Stellar inside the Landfall contract. Arbitrum works the same way on the test network.",
       ],
       [
         "Do I need a memo?",
@@ -29,7 +29,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
       ],
       [
         "My exchange doesn't support W addresses yet. What now?",
-        "Use a wallet that supports Protocol 30, pay through CCTP from another chain, or connect Varial (formerly Freighter) and pay directly. Support for W addresses is spreading after the Protocol 30 upgrade.",
+        "Send USDC on Base to the invoice's deposit address, use a wallet that supports Protocol 30, or connect Varial (formerly Freighter) and pay directly. Support for W addresses is spreading after the Protocol 30 upgrade.",
       ],
     ],
   },

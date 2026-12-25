@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s · Landfall",
   },
   description:
-    "Landfall turns an invoice into an on-chain object that any chain can pay. USDC from Base, Ethereum, Arbitrum or any Stellar wallet lands on Stellar, reconciles itself and refunds to where it came from.",
+    "Send one link and get paid in USDC from Base or a Stellar wallet. The right invoice marks itself paid on Stellar, and extra money can go back to where it came from.",
   metadataBase: new URL(SITE_URL),
   openGraph: {
     title: "Landfall: one invoice, every chain, no memo",

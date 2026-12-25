@@ -109,6 +109,15 @@ function encode(dir, name) {
 }
 
 const clips = {
+  /** The home page and the first click. */
+  home: () => clip("home", "/", async ({ page, mark, wait, click }) => {
+    mark("home");
+    await wait(2600);
+    await click(page.locator("main").getByRole("link", { name: /try it now/i }).first());
+    await page.getByPlaceholder("Ada Design Studio").waitFor();
+    mark("form");
+    await wait(600);
+  }),
   /** A new user's whole journey on the test network, with real transactions. The customer's page is recorded along the way. */
   journey: () => clip("journey", "/", async ({ page, mark, wait, scroll, click, type }) => {
     mark("home");
@@ -210,7 +219,7 @@ const clips = {
 
 const wanted = process.argv.slice(2);
 try {
-  for (const name of wanted.length ? wanted : ["journey", "receipt", "desk", "passkey", "developers", "verify"]) await clips[name]();
+  for (const name of wanted.length ? wanted : ["home", "journey", "receipt", "desk", "passkey", "developers", "verify"]) await clips[name]();
 } finally {
   await browser.close();
 }

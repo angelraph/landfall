@@ -25,7 +25,7 @@ Every invoice can be paid in several ways. All of them end in one contract that 
 | The customer has | They send to | What marks the invoice paid |
 |---|---|---|
 | USDC on Base or Arbitrum | The invoice's own deposit address, by plain transfer | Circle CCTP mints it on Stellar inside `settle_cctp`, which reads the invoice number from Circle's message |
-| Any Stellar wallet or exchange that supports W addresses | The invoice's own W address (CAP-84) | `attribute`, from the number in the transfer event |
+| Any Stellar wallet that supports W addresses | The invoice's own W address (CAP-84) | `attribute`, from the number in the transfer event |
 | A connected Stellar wallet | One signed `pay` call | The same call |
 | Software with an x402 client (testnet) | `/api/x402/{contract}/{invoice}` | `agent-pay`: transfer and credit in one transaction |
 

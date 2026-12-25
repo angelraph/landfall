@@ -4,7 +4,7 @@ import { ArrowRight, ButtonLink, Container, Eyebrow, PageHero, TwoTone } from "@
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "How a Landfall invoice is created, paid from any chain, reconciled on Stellar and refunded to its origin.",
+  description: "How a Landfall invoice is created, paid from Base or Stellar, reconciled on Stellar and refunded to its origin.",
 };
 
 const STEPS = [

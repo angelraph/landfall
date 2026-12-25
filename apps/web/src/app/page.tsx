@@ -8,17 +8,7 @@ import { ContractLink, NetworkLabel } from "@/components/network-gate";
 import { NETWORKS } from "@/lib/config";
 import { invoiceWAddress } from "@/lib/strkey";
 
-const CHAINS = [
-  "Base",
-  "Ethereum",
-  "Arbitrum",
-  "Optimism",
-  "Polygon",
-  "Avalanche",
-  "Solana",
-  "Any Stellar wallet",
-  "Exchange withdrawals",
-];
+const WAYS = ["Base", "Any Stellar wallet", "An exchange or app that sends on Base", "Arbitrum, on the test network"];
 
 export default function Home() {
   const t = NETWORKS.testnet;
@@ -70,7 +60,7 @@ export default function Home() {
             <div className="relative -mx-2 sm:mx-0">
               <HeroOrbit />
               <p className="mt-2 text-center font-mono text-[10.5px] text-white/35">
-                One invoice&apos;s life: paid from three places, then an overpayment refunded. The figures beside it are live.
+                An example invoice: paid from three places, then an overpayment refunded. The figures beside it are live.
               </p>
             </div>
           </Container>
@@ -90,23 +80,18 @@ export default function Home() {
         </div>
       </Container>
 
-      {/* Chain marquee */}
+      {/* Where payments can come from today */}
       <section className="mt-16">
         <Container>
           <p className="text-center text-[13px] text-slate">Get paid in USDC from</p>
         </Container>
-        <div className="mask-fade-x mt-5 overflow-hidden">
-          <div className="flex w-max animate-marquee gap-3 pr-3">
-            {[...CHAINS, ...CHAINS].map((c, i) => (
-              <span
-                key={i}
-                className="whitespace-nowrap rounded-full border border-line bg-white px-5 py-2.5 text-[14.5px] font-medium text-ink/80"
-              >
-                {c}
-              </span>
-            ))}
-          </div>
-        </div>
+        <Container className="mt-5 flex flex-wrap justify-center gap-3">
+          {WAYS.map((c) => (
+            <span key={c} className="rounded-full border border-line bg-white px-5 py-2.5 text-[14.5px] font-medium text-ink/80">
+              {c}
+            </span>
+          ))}
+        </Container>
       </section>
 
       {/* Problem */}
@@ -206,7 +191,7 @@ export default function Home() {
                   Each invoice has its own address. No memo.
                 </h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-slate">
-                  A CAP-84 muxed contract address carries the invoice number inside it. Exchanges and wallets just send.
+                  A CAP-84 muxed contract address carries the invoice number inside it. Wallets that know these addresses just send.
                 </p>
                 <div className="mt-auto pt-6">
                   <div className="rounded-xl bg-mist p-3.5">

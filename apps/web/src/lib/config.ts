@@ -132,14 +132,3 @@ export const DEPLOY_TX_MAINNET =
 export const SITE_URL = "https://landfall-tau.vercel.app";
 
 export const REPO_URL = "https://github.com/angelraph/landfall";
-
-/** CCTP source chains Landfall's pay page supports. */
-export const SOURCE_CHAINS = [
-  { name: "Base", domain: 6 },
-  { name: "Ethereum", domain: 0 },
-  { name: "Arbitrum", domain: 3 },
-  { name: "Optimism", domain: 2 },
-  { name: "Polygon", domain: 7 },
-  { name: "Avalanche", domain: 1 },
-  { name: "Solana", domain: 5 },
-] as const;

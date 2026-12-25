@@ -5,6 +5,7 @@ import { FPS, SCENES, SECONDS } from "./captions.js";
 import customer from "./clips/customer.json";
 import desk from "./clips/desk.json";
 import developers from "./clips/developers.json";
+import home from "./clips/home.json";
 import journey from "./clips/journey.json";
 import passkey from "./clips/passkey.json";
 import receipt from "./clips/receipt.json";
@@ -13,7 +14,7 @@ import verify from "./clips/verify.json";
 loadFont({ family: "Inter", url: staticFile("fonts/inter.woff2"), weight: "100 900" });
 loadFont({ family: "JetBrains Mono", url: staticFile("fonts/jetbrains.woff2"), weight: "100 800" });
 
-const CLIPS = { customer, desk, developers, journey, passkey, receipt, verify };
+const CLIPS = { customer, desk, developers, home, journey, passkey, receipt, verify };
 const C = { ink: "#0a1f44", deep: "#061430", navy: "#0b3d91", teal: "#12d6b0", cyan: "#22c3e6", slate: "#5b6b86", light: "#8b9ab3", mist: "#f5f7fb", line: "#e4e9f2", amber: "#f2a93b", rose: "#e5566d" };
 const mono = { fontFamily: "JetBrains Mono" };
 const f = (s) => Math.round(s * FPS);
@@ -198,11 +199,11 @@ function Shots({ id, list }) {
   );
 }
 
-const J = journey.marks;
+const J = journey.marks, clicked = home.cursor.find((c) => c.click).t;
 function Create() {
   const s = scene.create, made = s.says("Behind that button");
   return <Shots id="create" list={[
-    { clip: "journey", url: "", from: 0.2, to: J.form - 1.9, at: 0 },
+    { clip: "home", url: "", from: clicked - 6.4, to: clicked + 0.5, at: 0 },
     { clip: "journey", url: "/try", from: J.form - 1.9, to: J.creating + 0.3, at: s.says("Type the business"), label: "typing" },
     { clip: "journey", url: "/try", from: J.creating + 0.3, to: J.ready + 1.6, at: made, label: "opening the contract" },
   ]} />;
@@ -282,7 +283,7 @@ function Verify() {
 
 function Honest() {
   const s = scene.honest;
-  const rows = [["Not yet", "Independent security audit", s.says("no independent"), C.amber], ["Not yet", "Main network for every business. Today it serves our own contract", s.says("Landfall serves"), C.amber], ["Next", "Opening it to everyone", s.says("Opening it"), C.teal]];
+  const rows = [["Not yet", "Independent security audit", s.says("no independent"), C.amber], ["Not yet", "Open to every business with real money. Today it's only our own contract", s.says("Landfall serves"), C.amber], ["Next", "An audit first, then we open it to every business", s.says("Opening it"), C.teal]];
   return (
     <Light>
       <Rise at={0.1} style={{ position: "absolute", left: 200, top: 170, fontSize: 80, fontWeight: 600, letterSpacing: "-0.03em" }}>What isn't done</Rise>

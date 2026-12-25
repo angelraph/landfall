@@ -34,7 +34,7 @@ export default function AboutPage() {
           </p>
           <p>
             Stellar now has the pieces to fix that natively: Circle&apos;s CCTP mints real USDC on Stellar from other chains, and Protocol 30
-            gives every contract unlimited pay-in addresses. Landfall joins them into one product: an invoice any chain can pay, that
+            gives every contract unlimited pay-in addresses. Landfall joins them into one product: an invoice you can pay from another network, that
             reconciles itself and can refund to where the money came from.
           </p>
           <p>
