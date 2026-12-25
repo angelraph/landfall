@@ -42,14 +42,11 @@ There are four kinds of Soroban contract: Landfall itself, a factory that opens 
 
 GitHub rebuilds the contract on every push and fails unless it is byte for byte the one on mainnet. Everything else is in [EVIDENCE.md](EVIDENCE.md).
 
-## Run it
-```bash
-git clone https://github.com/angelraph/landfall && cd landfall
-npm run demo          # Base to Stellar and back, on testnet. No keys needed
-```
+## How to run it
+You need Node 20 or newer. There are no keys to set up. Clone the repo, open the folder and run `npm run demo`. It makes real testnet transactions: a business gets paid from Base, sends back the extra and withdraws.
 
-## What isn't done
-- No independent audit. Amounts on mainnet are deliberately small.
-- On mainnet, Landfall serves the project's own contract. Any business can open an account on testnet.
-- Payment from Arbitrum, passkey sign-up, x402 and assistants are on testnet. The bank cash-out uses a public test anchor, not a bank.
-- Passkey sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone.
+## What isn't done yet
+- Nobody independent has audited it, so I keep mainnet amounts small.
+- On mainnet it only serves the project's own contract for now. On testnet any business can open an account.
+- Arbitrum payments, fingerprint sign-up, x402 and AI assistants run on testnet. The bank cash-out uses a public test service, not a real bank.
+- I tested fingerprint sign-up with Chrome's virtual authenticator, not on a physical phone yet.
