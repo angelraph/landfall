@@ -33,6 +33,8 @@ stellar contract build
 - Base's public RPC caps `eth_getLogs` at 200 blocks.
 - Keys: the Stellar CLI identities live in the CLI config; the EVM test key is in `~/.config/landfall/`. Never commit keys or `.env` files.
 - The hosted service (`apps/web/src/lib/server/`) works on both networks. Pass the `Service` (`TESTNET` or `MAINNET` in `chains.ts`) explicitly. `/api/try-pay`, `/api/x402` and `/api/relay` must stay testnet only.
+- Two factories run on Base mainnet. The project's own contract keeps the first one, so its invoices keep their addresses; every other business uses `DepotFactoryV4`. Always pick with `depotFor` (`lib/config.ts`).
+- Real-money accounts are opened and signed for by the owner's wallet only. `REAL_MONEY` in `lib/config.ts` is the site's invoice limit until an independent review is done.
 - Mainnet: `LANDFALL_NETWORK=mainnet` for the relayer. The Landfall id is compiled into `ChainConfig`, so changing it changes the factory address on every chain. `LANDFALL_CONTRACT` points the scripts at another deployment, with its own relayer state.
 - `apps/web/src/lib/server/depot-code.json` is `MerchantDepot`'s creation code: refresh it from `forge build` if that contract ever changes (the sweep checks it against the factory).
 - `JUDGE.md` and `/judge` say the same thing. Change them together, and check `/verify` after editing `lib/evidence.ts`.

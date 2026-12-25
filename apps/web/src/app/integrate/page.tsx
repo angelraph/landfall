@@ -239,11 +239,11 @@ export default function IntegratePage() {
           <Step n={8}>
             <ul className="space-y-3">
               {[
-                "Any business can open an account on testnet today. On mainnet, Landfall currently serves its own contract only.",
+                'Every call uses testnet unless you pass { network: "mainnet" }. On mainnet the owner pays the network fees in XLM, about 0.14 to open an account.',
                 "Keep the owner's key on your server. Anyone who has it can withdraw.",
                 "Amounts have 7 decimals on Stellar and 6 on other chains. toUnits and fromUnits convert and never round.",
                 "Stellar's public servers keep about seven days of events. If your watcher is off for longer, read your open invoices again with getInvoice.",
-                "The contracts have not been independently audited.",
+                "The contracts have not been independently audited, so keep mainnet amounts modest. Our own site stops at $100 an invoice.",
               ].map((x) => (
                 <li key={x} className="flex gap-3">
                   <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber" />

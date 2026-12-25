@@ -337,6 +337,24 @@ The relayer on our computer was stopped first. The site did every step that isn'
 | 16:43:58 | Stellar | The owner sends back the extra 0.104942 USDC. Paid | `f9e2f243eb048426f43c8fc623a1c65fa1fac2222ef1c8ccf3b69eedb40944a2` |
 | 16:44:09 | Base | It arrives in the payer's wallet, 11 seconds later | `0xa55cb33d515076350d05f61694dec8e5f45f86af8bceb8dc54d70971fa6bb9a7` |
 
+## Mainnet opened to any business (25 December)
+
+`contracts/landfall-factory` and `DepotFactoryV4` are the same code as on testnet: the factory's wasm is `611c8e2468be02c742ad93464f75cc4003bf75766046c7f3fd381979159f7ff1` on both, and `DepotFactoryV4` has the same address on both. Each account it opens runs the Landfall code already on mainnet, `5565240c...`.
+
+- Account factory: `CCOQJD54LHPMHO6EFRISVINI7L6S6EZXFZOGTW5YPO3463DOUW2MDLPH`
+- Deposit addresses on Base for every business: `0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c`
+
+| When (UTC) | Chain | What | Tx |
+|---|---|---|---|
+| 09:59:04 | Stellar | Upload the factory (7.01 XLM) | `ff6a5e8f31089d8373fd6273f264b7f6ade65f4982463915aef8ed2cd4b69297` |
+| 09:59:14 | Stellar | Create it, wired to Circle's mainnet contracts (0.07 XLM) | `4159b4a65a0529cd7dd9ece1b701f97f74cecf1087aad6f69d97ed275d2e051f` |
+| 25 Dec | Base | Deploy `DepotFactoryV4` | `0xd0f0229a92937a0f6ac90ec83ebb3ecb25357185da7a0b92052eb92b67fb6c49` |
+| 10:02:54 | Stellar | A second account opened with one signature (0.136 XLM): `CBGVUVVGGV2EUMIEZVGWGSLE5RSRR5V63XXGXEZYQTRUGD5PIUPQJXPP` | `48b468892596832d0ce0f474b253fdf7acfb5898220db7e58ebc31627f30d528` |
+
+That second account belongs to our own deploy key, not to a customer. It shows that opening works and what it costs. No business but ours has been paid through it yet.
+
+The same steps through the site were run on testnet with a wallet: account `CAWUXBBGKZBIXHPB56LWN5VIPASQ7ROOMVBPCAIXLQB5WQ6UBYUBWSB7`. A copy of the Landfall contract that our factory did not open, `CDFSBOWYCZWYBLTOPGIGWRGY5JRSELMNYPTJHQZP3YAJPUR5GNZ5TPMB` (`56c67149a69831d28d246415b5d4d26083202c15413a81dc8f6cbe52c946b3b9`), is refused by the pay page.
+
 ## Cancelling, and a counterfeit payment (25 December, testnet)
 
 An invoice was made on /try and cancelled from Desk before anyone paid. Its pay page then said it was cancelled.

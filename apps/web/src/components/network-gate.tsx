@@ -11,6 +11,9 @@ import { shortAddr } from "@/lib/strkey";
 const KEY = "landfall.network";
 const isNetwork = (v: string | null): v is NetworkId => v === "testnet" || v === "mainnet";
 
+const mineOn = (pathname: string, network: NetworkId) =>
+  pathname === "/desk" || pathname === "/check" ? (myBusinesses(network)[0]?.account ?? null) : null;
+
 type Chosen = { id: NetworkId; account: string | null };
 const Ctx = createContext<Chosen & { choose: (id: NetworkId) => void; open: (account: string | null) => void }>({
   id: DEFAULT_NETWORK,
@@ -51,8 +54,8 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
       }
     }
     const network = isNetwork(next) ? next : DEFAULT_NETWORK;
-    // Desk opens on the visitor's own trial business when they have one.
-    if (!business && !q.has("net") && network === "testnet" && (pathname === "/desk" || pathname === "/check")) business = myBusinesses()[0]?.account ?? null;
+    // Desk opens on the visitor's own business when they have one.
+    if (!business && !q.has("net")) business = mineOn(pathname, network);
     apply(network, business);
   }, [pathname, apply]);
 
@@ -70,21 +73,23 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
     },
     [apply],
   );
-  const choose = useCallback((next: NetworkId) => show(next, null), [show]);
-  const open = useCallback((business: string | null) => show("testnet", business), [show]);
+  const choose = useCallback((next: NetworkId) => show(next, mineOn(pathname, next)), [show, pathname]);
+  const open = useCallback((business: string | null) => show(id, business), [show, id]);
 
   return <Ctx.Provider value={{ id, account, choose, open }}>{children}</Ctx.Provider>;
 }
+
+/** Shows another business on the chosen network. */
+export const useOpenBusiness = () => useContext(Ctx).open;
 
 /** On Desk: which business this is, and the visitor's others. */
 export function BusinessSwitch() {
   const { account, id, open } = useContext(Ctx);
   const [mine, setMine] = useState<{ name: string; account: string }[]>([]);
-  useEffect(() => setMine(myBusinesses()), [account]);
+  useEffect(() => setMine(myBusinesses(id)), [account, id]);
   const [canPasskey, setCanPasskey] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => setCanPasskey(passkeysWork()), []);
-  if (id !== "testnet") return null;
+  useEffect(() => setCanPasskey(id === "testnet" && passkeysWork()), [id]);
   const signIn = async () => {
     setErr(null);
     try {
@@ -126,7 +131,7 @@ export function BusinessSwitch() {
           </option>
         ))}
         {known ? null : <option value={account!}>{shortAddr(account!, 5, 5)}</option>}
-        <option value="">Landfall&apos;s own demo</option>
+        <option value="">Landfall&apos;s own {id === "testnet" ? "demo" : "account"}</option>
       </select>
     </label>
     {businessFor(account)?.passkey ? null : button}

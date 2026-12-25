@@ -59,16 +59,18 @@ The first run installs packages, which can take a few minutes. After that the fi
 
 | | Mainnet | Testnet |
 |---|---|---|
-| Invoices, W addresses, payment from Base, refund to Base | Yes, for the project's own contract | Yes |
+| Invoices, W addresses, payment from Base, refund to Base | Yes | Yes |
 | Payment from Arbitrum | No | Yes |
-| Any business can open an account, `/try`, passkey sign-up | No | Yes |
+| Any business can open its own account | Yes, with a Stellar wallet. Early access: invoices from $1 to $100 | Yes, with a passkey or no wallet at all |
+| `/try` and passkey sign-up | No | Yes |
 | Settling with nobody's computer on | Yes: hosted since 24 December | Yes: hosted, plus a sweep for closed pages |
 | Assistants and x402 | No | Yes |
 | Bank cash-out | No | Stellar's public **test** anchor. No real bank |
 
 ## What isn't done
 
-- No independent audit. The mainnet amounts here are deliberately small.
+- No independent audit, so the site keeps real-money invoices to $100. The contract itself has no such limit.
+- Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.
 - A real bank payout needs a licensed anchor and an agreement with it.
 - Passkey sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.
 - Crediting a plain Stellar transfer relies on the operator, which can't withdraw. [What it can and can't do](THREAT-MODEL.md).

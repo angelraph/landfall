@@ -8,10 +8,13 @@ export type InvoiceEvent = import("./events.js").InvoiceEvent;
 /** A new test account with test XLM for fees. Testnet only. */
 export declare function createTestOwner(): Promise<Keypair>;
 /**
- * Open a business: its own Landfall contract, which only `owner` can withdraw from. Testnet today.
- * @param {Keypair} owner @returns {Promise<{ contract: string, tx: string }>}
+ * Open a business: its own Landfall contract, which only `owner` can withdraw from. On mainnet `owner` pays the network
+ * in real XLM, and the contracts have not had an independent review yet, so keep amounts modest there.
+ * @param {Keypair} owner @param {{ network?: Network }} [options] @returns {Promise<{ contract: string, tx: string }>}
  */
-export declare function openBusiness(owner: Keypair): Promise<{
+export declare function openBusiness(owner: Keypair, { network }?: {
+    network?: Network;
+}): Promise<{
     contract: string;
     tx: string;
 }>;

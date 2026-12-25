@@ -16,10 +16,10 @@ export const x402Link = (contract, id) => `${SITE}/api/x402/${contract}/${id}`;
  * @property {string} passphrase
  * @property {string} rpc
  * @property {string} usdcIssuer Circle's account for USDC on Stellar.
- * @property {string | null} accountFactory Opens a Landfall contract for any business.
- * @property {string | null} operator The hosted service. It can credit payments and return extra money, never withdraw.
- * @property {string} depotFactory Makes deposit addresses.
- * @property {string | null} onlyContract Set if that factory serves one contract only.
+ * @property {string} accountFactory Opens a Landfall contract for any business.
+ * @property {string} operator The hosted service. It can credit payments and return extra money, never withdraw.
+ * @property {string} depotFactory Makes every business's deposit addresses.
+ * @property {{ contract: string, depotFactory: string } | null} first Landfall's own contract, if it has a factory of its own.
  * @property {Chain[]} chains
  */
 
@@ -32,7 +32,7 @@ export const NETWORKS = /** @type {Record<Network, NetworkInfo>} */ ({
     accountFactory: "CAIPV4PN5N5IRYGMV3EP5ADDFBYCLBQ2QB3I3ABXLIXDFPOMRSH4YHWY",
     operator: "GALDTWTV2RR4FMQSB7PBJBP2MBEHPB7NHORKYIMYMFN342OC43JFCUFQ",
     depotFactory: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c",
-    onlyContract: null,
+    first: null,
     chains: [
       { name: "Base Sepolia", id: 84532, rpc: "https://sepolia.base.org", usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e" },
       { name: "Arbitrum Sepolia", id: 421614, rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d" },
@@ -42,10 +42,10 @@ export const NETWORKS = /** @type {Record<Network, NetworkInfo>} */ ({
     passphrase: "Public Global Stellar Network ; September 2015",
     rpc: "https://mainnet.sorobanrpc.com",
     usdcIssuer: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
-    accountFactory: null,
-    operator: null,
-    depotFactory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
-    onlyContract: "CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL",
+    accountFactory: "CCOQJD54LHPMHO6EFRISVINI7L6S6EZXFZOGTW5YPO3463DOUW2MDLPH",
+    operator: "GDLPQDUFYJJZJCWUOZ3BZWUODD2HVMKLJTFYV2O47UOATNBVQEIVA7GL",
+    depotFactory: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c",
+    first: { contract: "CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL", depotFactory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59" },
     chains: [{ name: "Base", id: 8453, rpc: "https://base-rpc.publicnode.com", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" }],
   },
 });
@@ -157,15 +157,15 @@ const word = (hex) => hex.replace(/^0x/, "").toLowerCase().padStart(64, "0");
  */
 export async function depositAddress(contract, id, { network = "testnet", refundTo } = {}) {
   const net = NETWORKS[network];
-  if (net.onlyContract && net.onlyContract !== contract) throw new Error("Deposit addresses for new businesses are on testnet only today.");
+  const first = net.first?.contract === contract ? net.first : null;
   if (refundTo && !/^0x[0-9a-fA-F]{40}$/.test(refundTo)) throw new Error(`Not a 0x address: ${refundTo}`);
   const landfall = Array.from(contractBytes(contract), (b) => b.toString(16).padStart(2, "0")).join("");
   const args = word(invoiceNumber(id).toString(16)) + word(refundTo ?? "0");
-  const data = net.onlyContract ? `0x8226e187${args}` : `0xe270170b${landfall}${args}`;
+  const data = first ? `0x8226e187${args}` : `0xe270170b${landfall}${args}`;
   const r = await fetch(net.chains[0].rpc, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: net.depotFactory, data }, "latest"] }),
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: (first ?? net).depotFactory, data }, "latest"] }),
     signal: AbortSignal.timeout(15_000),
   });
   const { result = "" } = /** @type {{ result?: string }} */ (await r.json());

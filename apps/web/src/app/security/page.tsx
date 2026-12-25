@@ -26,7 +26,7 @@ const TRUSTED = [
 ];
 
 const LIMITS = [
-  "The contracts have not been independently audited. Until they are, we recommend modest amounts on mainnet.",
+  "The contracts have not been independently audited. Until they are, this site makes mainnet invoices from $1 to $100. The contract itself has no such limit.",
   "CCTP refunds need a refund route in the hook. Payments without one can only be refunded on Stellar.",
   "Amounts below CCTP's 6-decimal unit (dust under 0.000001 USDC) stay on Stellar.",
   "Amounts and addresses are public, as they are for every USDC transfer. What an invoice is for stays in its link.",
@@ -45,7 +45,7 @@ const PLAIN: [string, string][] = [
 const CARE: [string, string][] = [
   ["Send USDC only, on the network shown", "Any other coin, or the wrong network, could be lost. The payment page says exactly which one to use."],
   ["Don't lose your sign-in", "If you use a fingerprint or face, keep it synced to your Google, Apple or password manager account. Nobody can reset it for you, not even us."],
-  ["Keep amounts modest for now", "Landfall is in beta. An independent security review hasn't been done yet, and real-money accounts for other businesses wait until it is."],
+  ["Keep amounts modest for now", "Landfall is in beta. An independent security review hasn't been done yet, so real-money invoices made here can be $100 at most."],
 ];
 
 export default function SecurityPage() {

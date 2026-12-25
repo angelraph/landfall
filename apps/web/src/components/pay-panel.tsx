@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { contractBytes32, encodeHook } from "@/lib/cctp";
-import type { DepotChain } from "@/lib/config";
+import { depotFor, type DepotChain } from "@/lib/config";
 import { depotAddress, evmUsdcBalance, isEvmAddress, looksMistyped } from "@/lib/depot";
 import { payFromEvmWallet } from "@/lib/evm-wallet";
 import { activeAccount, activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
 import { useVerifiedWords } from "@/lib/invoice-link";
 import { leave, settle, type Progress } from "@/lib/progress";
-import { readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
+import { isGenuine, readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
 import { WALLET, connectExtension, signAndSend, type TxStep } from "@/lib/wallet";
 import { ArrowRight, Check, StatusPill } from "./ui";
@@ -164,7 +164,13 @@ export function PayPanel() {
   const load = useCallback(async (n: number) => {
     setErr(null);
     try {
-      setInv(await readInvoice(net, n));
+      const [genuine, invoice] = await Promise.all([isGenuine(net, net.landfall!), readInvoice(net, n)]);
+      // A contract that only looks like ours could take the money and show anything.
+      if (!genuine) {
+        setErr("This link doesn't belong to a Landfall account. Don't pay it. Ask the business for a new link.");
+        return;
+      }
+      setInv(invoice);
     } catch {
       setInv(null);
       setErr(`We couldn't find invoice ${n} on ${net.label.toLowerCase()}. Check the link you were sent.`);
@@ -461,7 +467,7 @@ export function PayPanel() {
       </aside>
 
       <div ref={panel} className="scroll-mt-24">
-      {inv && !payable ? (
+      {err ? null : inv && !payable ? (
         done
       ) : watching ? (
         onTheWay
@@ -576,7 +582,7 @@ export function PayPanel() {
               <Details
                 rows={[
                   ["Deposit address", depot ?? "-"],
-                  ["Factory (same on every chain)", net.depot!.factory],
+                  ["Factory (same on every chain)", depotFor(net, net.landfall!).factory],
                   ["Circle domain of Stellar", String(net.cctp.domain)],
                   ["mintRecipient", contractBytes32(net.landfall!)],
                   ["hookData", id ? encodeHook(id, goodRefund ? { domain: 6, evmAddress: goodRefund } : undefined) : "-"],

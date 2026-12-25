@@ -15,8 +15,9 @@ const ROADMAP: [string, string, string][] = [
   ["Done", "First real payment", "1.10 real dollars from Base paid an invoice on Stellar, and the extra went back"],
   ["Done", "Open to any business, with test money", "An account of its own in under a minute, with a fingerprint or face. Payments finish by themselves"],
   ["Done", "Tools for shops and AI assistants, with test money", "A developer kit, an example shop, and invoices that software can pay"],
-  ["Next", "An independent security review", "Before any business but ours uses it with real money"],
-  ["Next", "Open to any business, with real money", "The same sign-up as today, after the review"],
+  ["Done", "Open to any business, with real money, in early access", "Any Stellar wallet can open its own account. Invoices can be up to $100 for now"],
+  ["Next", "An independent security review", "Before we raise that limit"],
+  ["Next", "Fingerprint sign-up for real money", "After it has been tried on real phones. Today it opens test accounts"],
   ["Next", "Cash out to real banks", "With a licensed partner. You can practise the steps today with a test bank"],
 ];
 

@@ -80,12 +80,13 @@ export async function createTestOwner() {
 }
 
 /**
- * Open a business: its own Landfall contract, which only `owner` can withdraw from. Testnet today.
- * @param {Keypair} owner @returns {Promise<{ contract: string, tx: string }>}
+ * Open a business: its own Landfall contract, which only `owner` can withdraw from. On mainnet `owner` pays the network
+ * in real XLM, and the contracts have not had an independent review yet, so keep amounts modest there.
+ * @param {Keypair} owner @param {{ network?: Network }} [options] @returns {Promise<{ contract: string, tx: string }>}
  */
-export async function openBusiness(owner) {
-  const { accountFactory, operator } = NETWORKS.testnet;
-  const { tx, value } = await send("testnet", owner, /** @type {string} */ (accountFactory), "open", addr(owner.publicKey()), addr(/** @type {string} */ (operator)));
+export async function openBusiness(owner, { network = "testnet" } = {}) {
+  const { accountFactory, operator } = NETWORKS[network];
+  const { tx, value } = await send(network, owner, accountFactory, "open", addr(owner.publicKey()), addr(operator));
   return { contract: String(value), tx };
 }
 

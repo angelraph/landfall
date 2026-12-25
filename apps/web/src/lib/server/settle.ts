@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { scValToNative, xdr } from "@stellar/stellar-sdk/base";
 import type { Api } from "@stellar/stellar-sdk/rpc";
 import { encodeFunctionData, erc20Abi, zeroAddress, type Hex } from "viem";
+import { depotFor } from "@/lib/config";
 import type { Move, Progress, Refund } from "@/lib/progress";
 import { DAY, FACTORY_ABI, FIRST_FACTORY_ABI, STELLAR_DOMAIN, TRANSMITTER_ABI, hostedEvm, reader, recentLogs, type Service, type SourceChain } from "./chains";
 import { address, bytes, contractBytes32, hostedKeypair, i128, invokeAnyone, invokeOperator, patiently, sleep, u64, view } from "./stellar";
@@ -14,9 +15,8 @@ import { address, bytes, contractBytes32, hostedKeypair, i128, invokeAnyone, inv
  *   deposit address → flush (nothing left to flush) → Circle → settle_cctp (nonce used once) → credited.
  */
 
-/** Below this (0.01 USDC) a payment costs more to move than it is worth. A deposit waits for more. */
-const MIN_DEPOSIT = 10_000n;
-const MIN_TRANSFER = 100_000n; // the same, with Stellar's 7 decimals
+/** The smallest payment worth moving, with Stellar's 7 decimals. */
+const minTransfer = (s: Service) => s.minDeposit * 10n;
 /** Stellar closes a ledger about every 5 seconds. */
 const LEDGER_SECONDS = 5;
 
@@ -46,8 +46,9 @@ export async function readInvoice(s: Service, account: string, id: number) {
 export const windowFor = (inv: { createdAt: number }) => Math.min(DAY, Math.max(0, Date.now() / 1000 - inv.createdAt) + 600);
 
 export async function depositAddress(s: Service, c: SourceChain, account: string, id: number, refundTo: Hex): Promise<Hex> {
-  const address = s.net.depot!.factory as Hex;
-  if (!s.net.depot!.perAccount) return reader(c).readContract({ address, abi: FIRST_FACTORY_ABI, functionName: "depotAddress", args: [BigInt(id), refundTo] });
+  const depot = depotFor(s.net, account);
+  const address = depot.factory as Hex;
+  if (!depot.perAccount) return reader(c).readContract({ address, abi: FIRST_FACTORY_ABI, functionName: "depotAddress", args: [BigInt(id), refundTo] });
   return reader(c).readContract({
     address,
     abi: FACTORY_ABI,
@@ -90,10 +91,11 @@ export async function sendRetrying(send: () => Promise<Hex>): Promise<Hex> {
 /** Step 1: send what is waiting at the deposit address to Circle. */
 async function flush(s: Service, c: SourceChain, account: string, id: number, refundTo: Hex) {
   const pub = reader(c);
+  const by = depotFor(s.net, account);
   const depot = await depositAddress(s, c, account, id, refundTo);
   const balance = await pub.readContract({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf", args: [depot] });
-  if (balance < MIN_DEPOSIT) return;
-  const factory = s.net.depot!.factory as Hex;
+  if (balance < s.minDeposit) return;
+  const factory = by.factory as Hex;
   const [capX100, bps] = await Promise.all([
     pub.readContract({ address: factory, abi: FACTORY_ABI, functionName: "maxFeeBpsX100" }),
     fastFeeBps(s, c),
@@ -102,25 +104,26 @@ async function flush(s: Service, c: SourceChain, account: string, id: number, re
   const fast = fee <= (balance * capX100) / 1_000_000n;
   const { account: signer, wallet } = hostedEvm(s, c);
   const args = [BigInt(id), refundTo, fast ? fee : 0n, fast ? 1000 : 2000] as const;
-  const data = s.net.depot!.perAccount
+  const data = by.perAccount
     ? encodeFunctionData({ abi: FACTORY_ABI, functionName: "flush", args: [contractBytes32(account), ...args] })
     : encodeFunctionData({ abi: FIRST_FACTORY_ABI, functionName: "flush", args });
   try {
     await pub.call({ account: signer, to: factory, data }); // don't pay for a call another request already made
   } catch (e) {
     const left = await pub.readContract({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf", args: [depot] });
-    if (left < MIN_DEPOSIT) return; // it did, a moment ago
+    if (left < s.minDeposit) return; // it did, a moment ago
     throw e;
   }
   const hash = await sendRetrying(() => wallet.sendTransaction({ to: factory, data }));
   await pub.waitForTransactionReceipt({ hash, timeout: 25_000 });
 }
 
-/** Money that left deposit addresses in the last `seconds`: one invoice's, or everyone's. */
+/** Money that left deposit addresses in the last `seconds`: one invoice's, or that of every business DepotFactoryV4 serves. */
 export async function flushes(s: Service, c: SourceChain, seconds: number, only?: { account: string; id: number }) {
-  const address = s.net.depot!.factory as Hex;
+  const depot = only ? depotFor(s.net, only.account) : { factory: s.net.depot!.factory, perAccount: true };
+  const address = depot.factory as Hex;
   const invoiceId = only && BigInt(only.id);
-  if (!s.net.depot!.perAccount) {
+  if (!depot.perAccount) {
     const logs = await recentLogs(c, seconds, (range) =>
       reader(c).getContractEvents({ address, abi: FIRST_FACTORY_ABI, eventName: "DepotFlushed", args: { invoiceId }, ...range }),
     );
@@ -163,9 +166,10 @@ export async function recentEvents(s: Service, contract: string | null, topics: 
     filters.push({ type: "contract" as const, ...(contract ? { contractIds: [contract] } : {}), topics: topics.slice(i, i + 5) });
   }
   const latest = (await patiently(() => s.rpc.getLatestLedger())).sequence;
+  const step = contract === s.net.usdc ? s.eventStep : 10_000;
   const windows: { startLedger: number; endLedger: number }[] = [];
-  for (let from = Math.max(1, latest - Math.ceil(seconds / LEDGER_SECONDS)); from <= latest; from += s.eventStep) {
-    windows.push({ startLedger: from, endLedger: Math.min(from + s.eventStep, latest + 1) }); // the end is not included
+  for (let from = Math.max(1, latest - Math.ceil(seconds / LEDGER_SECONDS)); from <= latest; from += step) {
+    windows.push({ startLedger: from, endLedger: Math.min(from + step, latest + 1) }); // the end is not included
   }
   const pages: Api.EventResponse[][] = windows.map(() => []);
   let next = 0;
@@ -184,11 +188,11 @@ export const symbol = (s: string) => xdr.ScVal.scvSymbol(s).toXDR("base64");
 /** Direct Stellar transfers to this invoice's own address, credited once each. */
 async function creditTransfers(s: Service, account: string, id: number, seconds: number, waiting: string[]) {
   // Money that belongs to no invoice yet is the only kind there is to credit, and asking for it is one cheap read.
-  if (BigInt(await view(s, account, "unassigned")) < MIN_TRANSFER) return;
+  if (BigInt(await view(s, account, "unassigned")) < minTransfer(s)) return;
   const events = await recentEvents(s, s.net.usdc, [[symbol("transfer"), "*", address(account).toXDR("base64"), "*"]], seconds);
   const mine = events
     .map((ev) => ({ id: ev.id, v: scValToNative(ev.value) }))
-    .filter(({ v }) => v && typeof v === "object" && v.to_muxed_id !== undefined && String(v.to_muxed_id) === String(id) && BigInt(v.amount) >= MIN_TRANSFER);
+    .filter(({ v }) => v && typeof v === "object" && v.to_muxed_id !== undefined && String(v.to_muxed_id) === String(id) && BigInt(v.amount) >= minTransfer(s));
   if (!mine.length) return;
   const operator = hostedKeypair(s).publicKey();
   if (String(await view(s, account, "operator")) !== operator) return; // the owner credits these themselves

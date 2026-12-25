@@ -39,6 +39,7 @@ There are four kinds of Soroban contract: Landfall itself, a factory that opens 
 |---|---|
 | Landfall contract | `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL` |
 | Deposit factory on Base | `0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59` |
+| Opens an account for any business | `CCOQJD54LHPMHO6EFRISVINI7L6S6EZXFZOGTW5YPO3463DOUW2MDLPH` |
 | Payment sent on Base | `0xc094333a4db4a970a7b0e6e8e969440017c3658cd4e44d16d27b0fd6ed10ab74` |
 | Paid on Stellar, 16 seconds later | `4a594e433fca8933a86a8189abfd000c618e5e3a2c3b7b8fa2b1ee6c77e53c79` |
 | The extra sent back | `f9e2f243eb048426f43c8fc623a1c65fa1fac2222ef1c8ccf3b69eedb40944a2` |
@@ -50,7 +51,7 @@ GitHub rebuilds the contract on every push and fails unless it is byte for byte 
 You need Node 20 or newer. There are no keys to set up. Clone the repo, open the folder and run `npm run demo`. It makes real testnet transactions: a business gets paid from Base, sends back the extra and withdraws.
 
 ## What isn't done yet
-- Nobody independent has audited it, so I keep mainnet amounts small.
-- On mainnet it only serves the project's own contract for now. On testnet any business can open an account.
+- Nobody independent has audited it, so the site only makes real-money invoices up to $100.
+- Any business with a Stellar wallet can open a real-money account since 25 December. That is after the video was recorded, so the video still says it comes next. No business but mine has been paid through it yet.
 - Arbitrum payments, fingerprint sign-up, x402 and AI assistants run on testnet. The bank cash-out uses a public test service, not a real bank.
 - I tested fingerprint sign-up with Chrome's virtual authenticator, not on a physical phone yet.

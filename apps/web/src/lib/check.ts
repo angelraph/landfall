@@ -5,7 +5,7 @@
  * An invoice's deposit address belongs to that invoice alone, so an old or borrowed payment can't pass as a new one.
  */
 import { contractBytes32 } from "./cctp";
-import { NETWORKS, type DepotChain, type NetworkConfig, type NetworkId } from "./config";
+import { NETWORKS, depotFor, type DepotChain, type NetworkConfig, type NetworkId } from "./config";
 import { readEvents, readInvoice, readInvoices, usdc, type InvoiceView } from "./stellar";
 
 export type Verdict = {
@@ -92,8 +92,8 @@ async function onStellar(net: NetworkConfig, code: string): Promise<Found | null
 
 /** Which of this business's invoices do these deposit addresses belong to? One read for all of them. */
 async function depositOwner(f: Found, invoices: InvoiceView[]): Promise<{ id: number; transfer: Transfer } | null> {
-  const depot = f.net.depot;
-  if (!depot || !f.evm || !invoices.length) return null;
+  if (!f.net.depot || !f.evm || !invoices.length) return null;
+  const depot = depotFor(f.net, f.net.landfall!);
   const { createPublicClient, http, parseAbi, zeroAddress } = await import("viem");
   const client = createPublicClient({ transport: http(f.evm.rpc) });
   // An address is made from the invoice and from where a refund should go: usually the sender, or nobody.

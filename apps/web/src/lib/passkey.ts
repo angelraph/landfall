@@ -150,7 +150,7 @@ export async function callWithPasskey(
 export async function openPasskeyAccount(p: Passkey & { publicKey: Uint8Array }): Promise<{ owner: string; hash: string }> {
   const net = NETWORKS.testnet;
   const id = await credentialHash(p);
-  const { hash, value } = await callWithPasskey(net, null, null, net.accounts!.passkeys, "open", (b) => [
+  const { hash, value } = await callWithPasskey(net, null, null, net.accounts!.passkeys!, "open", (b) => [
     b.xdr.ScVal.scvBytes(id),
     b.xdr.ScVal.scvBytes(p.publicKey),
   ]);

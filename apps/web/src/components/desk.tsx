@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { businessFor } from "@/lib/business";
+import { REAL_MONEY } from "@/lib/config";
 import { activeAccount, activeNetwork as net, refreshContract, useContract, withNetwork } from "@/lib/hooks";
 import { createInvoice, invoiceLink, privateWords, rememberWords } from "@/lib/invoice-link";
 import { settle } from "@/lib/progress";
@@ -11,6 +12,7 @@ import { invoiceWAddress, shortAddr } from "@/lib/strkey";
 import { connectWallet, signAndSend, toStroops } from "@/lib/wallet";
 import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
+import { OpenAccountCard } from "./open-account-card";
 import { OperatorCard } from "./operator-card";
 import { CashOutCard } from "./cash-out-card";
 import { ShareInvoice } from "./share-link";
@@ -47,6 +49,8 @@ function CreateInvoice({ owner }: { owner: string }) {
     try {
       const value = toStroops(amount);
       if (value <= 0n) throw new Error("Enter an amount above zero.");
+      if (net.id === "mainnet" && (value < toStroops(String(REAL_MONEY.min)) || value > toStroops(String(REAL_MONEY.max))))
+        throw new Error(`For now, real-money invoices can be from $${REAL_MONEY.min} to $${REAL_MONEY.max}.`);
       const signer = await connectWallet(net);
       if (signer !== owner) throw new Error(`Only this business's owner can create invoices. Switch your wallet to ${shortAddr(owner, 5, 5)}.`);
       const words = privateWords(from, what);
@@ -114,6 +118,7 @@ function CreateInvoice({ owner }: { owner: string }) {
       ) : (
         <p className="mt-3 text-[12px] leading-relaxed text-slate">
           The names stay in the link. Only a fingerprint of them, and the amount, go on the public record.
+          {net.id === "mainnet" ? ` While our independent security review is still to come, an invoice can be from $${REAL_MONEY.min} to $${REAL_MONEY.max}.` : ""}
         </p>
       )}
     </div>
@@ -313,6 +318,7 @@ export function Desk() {
   const paid = data ? data.invoices.filter((i) => i.status === "Paid" || i.status === "Overpaid").length : null;
   return (
     <div className="space-y-6">
+      {net.id === "mainnet" && net.accounts && !activeAccount() ? <OpenAccountCard /> : null}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Total held"

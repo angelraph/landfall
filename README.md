@@ -41,7 +41,9 @@ With Landfall, each client gets a link to their own invoice, and each invoice ha
 | Contract | Address |
 |---|---|
 | Landfall, on Stellar | [`CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL`](https://stellar.expert/explorer/public/contract/CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL) |
-| Deposit-address factory, on Base | [`0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59`](https://basescan.org/address/0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59) |
+| Deposit addresses for it, on Base | [`0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59`](https://basescan.org/address/0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59) |
+| Opens an account for any business, on Stellar | [`CCOQJD54LHPMHO6EFRISVINI7L6S6EZXFZOGTW5YPO3463DOUW2MDLPH`](https://stellar.expert/explorer/public/contract/CCOQJD54LHPMHO6EFRISVINI7L6S6EZXFZOGTW5YPO3463DOUW2MDLPH) |
+| Deposit addresses for every business, on Base | [`0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c`](https://basescan.org/address/0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c) |
 
 One invoice from start to finish, on 24 December, with our own computer switched off:
 
@@ -125,26 +127,26 @@ Every way of paying ends in one contract that knows what each dollar is for.
 |---|---|
 | Soroban contracts | 47 tests, no Clippy warnings, and a random 200-step sequence that checks every balance |
 | Deposit contracts | 31 Foundry tests |
-| Relayer, kit, assistants, site | 24 tests |
+| Relayer, kit, assistants, site | 27 tests |
 | Source against mainnet | [Rebuilt and compared on every push](https://github.com/angelraph/landfall/actions/workflows/ci.yml) |
 | Every on-chain claim | [Checked again in your browser](https://landfall-tau.vercel.app/verify) |
 
 - **Enforced by the contract:** only Circle's message for this contract is accepted. The credit equals the measured change in balance. No payment is credited twice. Only the owner withdraws, and only money that paid an invoice.
 - **Trusted:** Circle, for USDC and CCTP. The operator key, for crediting plain Stellar transfers and returning extra money. It can't withdraw, and the owner can remove it.
 
-Landfall has not been independently audited. We recommend modest amounts on mainnet. Our own review, with every problem we found and fixed, is in [AUDIT.md](AUDIT.md), and the threats are in [THREAT-MODEL.md](THREAT-MODEL.md).
+Landfall has not been independently audited. The site keeps real-money invoices to $100 for now; the contract itself has no such limit. Our own review, with every problem we found and fixed, is in [AUDIT.md](AUDIT.md), and the threats are in [THREAT-MODEL.md](THREAT-MODEL.md).
 
 ## What runs where
 
 | | Mainnet | Testnet |
 |---|---|---|
-| Invoices, W addresses, payment from Base and refund to Base | Yes, for the project's own contract | Yes |
-| Hosted settlement | Yes, for the project's own contract | Yes, with a sweep for closed pages |
+| Invoices, W addresses, payment from Base and refund to Base | Yes | Yes |
+| Hosted settlement | Yes | Yes, with a sweep for closed pages |
 | Check a payment, proof of income | Yes | Yes |
-| Any business opens its own contract, with a passkey or a quick test key | | Yes |
+| Any business opens its own contract | With a Stellar wallet. Early access: invoices from $1 to $100 | With a passkey or a quick test key |
 | Payment from Arbitrum | | Yes |
 | AI assistants (MCP) and x402 | | Yes |
-| Developer kit, signed notifications, example shop | Reading, addresses, notifications | Yes |
+| Developer kit, signed notifications, example shop | Kit and notifications | Yes |
 | Bank cash-out (SEP-10, SEP-24) | | With Stellar's public test anchor: no real bank |
 
 - Testnet contract: `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
@@ -158,7 +160,7 @@ Landfall has not been independently audited. We recommend modest amounts on main
 | 15 December | A deposit address for each invoice, the threat model, the first one-command demo |
 | 23 December | One factory address on every network, and a page that checks its own claims |
 | 24 December | Mainnet. Any business on testnet, passkeys, hosted settlement, the kit and shop, AI assistants and x402, test bank cash-out |
-| 25 December | Plain words across the site, check a payment, proof of income, try to steal it, cancelling and sharing invoices |
+| 25 December | Plain words across the site, check a payment, proof of income, try to steal it, cancelling and sharing invoices. Mainnet opened to any business with a Stellar wallet |
 
 The [changelog](https://landfall-tau.vercel.app/changelog) has every step with its commit.
 
@@ -218,7 +220,8 @@ media/             Pictures for this page, and everything the demo video is made
 
 ## Limits
 
-- No independent audit, so mainnet serves only the project's own contract for now.
+- No independent audit, so the site makes real-money invoices of $100 at most.
+- Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.
 - Fingerprint sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.
 - A real bank payout needs a licensed partner.
 - Amounts are public, as they are for every USDC transfer. What an invoice is for is not.

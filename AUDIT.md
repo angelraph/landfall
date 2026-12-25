@@ -8,10 +8,10 @@ This is our own review of Landfall, written while building it. **It is not an in
 |---|---|---|
 | Invoices, settlement, refunds, withdrawal | `contracts/landfall` | Yes |
 | Deposit addresses | `contracts/evm-depot` | Yes, on Base |
-| A contract per business | `contracts/landfall-factory` | Testnet |
+| A contract per business | `contracts/landfall-factory` | Yes |
 | Accounts owned by a fingerprint or face | `contracts/passkey-account`, `contracts/passkey-factory` | Testnet |
 | x402 payments | `contracts/agent-pay`, `apps/web/src/app/api/x402` | Testnet |
-| Hosted service, site, relayer, kit, assistants | `apps/web`, `services/relayer`, `packages` | Service and site, for the project's own contract |
+| Hosted service, site, relayer, kit, assistants | `apps/web`, `services/relayer`, `packages` | Service, site and kit |
 
 ## What we found and fixed
 
@@ -30,6 +30,7 @@ This is our own review of Landfall, written while building it. **It is not an in
 | 11 | A receipt could be opened for a look-alike contract | A forged "Paid" receipt that looked like ours | The page checks that Landfall opened the account, and warns if not (25 December) |
 | 12 | While testing `/check`, a real payment to another account got a green answer when a test account was selected | A seller trusting a payment that wasn't theirs | A payment on the other network is never a yes. Found before release (25 December) |
 | 13 | A crafted proof-of-income link passed the network check | The page would have failed in a confusing way; no amount could be faked | Stricter reading, with a test. Found before release (25 December) |
+| 14 | The pay page didn't check that a link's account was opened with Landfall | A payer could have sent real money to a look-alike contract that keeps it | The page asks the factory first, and offers no way to pay if the account isn't ours. Found while preparing to open mainnet to other businesses |
 
 None of these let anyone withdraw money from the contract.
 
@@ -40,7 +41,7 @@ None of these let anyone withdraw money from the contract.
 | Soroban contracts | 47 tests, and no Clippy warnings |
 | Main contract | A 200-step random sequence over every entry point, checking the balances after each step |
 | Deposit contracts | 31 Foundry tests, including fuzzing and pinned message bytes |
-| Relayer, kit, assistants, site | 7, 7, 4 and 6 tests |
+| Relayer, kit, assistants, site | 7, 7, 4 and 9 tests |
 | Source and mainnet | GitHub rebuilds the contract on every push and compares it byte for byte |
 | Live contract | [Seven attacks](https://landfall-tau.vercel.app/challenge), answered by a public Stellar node |
 | Live endpoint | `packages/mcp/attack.mjs` tries to misuse the x402 endpoint |
@@ -49,7 +50,7 @@ None of these let anyone withdraw money from the contract.
 
 | | Why it matters | What we do about it |
 |---|---|---|
-| No independent audit | We can miss our own mistakes | Mainnet serves only the project's own contract, with small amounts |
+| No independent audit | We can miss our own mistakes | The site makes real-money invoices of $100 at most, and says why |
 | The operator decides which invoice a plain Stellar transfer belongs to | A leaked key could credit the wrong invoice or misdirect extra money | It can't withdraw, and the owner can remove it at any time |
 | Passkeys were tested with Chrome's virtual authenticator | A real phone may behave differently | Testnet only until it has been tried on phones |
 | A passkey that isn't synced can't be recovered | The account would be lost with the device | The site says so before sign-up |

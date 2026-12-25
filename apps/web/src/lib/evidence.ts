@@ -111,6 +111,11 @@ export const CLAIMS: Claim[] = [
   { group: "First demo script, 15 December", claim: "Refund minted on Base", check: bs("0x6e98482f806a64271711f9884ded13432231aeba90275e2c2679bf2f24159f2b") },
   { group: "First demo script, 15 December", claim: "Invoice #7: Open → Partial → Overpaid → Paid", check: { kind: "invoice", network: "testnet", id: 7, status: "Paid" } },
 
+  // Open to everyone (mainnet)
+  { group: "Mainnet, open to any business", claim: "Factory that opens a separate contract for each business", check: { kind: "tx", chain: "stellar-mainnet", hash: "4159b4a65a0529cd7dd9ece1b701f97f74cecf1087aad6f69d97ed275d2e051f" } },
+  { group: "Mainnet, open to any business", claim: "Deposit addresses for every business, on Base", check: { kind: "code", chain: "base", address: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c" } },
+  { group: "Mainnet, open to any business", claim: "A second account opened with one signature, by our own deploy key", check: { kind: "tx", chain: "stellar-mainnet", hash: "48b468892596832d0ce0f474b253fdf7acfb5898220db7e58ebc31627f30d528" } },
+
   // Open to everyone (testnet)
   { group: "Open to any business, settled by the hosted service", claim: "Factory that opens a separate contract for each business", check: st("13be52225d3f71b7d60bd35a6abd52b8ae3700f5ec2ff10b1cb79e62eb3f64a4") },
   { group: "Open to any business, settled by the hosted service", claim: "One deposit-address factory for every business, on Base Sepolia", check: { kind: "code", chain: "base-sepolia", address: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c" } },

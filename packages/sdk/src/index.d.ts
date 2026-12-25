@@ -20,19 +20,22 @@ export type NetworkInfo = {
     /**
      * Opens a Landfall contract for any business.
      */
-    accountFactory: string | null;
+    accountFactory: string;
     /**
      * The hosted service. It can credit payments and return extra money, never withdraw.
      */
-    operator: string | null;
+    operator: string;
     /**
-     * Makes deposit addresses.
+     * Makes every business's deposit addresses.
      */
     depotFactory: string;
     /**
-     * Set if that factory serves one contract only.
+     * Landfall's own contract, if it has a factory of its own.
      */
-    onlyContract: string | null;
+    first: {
+        contract: string;
+        depotFactory: string;
+    } | null;
     chains: Chain[];
 };
 /**
@@ -46,10 +49,10 @@ export type NetworkInfo = {
  * @property {string} passphrase
  * @property {string} rpc
  * @property {string} usdcIssuer Circle's account for USDC on Stellar.
- * @property {string | null} accountFactory Opens a Landfall contract for any business.
- * @property {string | null} operator The hosted service. It can credit payments and return extra money, never withdraw.
- * @property {string} depotFactory Makes deposit addresses.
- * @property {string | null} onlyContract Set if that factory serves one contract only.
+ * @property {string} accountFactory Opens a Landfall contract for any business.
+ * @property {string} operator The hosted service. It can credit payments and return extra money, never withdraw.
+ * @property {string} depotFactory Makes every business's deposit addresses.
+ * @property {{ contract: string, depotFactory: string } | null} first Landfall's own contract, if it has a factory of its own.
  * @property {Chain[]} chains
  */
 /** Every value is a public on-chain address; EVIDENCE.md in the repository has the deployments. */

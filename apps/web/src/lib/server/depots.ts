@@ -1,7 +1,7 @@
 import "server-only";
 import { keccak_256 } from "@noble/hashes/sha3.js";
-import { bytesToHex, hexToBytes, parseAbiItem, zeroAddress, type Hex } from "viem";
-import { FACTORY_ABI, HOUR, TESTNET, reader, recentLogs, type SourceChain } from "./chains";
+import { bytesToHex, erc20Abi, hexToBytes, parseAbiItem, zeroAddress, type Hex } from "viem";
+import { FACTORY_ABI, HOUR, TESTNET, reader, recentLogs, type Service, type SourceChain } from "./chains";
 import code from "./depot-code.json";
 import { contractBytes32 } from "./stellar";
 
@@ -31,6 +31,29 @@ function encode(inv: OpenInvoice): Uint8Array {
   args.set(hexToBytes(contractBytes32(inv.account)));
   new DataView(args.buffer).setBigUint64(56, BigInt(inv.id));
   return args;
+}
+
+/**
+ * Which of `invoices` have money at the address for payers without a way back (an exchange or app). Two reads for all of
+ * them, so it works on mainnet too. Only for businesses DepotFactoryV4 serves.
+ */
+export async function withMoneyWaiting(s: Service, c: SourceChain, invoices: OpenInvoice[]): Promise<OpenInvoice[]> {
+  if (!invoices.length) return [];
+  const all = { allowFailure: false, batchSize: 16_384 } as const;
+  const addresses = await reader(c).multicall({
+    ...all,
+    contracts: invoices.map((i) => ({
+      address: s.net.depot!.factory as Hex,
+      abi: FACTORY_ABI,
+      functionName: "depotAddress" as const,
+      args: [contractBytes32(i.account), BigInt(i.id), zeroAddress] as const,
+    })),
+  });
+  const balances = await reader(c).multicall({
+    ...all,
+    contracts: addresses.map((a) => ({ address: c.usdc, abi: erc20Abi, functionName: "balanceOf" as const, args: [a] as const })),
+  });
+  return invoices.filter((_, i) => balances[i] >= s.minDeposit);
 }
 
 /**

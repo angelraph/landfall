@@ -72,7 +72,9 @@ export type Service = {
   fee: string;
   /** Calls that need no authority are spread over accounts the test faucet opens. On mainnet the operator sends them. */
   senders: number;
-  /** Ledgers to read per event request. Mainnet USDC is too busy for more. */
+  /** Smaller deposits (6 decimals) wait for more: moving them costs the service more than they are worth. */
+  minDeposit: bigint;
+  /** Ledgers to read per request for USDC's events. Mainnet USDC is too busy for more. */
   eventStep: number;
 };
 
@@ -84,6 +86,7 @@ export const TESTNET: Service = {
   keys: { stellar: "HOSTED_STELLAR_SECRET", evm: "HOSTED_EVM_KEY" },
   fee: "1000000",
   senders: 12,
+  minDeposit: 10_000n,
   eventStep: 10_000,
 };
 export const MAINNET: Service = {
@@ -94,12 +97,13 @@ export const MAINNET: Service = {
   keys: { stellar: "MAINNET_OPERATOR_SECRET", evm: "MAINNET_EVM_GAS_KEY" },
   fee: "10000",
   senders: 0,
+  minDeposit: 100_000n,
   eventStep: 2_000,
 };
 export const serviceFor = (network: NetworkId) => (network === "mainnet" ? MAINNET : TESTNET);
 export const hasKeys = (s: Service) => !!process.env[s.keys.stellar] && !!process.env[s.keys.evm];
 
-/** DepotFactoryV4, which serves every business. Mainnet has the first factory: the same calls without `landfall`. */
+/** DepotFactoryV4, which serves every business. The project's own mainnet contract uses the first factory: the same calls without `landfall`. */
 export const FACTORY_ABI = parseAbi([
   "function depotAddress(bytes32 landfall, uint64 invoiceId, address refundTo) view returns (address)",
   "function flush(bytes32 landfall, uint64 invoiceId, address refundTo, uint256 maxFee, uint32 finality) returns (address depot, uint256 amount)",

@@ -33,15 +33,16 @@ export interface NetworkConfig {
   /**
    * Per-invoice deposit addresses (contracts/evm-depot). The factory has the same address on every chain,
    * so each invoice's deposit address is identical on all of them. `live` = factory deployed there.
-   * `perAccount` = DepotFactoryV4, which serves every business; false = the first factory, which serves only `landfall`.
+   * `factory` is DepotFactoryV4, which serves every business. `ownFactory` is the first factory, which serves only the
+   * project's own contract, where that contract's addresses still come from it. Use `depotFor` to pick.
    */
-  depot: { factory: string; chains: DepotChain[]; perAccount: boolean } | null;
+  depot: { factory: string; ownFactory: string | null; chains: DepotChain[] } | null;
   /**
    * Lets any business open its own Landfall contract (contracts/landfall-factory). `operator` is the hosted
    * service that credits payments for it: it can never withdraw, and the owner can remove it.
    * `passkeys` opens accounts controlled by a fingerprint or face (contracts/passkey-factory).
    */
-  accounts: { factory: string; operator: string; passkeys: string } | null;
+  accounts: { factory: string; operator: string; passkeys: string | null } | null;
   /** Pays an invoice with an x402 payment in one transaction (contracts/agent-pay). */
   agentPay: string | null;
   /** The anchor that turns USDC into a bank payment (SEP-24). Stellar's public test anchor: no real bank is behind it. */
@@ -72,7 +73,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     },
     depot: {
       factory: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c",
-      perAccount: true,
+      ownFactory: null,
       chains: [
         { id: 84532, name: "Base Sepolia", short: "Base", rpc: "https://sepolia.base.org", usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e", explorer: "https://sepolia.basescan.org", live: true },
         { id: 421614, name: "Arbitrum Sepolia", short: "Arbitrum", rpc: "https://sepolia-rollup.arbitrum.io/rpc", usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d", explorer: "https://sepolia.arbiscan.io", live: true },
@@ -107,18 +108,31 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
       forwarder: "CBZL2IH7F6BIDAA3WBNXYKIXSATJGMSW7K5P5MJ6STX5RXN47TZJDF5T",
     },
     depot: {
-      factory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
-      perAccount: false,
+      factory: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c",
+      ownFactory: "0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59",
       chains: [
         { id: 8453, name: "Base", short: "Base", rpc: "https://base-rpc.publicnode.com", usdc: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", explorer: "https://basescan.org", live: true },
         { id: 42161, name: "Arbitrum One", short: "Arbitrum", rpc: "https://arb1.arbitrum.io/rpc", usdc: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831", explorer: "https://arbiscan.io", live: false },
       ],
     },
-    accounts: null,
+    accounts: {
+      factory: "CCOQJD54LHPMHO6EFRISVINI7L6S6EZXFZOGTW5YPO3463DOUW2MDLPH",
+      operator: "GDLPQDUFYJJZJCWUOZ3BZWUODD2HVMKLJTFYV2O47UOATNBVQEIVA7GL",
+      passkeys: null,
+    },
     agentPay: null,
     anchor: null,
   },
 };
+
+/** The factory that makes one account's deposit addresses. `perAccount`: its calls also take the account. */
+export function depotFor(net: NetworkConfig, account: string): { factory: string; perAccount: boolean } {
+  const { factory, ownFactory } = net.depot!;
+  return ownFactory && account === NETWORKS[net.id].landfall ? { factory: ownFactory, perAccount: false } : { factory, perAccount: true };
+}
+
+/** The smallest and largest real-money invoice this site makes, in dollars, until the independent review is done. */
+export const REAL_MONEY = { min: 1, max: 100 };
 
 export const DEFAULT_NETWORK: NetworkId = "testnet";
 

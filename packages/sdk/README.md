@@ -29,4 +29,4 @@ Step by step: [/integrate](https://landfall-tau.vercel.app/integrate). A working
 
 `npm test` runs the tests. After changing the code, `npm run types` rebuilds the `.d.ts` files.
 
-Opening a business works on testnet today. Not published to npm. Not independently audited.
+Every call takes `{ network: "mainnet" }`; leave it out for testnet. On mainnet the owner needs a little XLM, and amounts should stay modest: the contracts have not been independently audited. Not published to npm.

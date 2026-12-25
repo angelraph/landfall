@@ -1,14 +1,14 @@
 "use client";
 
 /**
- * Businesses opened on this site, on Stellar's testnet, so anyone can use Landfall without a wallet. The owner is
- * either a passkey (the device keeps the key and asks for a fingerprint, face or PIN) or a quick test key kept in this
- * browser's storage. Both only ever control test money.
+ * Businesses opened on this site. With test money, anyone can open one without a wallet: the owner is either a passkey
+ * (the device keeps the key and asks for a fingerprint, face or PIN) or a quick test key kept in this browser's storage.
+ * With real money the owner is always the person's own Stellar wallet, and this browser only remembers the name.
  */
-import { NETWORKS } from "./config";
+import { NETWORKS, type NetworkConfig, type NetworkId } from "./config";
 import { choosePasskey, createPasskey, credentialHash, openPasskeyAccount, type Passkey } from "./passkey";
 import { view } from "./stellar";
-import { signAndSend } from "./wallet";
+import { connectExtension, costOf, signAndSend } from "./wallet";
 
 export type Business = {
   name: string;
@@ -18,11 +18,13 @@ export type Business = {
   owner: string;
   passkey?: Passkey;
   secret?: string;
+  /** Left out for the test network. */
+  net?: NetworkId;
 };
 
 const KEY = "landfall.businesses";
 
-export function myBusinesses(): Business[] {
+function everyBusiness(): Business[] {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     return Array.isArray(v) ? v : [];
@@ -31,11 +33,12 @@ export function myBusinesses(): Business[] {
   }
 }
 
-export const businessFor = (account: string | null) => myBusinesses().find((b) => b.account === account) ?? null;
+export const myBusinesses = (network: NetworkId = "testnet") => everyBusiness().filter((b) => (b.net ?? "testnet") === network);
+export const businessFor = (account: string | null) => everyBusiness().find((b) => b.account === account) ?? null;
 
 function remember(b: Business) {
   try {
-    localStorage.setItem(KEY, JSON.stringify([b, ...myBusinesses().filter((x) => x.account !== b.account)].slice(0, 20)));
+    localStorage.setItem(KEY, JSON.stringify([b, ...everyBusiness().filter((x) => x.account !== b.account)].slice(0, 20)));
   } catch {
     /* storage blocked: the business lasts for this visit */
   }
@@ -43,7 +46,7 @@ function remember(b: Business) {
 
 function forget(account: string) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(myBusinesses().filter((x) => x.account !== account)));
+    localStorage.setItem(KEY, JSON.stringify(everyBusiness().filter((x) => x.account !== account)));
   } catch {
     /* storage blocked: there is nothing to forget */
   }
@@ -99,12 +102,36 @@ export async function openBusiness(name: string, protection: Protection, onStage
   }
 }
 
+const openArgs = (net: NetworkConfig, owner: string) => (b: typeof import("@stellar/stellar-sdk/base")) => [
+  new b.Address(owner).toScVal(),
+  new b.Address(net.accounts!.operator).toScVal(),
+];
+
+export type WalletAccount = { owner: string; account: string; opened: boolean; /** The most it can cost to open, in stroops. */ cost: bigint };
+
+/** Asks for the visitor's own Stellar wallet and looks up its Landfall account. Nothing is signed or sent. */
+export async function lookUpWallet(net: NetworkConfig): Promise<WalletAccount> {
+  const owner = await connectExtension(net);
+  const factory = net.accounts!.factory;
+  const account = String(await view(net, factory, "address_of", (b) => [new b.Address(owner).toScVal()]));
+  const opened = Boolean(await view(net, factory, "opened_by", (b) => [new b.Address(account).toScVal()]));
+  return { owner, account, opened, cost: opened ? 0n : await costOf(net, owner, factory, "open", openArgs(net, owner)) };
+}
+
+/** Opens the wallet's own Landfall account, or returns to the one it has. The wallet pays the network and is the owner. */
+export async function openWithWallet(net: NetworkConfig, name: string, w: WalletAccount): Promise<Business> {
+  if (!w.opened) await signAndSend(net, w.owner, net.accounts!.factory, "open", openArgs(net, w.owner));
+  const business: Business = { name: name.trim() || (businessFor(w.account)?.name ?? "My business"), account: w.account, owner: w.owner, net: net.id };
+  remember(business);
+  return business;
+}
+
 /** Find the business a passkey already owns. Works on any device the passkey is synced to: nothing is looked up but the chain. */
 export async function signInWithPasskey(): Promise<Business> {
   const net = NETWORKS.testnet;
   const passkey = await choosePasskey();
   const id = await credentialHash(passkey);
-  const owner = String(await view(net, net.accounts!.passkeys, "address_of", (b) => [b.xdr.ScVal.scvBytes(id)]));
+  const owner = String(await view(net, net.accounts!.passkeys!, "address_of", (b) => [b.xdr.ScVal.scvBytes(id)]));
   const account = String(await view(net, net.accounts!.factory, "address_of", (b) => [new b.Address(owner).toScVal()]));
   const opened = await view(net, net.accounts!.factory, "opened_by", (b) => [new b.Address(account).toScVal()]);
   if (!opened) throw new Error("This passkey has no business yet. Open one first.");

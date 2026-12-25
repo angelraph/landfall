@@ -86,7 +86,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
           <Link href="/verify" className="text-navy-700 underline">
             check them
           </Link>
-          . Today only our own account uses real money. Other businesses can use test money until an independent security review is done. Read more about{" "}
+          . Any business with a Stellar wallet can open an account for real money, with invoices up to $100 until an independent security review is done. Read more about{" "}
           <Link href="/security" className="text-navy-700 underline">
             safety
           </Link>

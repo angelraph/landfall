@@ -13,8 +13,9 @@ type Any = any;
 
 export const WALLET = "Varial (formerly Freighter)";
 
+/** A test business whose key is here or on the device. Real money is never signed for here: it always asks the wallet. */
 const trialKey = (net: NetworkConfig, match: (b: { account: string; owner: string }) => boolean) =>
-  net.id === "testnet" ? myBusinesses().find(match) : undefined;
+  net.id === "testnet" ? myBusinesses().find((b) => (b.passkey || b.secret) && match(b)) : undefined;
 
 /** The account that will sign: the trial business's owner when one is open, otherwise the visitor's wallet. */
 export async function connectWallet(net: NetworkConfig): Promise<string> {
@@ -35,6 +36,9 @@ export async function connectExtension(net: NetworkConfig): Promise<string> {
   }
   return acc.address;
 }
+
+/** The most to offer the network for a place in a ledger, in stroops. It takes what others pay, usually far less. */
+const FEE = "1000000";
 
 export type TxStep = "building" | "signing" | "submitting" | "confirming" | "done";
 
@@ -81,7 +85,7 @@ export async function signAndSend(
   let prepared: Any;
   try {
     const account = await server.getAccount(source);
-    const tx = new base.TransactionBuilder(account, { fee: "1000000", networkPassphrase: net.passphrase })
+    const tx = new base.TransactionBuilder(account, { fee: FEE, networkPassphrase: net.passphrase })
       .addOperation(new base.Contract(contractId).call(method, ...args(base)))
       .setTimeout(120)
       .build();
@@ -91,6 +95,37 @@ export async function signAndSend(
   }
 
   return signAndSubmit(net, source, prepared, server, onStep, secret);
+}
+
+/**
+ * The most a call can cost its sender, in stroops, from a dry run. Throws a plain message when the wallet can't pay it.
+ */
+export async function costOf(net: NetworkConfig, source: string, contractId: string, method: string, args: (base: Any) => Any[]): Promise<bigint> {
+  const r = await fetch(`${net.horizon}/accounts/${source}`);
+  if (r.status === 404) throw new Error("This wallet's account isn't open on Stellar yet. Add some XLM to it first.");
+  if (!r.ok) throw new Error("Stellar did not answer. Try again in a moment.");
+  const a = (await r.json()) as { subentry_count: number; num_sponsoring?: number; num_sponsored?: number; balances: { asset_type: string; balance: string; selling_liabilities?: string }[] };
+  const [base, rpc] = await Promise.all([import("@stellar/stellar-sdk/base"), import("@stellar/stellar-sdk/rpc")]);
+  const server = new rpc.Server(net.rpc);
+  let cost: bigint;
+  try {
+    const tx = new base.TransactionBuilder(await server.getAccount(source), { fee: FEE, networkPassphrase: net.passphrase })
+      .addOperation(new base.Contract(contractId).call(method, ...args(base)))
+      .setTimeout(120)
+      .build();
+    cost = BigInt((await server.prepareTransaction(tx)).fee);
+  } catch (e) {
+    throw explain(e);
+  }
+  // Stellar keeps half an XLM in the account for each thing it holds, plus one.
+  const xlm = a.balances.find((b) => b.asset_type === "native");
+  const kept = BigInt(2 + a.subentry_count + (a.num_sponsoring ?? 0) - (a.num_sponsored ?? 0)) * 5_000_000n + toStroops(xlm?.selling_liabilities ?? "0");
+  const free = toStroops(xlm?.balance ?? "0") - kept;
+  if (free < cost) {
+    const show = (v: bigint) => (Number(v < 0n ? 0n : v) / 1e7).toFixed(2);
+    throw new Error(`Opening can cost up to ${show(cost)} XLM, and this wallet has ${show(free)} XLM free to spend. Add XLM and try again.`);
+  }
+  return cost;
 }
 
 /** Make sure an account can hold USDC, which Stellar asks each classic account to accept once. */

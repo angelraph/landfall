@@ -64,8 +64,8 @@ export default function Home() {
       <Container className="mt-4">
         <div className="flex flex-col items-start gap-2 rounded-2xl bg-mist px-4 py-3 text-[13px] leading-relaxed text-slate sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>
-            <strong className="font-medium text-ink">Free to try with test money.</strong> Accounts for real money open to other businesses after an
-            independent security review.
+            <strong className="font-medium text-ink">Free to try with test money.</strong> Ready for real money? Open an account with your Stellar
+            wallet, with invoices up to $100 for now.
           </span>
           <Link href="/security" className="shrink-0 font-medium text-navy-700 hover:underline">
             How your money is kept safe →

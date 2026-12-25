@@ -1,6 +1,6 @@
 import { isAddress } from "viem";
 import { contractBytes32 } from "./cctp";
-import type { DepotChain, NetworkConfig } from "./config";
+import { depotFor, type DepotChain, type NetworkConfig } from "./config";
 
 async function ethCall(rpc: string, to: string, data: string): Promise<string> {
   const r = await fetch(rpc, {
@@ -26,7 +26,7 @@ export const looksMistyped = (a: string) => !isAddress(a) && isAddress(a, { stri
  * also takes the business's Landfall contract; the first factory serves one contract only.
  */
 export async function depotAddress(net: NetworkConfig, chain: DepotChain, invoiceId: number, refundTo?: string): Promise<string> {
-  const depot = net.depot!;
+  const depot = depotFor(net, net.landfall!);
   const args = word(invoiceId.toString(16)) + word(refundTo && isEvmAddress(refundTo) ? refundTo : ZERO);
   const data = depot.perAccount ? "0xe270170b" + word(contractBytes32(net.landfall!)) + args : "0x8226e187" + args;
   return "0x" + (await ethCall(chain.rpc, depot.factory, data)).slice(-40);

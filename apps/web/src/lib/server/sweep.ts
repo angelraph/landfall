@@ -1,7 +1,7 @@
 import "server-only";
 import { StrKey, scValToNative } from "@stellar/stellar-sdk/base";
-import { DAY, type Service } from "./chains";
-import { findDeposits, type OpenInvoice } from "./depots";
+import { DAY, TESTNET, type Service } from "./chains";
+import { findDeposits, withMoneyWaiting, type OpenInvoice } from "./depots";
 import { advance, attestation, flushes, isServed, nonceOf, recentEvents, symbol } from "./settle";
 import { address, bytes, view } from "./stellar";
 import { zeroAddress, type Hex } from "viem";
@@ -13,7 +13,7 @@ const MAX_ACCOUNTS = 100;
 /** The newest invoices whose deposit addresses are looked for, and how long that search may take. */
 const MAX_INVOICES = 300;
 const SEARCH_MS = 20_000;
-/** Where there is only one contract: how many of its newest invoices are looked at. */
+/** How many of the project's own newest invoices are looked at on mainnet. */
 const MAX_NEWEST = 15;
 /** Stop starting new work after this long, so the request ends inside its limit. */
 const BUDGET_MS = 35_000;
@@ -35,15 +35,17 @@ export async function sweep(s: Service) {
     }
   };
 
-  if (!s.net.accounts) {
-    // One contract (mainnet). Its newest invoices are known without searching, and each one is looked at in full. Too much
-    // USDC moves there to read every transfer, so an address with a way back is only found by the pay page or services/relayer.
-    await look("invoices", async () => {
+  // Too much USDC moves on mainnet to read every transfer, so there an address with a way back is only found by the pay
+  // page or services/relayer. The addresses for exchanges and apps are known, and looked at directly.
+  const everyTransfer = s === TESTNET;
+  if (s.net.depot!.ownFactory) {
+    // The project's own contract keeps the first factory. Its newest invoices are known, and each is looked at in full.
+    await look("own invoices", async () => {
       const next = Number(await view(s, s.net.landfall!, "next_id"));
       for (let id = next - 1; id >= Math.max(1, next - MAX_NEWEST); id--) add(s.net.landfall!, id);
     });
-    return finish();
   }
+  if (!s.net.accounts) return finish();
 
   const created = recentEvents(s, null, [[symbol("invoice_created"), "*"]], 6 * DAY);
   created.catch(() => {}); // reported by the searches that need it
@@ -63,6 +65,11 @@ export async function sweep(s: Service) {
     ...s.chains.map((c) =>
       look(`${c.name} deposits`, async () => {
         const invoices: OpenInvoice[] = (await created).map((ev) => ({ account: String(ev.contractId), id: Number(scValToNative(ev.topic[1])) })).reverse();
+        if (!everyTransfer) {
+          const theirs = invoices.filter((i) => i.account !== s.net.landfall);
+          for (const i of await withMoneyWaiting(s, c, theirs.slice(0, MAX_INVOICES))) add(i.account, i.id);
+          return;
+        }
         const { deposits, missed } = await findDeposits(c, invoices.slice(0, MAX_INVOICES), started + SEARCH_MS);
         for (const d of deposits) add(d.account, d.id, d.refundTo);
         if (missed) problems.push(`${c.name} deposits: no time for the ${missed} oldest invoices`);

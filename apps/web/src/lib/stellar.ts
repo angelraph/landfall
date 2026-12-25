@@ -187,7 +187,7 @@ export async function readInvoices(net: NetworkConfig, max: number): Promise<Inv
   return readInvoicesById(net, Array.from({ length: Math.min(max, next - 1) }, (_, i) => next - 1 - i));
 }
 
-/** Was this account opened by Landfall? Any other contract could claim that its invoices are paid. */
+/** Was this account opened by Landfall? Any other contract could claim that its invoices are paid, or keep the money. */
 export async function isGenuine(net: NetworkConfig, account: string): Promise<boolean> {
   if (Object.values(NETWORKS).some((n) => n.id === net.id && n.landfall === account)) return true;
   if (!net.accounts) return false;
