@@ -122,11 +122,11 @@ stellar contract invoke --network testnet \\
                 </thead>
                 <tbody className="font-mono text-[12.5px]">
                   {[
-                    ["0–7", "magic", '"LANDFALL"'],
+                    ["0 to 7", "magic", '"LANDFALL"'],
                     ["8", "version", "1"],
-                    ["9–16", "invoice id", "u64, big-endian"],
-                    ["17–20", "refund domain (optional)", "u32, big-endian CCTP domain"],
-                    ["21–52", "refund to (optional)", "bytes32, an EVM address left-padded"],
+                    ["9 to 16", "invoice id", "u64, big-endian"],
+                    ["17 to 20", "refund domain (optional)", "u32, big-endian CCTP domain"],
+                    ["21 to 52", "refund to (optional)", "bytes32, an EVM address left-padded"],
                   ].map(([b, f, v]) => (
                     <tr key={b} className="border-t border-line">
                       <td className="px-5 py-3 text-slate">{b}</td>

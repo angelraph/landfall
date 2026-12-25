@@ -73,7 +73,7 @@ export default function NetworkPage() {
               {rows.map(([name, a, b]) => (
                 <tr key={name} className="border-t border-line align-top">
                   <td className="px-5 py-4 text-[14px] font-medium text-ink">{name}</td>
-                  <td className="px-5 py-4">{a ? <Addr href={`${t.explorer}/contract/${a}`}>{a}</Addr> : <Addr>—</Addr>}</td>
+                  <td className="px-5 py-4">{a ? <Addr href={`${t.explorer}/contract/${a}`}>{a}</Addr> : <Addr>-</Addr>}</td>
                   <td className="px-5 py-4">
                     {b ? <Addr href={`${m.explorer}/contract/${b}`}>{b}</Addr> : <Addr>Not deployed</Addr>}
                   </td>

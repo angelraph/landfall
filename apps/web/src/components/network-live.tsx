@@ -68,11 +68,11 @@ export function NetworkLive() {
       <div className="grid gap-3 sm:grid-cols-2">
         {[
           { l: "Latest ledger", v: <Ticker value={top?.sequence ?? null} />, h: age !== null ? `closed ${age}s ago` : "…" },
-          { l: "Average close time", v: avg ? `${avg.toFixed(1)} s` : "—", h: "over the last few ledgers" },
-          { l: "Protocol", v: top ? String(top.protocol) : "—", h: "Protocol 30 adds W addresses" },
+          { l: "Average close time", v: avg ? `${avg.toFixed(1)} s` : "-", h: "over the last few ledgers" },
+          { l: "Protocol", v: top ? String(top.protocol) : "-", h: "Protocol 30 adds W addresses" },
           {
             l: "Soroban RPC",
-            v: rpc ? (rpc.ok ? "Healthy" : "Degraded") : "—",
+            v: rpc ? (rpc.ok ? "Healthy" : "Degraded") : "-",
             h: rpc ? `${rpc.latency} ms round trip` : "checking…",
           },
         ].map((s) => (

@@ -53,22 +53,22 @@ export function Receipt() {
           </div>
         ) : null}
         <p className="relative mt-2 text-[40px] font-semibold tracking-tight text-ink tabular-nums">
-          {inv ? usdc(inv.amount) : "—"} <span className="text-[18px] font-medium text-slate">USDC</span>
+          {inv ? usdc(inv.amount) : "-"} <span className="text-[18px] font-medium text-slate">USDC</span>
         </p>
         <dl className="relative mt-8 divide-y divide-line border-y border-line text-[14px]">
           {[
-            ["Received", inv ? `${usdc(inv.received)} USDC` : "—"],
-            ["Paid towards the invoice", inv ? `${usdc(inv.applied)} USDC` : "—"],
-            ["Extra, kept apart", inv ? `${usdc(inv.surplus)} USDC` : "—"],
-            ["Sent back to the customer", inv ? `${usdc(inv.refunded)} USDC` : "—"],
-            ["Extra money can go back to", inv ? (inv.hasRefundRoute ? (REFUND_CHAIN[inv.refundDomain] ?? `the sending network (${inv.refundDomain})`) : "A Stellar wallet") : "—"],
+            ["Received", inv ? `${usdc(inv.received)} USDC` : "-"],
+            ["Paid towards the invoice", inv ? `${usdc(inv.applied)} USDC` : "-"],
+            ["Extra, kept apart", inv ? `${usdc(inv.surplus)} USDC` : "-"],
+            ["Sent back to the customer", inv ? `${usdc(inv.refunded)} USDC` : "-"],
+            ["Extra money can go back to", inv ? (inv.hasRefundRoute ? (REFUND_CHAIN[inv.refundDomain] ?? `the sending network (${inv.refundDomain})`) : "A Stellar wallet") : "-"],
             [
               "Created",
               inv?.createdAt
                 ? new Date(inv.createdAt * 1000).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
-                : "—",
+                : "-",
             ],
-            ["Fingerprint of the description", inv ? `${inv.reference.slice(0, 16)}…` : "—"],
+            ["Fingerprint of the description", inv ? `${inv.reference.slice(0, 16)}…` : "-"],
           ].map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 py-3">
               <dt className="text-slate">{k}</dt>

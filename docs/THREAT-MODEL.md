@@ -14,7 +14,7 @@ Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `con
 | Operator ("clerk") | attribute unassigned money, refund surplus | withdraw, change roles |
 | Payer | pay, send to a W address or deposit address, burn via CCTP; withdraw from their own deposit address before a flush if they set a refund address | anything else |
 | Anyone | call `settle_cctp`, flush deposit addresses, read everything | redirect funds: all destinations are fixed by the contracts |
-| Circle (attesters, CCTP contracts) | attest and mint USDC | — (trusted; see below) |
+| Circle (attesters, CCTP contracts) | attest and mint USDC | none (trusted; see below) |
 | Hosted service | the same as the relayer. It is the operator of each business opened on the site (testnet) and of the project's own contract (mainnet) | withdraw, create invoices, change owners |
 | Fee relay (testnet) | pay the network fee for a call its owner has already approved | change the call, or approve anything |
 | Assistant (`packages/mcp`) | everything its own test key can, through tools with a limit per payment and per day | pass its limits through the tools |

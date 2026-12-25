@@ -29,7 +29,7 @@ export function Ticker({ value, className = "" }: { value: number | null; classN
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
   return (
-    <span className={`tabular-nums ${className}`}>{shown === null ? "—" : shown.toLocaleString("en-US")}</span>
+    <span className={`tabular-nums ${className}`}>{shown === null ? "-" : shown.toLocaleString("en-US")}</span>
   );
 }
 
@@ -84,7 +84,7 @@ export function LiveStrip({ dark = true }: { dark?: boolean }) {
       </span>
       <span className="inline-flex items-center gap-2">
         <span className={label}>USDC settled</span>
-        <span className={`${val} tabular-nums`}>{settled === null ? "—" : usdc(settled)}</span>
+        <span className={`${val} tabular-nums`}>{settled === null ? "-" : usdc(settled)}</span>
       </span>
     </div>
   );

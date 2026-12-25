@@ -41,7 +41,7 @@ function Dot({ m }: { m: Mark }) {
       aria-label={m === "part" ? "Partly" : "No"}
       className={`grid h-5 w-5 shrink-0 place-items-center rounded-full text-[12px] font-semibold ${m === "part" ? "bg-amber/15 text-[#9a6210]" : "bg-mist text-slate"}`}
     >
-      {m === "part" ? "~" : "–"}
+      {m === "part" ? "~" : "-"}
     </span>
   );
 }

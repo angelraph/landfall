@@ -575,11 +575,11 @@ export function PayPanel() {
               </Part>
               <Details
                 rows={[
-                  ["Deposit address", depot ?? "—"],
+                  ["Deposit address", depot ?? "-"],
                   ["Factory (same on every chain)", net.depot!.factory],
                   ["Circle domain of Stellar", String(net.cctp.domain)],
                   ["mintRecipient", contractBytes32(net.landfall!)],
-                  ["hookData", id ? encodeHook(id, goodRefund ? { domain: 6, evmAddress: goodRefund } : undefined) : "—"],
+                  ["hookData", id ? encodeHook(id, goodRefund ? { domain: 6, evmAddress: goodRefund } : undefined) : "-"],
                 ]}
               >
                 The deposit address is a CREATE2 contract address worked out from the business&apos;s Landfall contract, the invoice number and the

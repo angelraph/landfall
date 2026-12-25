@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Landfall brand system — palette taken from the logo (navy → teal "arrival"). */
+/* Landfall brand system: the palette is taken from the logo (navy → teal "arrival"). */
 @theme {
   --color-ink: #0a1f44;
   --color-navy-950: #030a1c;

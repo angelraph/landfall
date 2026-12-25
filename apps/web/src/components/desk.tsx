@@ -248,12 +248,12 @@ export function Desk() {
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Total held"
-          value={data ? usdc(data.balance) : "—"}
+          value={data ? usdc(data.balance) : "-"}
           hint="All the digital dollars in this account"
         />
-        <Stat label="Yours to withdraw" value={data ? usdc(data.available) : "—"} hint="Money that paid your invoices" />
-        <Stat label="Extra from customers" value={data ? usdc(data.held) : "—"} hint="Paid by mistake, ready to send back" />
-        <Stat label="Not matched yet" value={data ? usdc(data.unassigned) : "—"} hint="Arrived without an invoice" />
+        <Stat label="Yours to withdraw" value={data ? usdc(data.available) : "-"} hint="Money that paid your invoices" />
+        <Stat label="Extra from customers" value={data ? usdc(data.held) : "-"} hint="Paid by mistake, ready to send back" />
+        <Stat label="Not matched yet" value={data ? usdc(data.unassigned) : "-"} hint="Arrived without an invoice" />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">

@@ -2,7 +2,7 @@
 
 **Name:** Landfall
 
-**One line:** Get paid in dollars from other networks, know which invoice each payment is for, and send back what's extra. Settled on Stellar.
+**One line:** Send one link, get paid in USDC from another network, and see the right invoice marked paid on Stellar.
 
 **Links**
 - Try it, no wallet needed: https://landfall-tau.vercel.app/try
@@ -12,23 +12,24 @@
 - Video: see the README
 
 ## The problem
-Freelancers, studios and small shops are now paid in digital dollars, from many apps and on many networks. The money arrives without a name. If the payer forgets the memo, someone has to match it by hand, and returning an overpayment means asking for an address and hoping it's the right one.
+If you freelance or run a small shop, clients can now pay you in digital dollars. They pay from different apps and different networks, and the money shows up without a name on it. You get 50 dollars and no idea who sent it. Stellar solves this with a memo, but people forget the memo. Then you match payments by hand, and if someone paid too much you have to ask them for an address and hope they send the right one.
 
 ## What it does
-Every invoice gets its own address on each network. A customer sends USDC to it from Base or Stellar, by a plain transfer, with no memo and no wallet to connect (Arbitrum works on testnet). The money crosses through Circle CCTP and the invoice marks itself paid on Stellar. Extra money is kept apart: the business can't withdraw it, only send it back, across networks, to the address that paid.
+In Landfall, every invoice has its own payment address. Your customer sends USDC to that address from Base or Stellar, the same way they send money to anyone. They don't add a memo and they don't connect a wallet to our site. Circle's CCTP carries the money to Stellar, and the invoice marks itself paid.
+
+If the customer sends too much, the contract holds the extra separately. You can't withdraw it. You can only send it back, and it returns to the refund address that came with the payment, on the network it came from.
 
 ## Who it is for
-Someone like Ada, who runs a small design studio, has clients on different networks and doesn't want to learn any of them. She types a name, a description and an amount, and shares a link. Developers can add the same invoices to a shop with the kit.
+I built it with someone like Ada in mind. She runs a small design studio, her clients use different networks, and she doesn't want to learn about any of them. She types her business name, what the work was and the price, then shares a link. If you run a shop, there is a developer kit that adds the same invoices to your checkout.
 
 ## What is new
-- **The address is the invoice, on every network.** On Stellar it is a muxed contract address (CAP-84, Protocol 30). Elsewhere it is a CREATE2 address computed from the invoice and the way back.
-- **Settling is reconciling.** Landfall is the receiver and the only allowed caller of Circle's message, and the invoice number is inside it. One transaction mints the money and marks the invoice.
-- **The refund's way back arrives with the payment**, so nobody has to ask for an address.
-- **Software can pay the same invoice.** One contract turns an x402 payment into a paid invoice in one transaction.
+- **One invoice has an address on each network.** On Stellar it uses the muxed contract addresses that came with Protocol 30 (CAP-84). On Base it is an address calculated from the invoice and the refund address, so it exists before anyone pays.
+- **The payment and the bookkeeping happen together.** The invoice number travels inside Circle's message. The same Stellar transaction that creates the USDC also marks the invoice.
+- **The refund address arrives with the payment.** Nobody has to ask for it later.
+- **AI assistants can pay the same invoices.** One transaction takes an x402 payment and marks the invoice paid.
 
-## How Stellar is used
-Soroban contracts (Landfall, a factory that opens one per business, passkey accounts, agent payments), muxed contract addresses, the USDC Stellar Asset Contract, Circle CCTP on Stellar, fee sponsorship for passkey owners, and SEP-10 and SEP-24 with Stellar's public test anchor.
-
+## How it uses Stellar
+There are four kinds of Soroban contract: Landfall itself, a factory that opens a separate one for each business, accounts you open with a fingerprint, and one for agent payments. It also uses the USDC asset contract, Circle CCTP on Stellar, sponsored fees so passkey users don't need XLM, and Stellar's public test anchor (SEP-10 and SEP-24) for a test bank cash-out.
 ## Proof, on mainnet
 | | |
 |---|---|

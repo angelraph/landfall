@@ -8,7 +8,7 @@ import { invoiceWAddress, shortAddr } from "@/lib/strkey";
 import { StatusPill } from "./ui";
 
 function dueLabel(due: number) {
-  if (!due) return "—";
+  if (!due) return "-";
   return new Date(due * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
