@@ -60,14 +60,24 @@ const REFRESH = "landfall:refresh";
 /** Re-read the contract now, after an action on this page changed it. */
 export const refreshContract = () => window.dispatchEvent(new Event(REFRESH));
 
+/** What one part of the page has just read is given to every other part, so a total and its list never disagree. */
+const SNAPSHOT = "landfall:snapshot";
+type Snapshot = { from: typeof net; data: ContractSnapshot };
+
 export function useContract(refreshMs = 20000): Load<ContractSnapshot> {
   const [s, setS] = useState<Load<ContractSnapshot>>({ data: null, error: null, loading: true });
   useEffect(() => {
     let alive = true;
+    const from = net;
+    const take = (e: Event) => {
+      const got = (e as CustomEvent<Snapshot>).detail;
+      if (got.from === from) setS({ data: got.data, error: null, loading: false });
+    };
     const run = () =>
-      readContract(net)
-        .then((d) => alive && setS({ data: d, error: null, loading: false }))
+      readContract(from)
+        .then((data) => alive && window.dispatchEvent(new CustomEvent<Snapshot>(SNAPSHOT, { detail: { from, data } })))
         .catch((e) => alive && setS((p) => ({ ...p, error: String(e?.message ?? e), loading: false })));
+    window.addEventListener(SNAPSHOT, take);
     run();
     const t = setInterval(run, refreshMs);
     window.addEventListener(REFRESH, run);
@@ -75,6 +85,7 @@ export function useContract(refreshMs = 20000): Load<ContractSnapshot> {
       alive = false;
       clearInterval(t);
       window.removeEventListener(REFRESH, run);
+      window.removeEventListener(SNAPSHOT, take);
     };
   }, [refreshMs]);
   return s;

@@ -4,23 +4,107 @@
 
 A business sends one link. The customer pays in USDC from the network or app they already use. The money lands on Stellar, the right invoice marks itself paid, and an overpayment can go back to the network it came from. No memo, and no wallet to connect.
 
-**[Try it now](https://landfall-tau.vercel.app/try)** (a minute, no wallet, test money) · **[For judges](JUDGE.md)** · **[Verify every claim](https://landfall-tau.vercel.app/verify)**
+**[Live app](https://landfall-tau.vercel.app)** · **[Try it, no wallet](https://landfall-tau.vercel.app/try)** · **[Demo video](https://youtu.be/4HFCXebZkVg)** · **[For judges](JUDGE.md)** · **[Verify every claim](https://landfall-tau.vercel.app/verify)** · **[Submission](SUBMISSION.md)** · **[Internal review](AUDIT.md)**
 
-## How to run
+[![CI](https://github.com/angelraph/landfall/actions/workflows/ci.yml/badge.svg)](https://github.com/angelraph/landfall/actions/workflows/ci.yml) [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0B3D91)](LICENSE)
 
-You need Node 20 or newer. No keys and no configuration:
+[![Watch the demo video](media/video.png)](https://youtu.be/4HFCXebZkVg)
 
-```bash
-npm run demo          # a business is paid from Base, refunds the extra and withdraws: real testnet transactions
-npm run demo:agents   # two AI-assistant servers invoice and pay each other with x402
-npm run shop          # an example shop at http://localhost:4100
-```
+*You Got Paid. But Who Sent It? Meet Landfall on Stellar. The video uses the live site and real transactions.*
 
-The website: `cd apps/web && npm install && npm run dev`, then http://localhost:3000. It reads live data without any setup. Its `/api` routes, which move payments along, need keys described in [`.env.example`](apps/web/.env.example).
+Built for Stellar Hacks: Full Orbit.
+
+## At a glance
+
+| | |
+|---|---|
+| **For** | Freelancers, studios, exporters and shops that are paid in digital dollars |
+| **Problem** | Money arrives with no name on it, people forget the memo, and extra money is hard to return |
+| **Answer** | Every invoice has its own address on every network |
+| **Real money** | Three invoices paid on mainnet. The latest was marked paid 16 seconds after the customer sent USDC on Base |
+| **Refunds** | The extra was back in the payer's wallet on Base 11 seconds after the owner approved it |
+| **Same code** | GitHub rebuilds the contract on every push and compares it, byte for byte, with the one on mainnet |
+| **Try it** | About a minute in a browser, or `npm run demo` in a clone. No keys |
+
+## Contents
+
+[The idea in one minute](#the-idea-in-one-minute) · [Live on mainnet](#live-on-mainnet) · [Why Landfall](#why-landfall) · [Product tour](#product-tour) · [How it works](#how-it-works) · [Architecture](#architecture) · [Security](#verification-and-security) · [What runs where](#what-runs-where) · [Build log](#build-log) · [How to run](#how-to-run) · [Developer kit](#using-the-developer-kit) · [Layout](#repository-layout) · [Documents](#documents) · [Limits](#limits)
+
+## The idea in one minute
+
+Ada runs a design studio. Three clients owe her 50 dollars each. One pays from an exchange, one from a wallet on Base and one from a Stellar wallet. Three payments of 50 arrive, and none of them says who it's from.
+
+With Landfall, each client gets a link to their own invoice, and each invoice has its own address. Whatever lands there belongs to that invoice. If a client sends 60, the extra 10 is set aside. Ada can't spend it by accident. She presses one button and it goes back.
+
+## Live on mainnet
+
+| Contract | Address |
+|---|---|
+| Landfall, on Stellar | [`CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL`](https://stellar.expert/explorer/public/contract/CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL) |
+| Deposit-address factory, on Base | [`0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59`](https://basescan.org/address/0xcFAC1b7A0ecc27041D9CFBa572182Bf3D62CBd59) |
+
+One invoice from start to finish, on 24 December, with our own computer switched off:
+
+| Time (UTC) | What | Transaction |
+|---|---|---|
+| 16:42:57 | The customer sends 1.005072 USDC on Base for a 0.90 invoice | [Base `0xc094333a…`](https://basescan.org/tx/0xc094333a4db4a970a7b0e6e8e969440017c3658cd4e44d16d27b0fd6ed10ab74) |
+| 16:43:13 | Stellar marks the invoice paid, with 0.104942 extra | [Stellar `4a594e43…`](https://stellar.expert/explorer/public/tx/4a594e433fca8933a86a8189abfd000c618e5e3a2c3b7b8fa2b1ee6c77e53c79) |
+| 16:43:58 | The owner sends back the extra | [Stellar `f9e2f243…`](https://stellar.expert/explorer/public/tx/f9e2f243eb048426f43c8fc623a1c65fa1fac2222ef1c8ccf3b69eedb40944a2) |
+| 16:44:09 | It is in the customer's wallet | [Base `0xa55cb33d…`](https://basescan.org/tx/0xa55cb33d515076350d05f61694dec8e5f45f86af8bceb8dc54d70971fa6bb9a7) |
+
+Every other proof is in [EVIDENCE.md](EVIDENCE.md).
+
+## Why Landfall
+
+| When this happens | Usually | With Landfall |
+|---|---|---|
+| The customer forgets the memo | You search and guess | There is no memo. The address is the invoice |
+| They pay from another network | They have to move the money first | They send it from Base, and it arrives on Stellar |
+| They pay too much | You ask for an address and hope it's right | The extra is held apart, and the way back came with the payment |
+| They say "I've paid" and send a screenshot | You trust it, or you don't | You paste the payment code and get an answer |
+| Someone asks what you earn | You send a PDF they can't check | You send a link their own browser checks |
+
+## Product tour
+
+**The pay page** asks one question: where is your money?
+
+![The pay page](media/screens/pay.png)
+
+**Desk** shows who paid, what's yours and what to send back.
+
+![Desk](media/screens/desk.png)
+
+**Check a payment** reads the public record, not the screenshot. Here it catches a token that only calls itself USDC.
+
+![Check a payment](media/screens/check.png)
+
+**Proof of income** turns the invoices you choose into one link. It says what it proves, and what it doesn't.
+
+![Proof of income](media/screens/statement.png)
+
+**Try to steal it** runs seven attacks on the live mainnet contract, including with our own service's key.
+
+![Try to steal it](media/screens/challenge.png)
 
 ## How it works
 
-Every invoice can be paid in several ways. All of them end in one contract that knows what each dollar is for.
+Every way of paying ends in one contract that knows what each dollar is for.
+
+```mermaid
+sequenceDiagram
+    participant C as Customer
+    participant D as Deposit address on Base
+    participant S as Hosted service
+    participant X as Circle CCTP
+    participant L as Landfall on Stellar
+    C->>D: Send USDC, a plain transfer
+    S->>D: Move it on
+    D->>X: Burn, with the invoice number and refund address inside
+    S->>L: settle_cctp
+    L->>X: Receive the message and mint USDC
+    L->>L: Mark the invoice, set the extra aside
+    Note over L: One Stellar transaction
+```
 
 | The customer has | They send to | What marks the invoice paid |
 |---|---|---|
@@ -29,58 +113,157 @@ Every invoice can be paid in several ways. All of them end in one contract that 
 | A connected Stellar wallet | One signed `pay` call | The same call |
 | Software with an x402 client (testnet) | `/api/x402/{contract}/{invoice}` | `agent-pay`: transfer and credit in one transaction |
 
-Extra money is held apart from the business's own. It can only be returned: on Stellar, or through CCTP to the address that paid.
+1. **The address exists before anyone pays.** On Base it is calculated from the invoice and the refund address (CREATE2). On Stellar it is a muxed contract address, new in Protocol 30.
+2. **Settling is bookkeeping.** Landfall is the only one allowed to complete Circle's message. The transaction that creates the USDC also marks the invoice.
+3. **A mistake never strands money.** If the invoice number is unknown, the money is kept as "not matched yet" until the business assigns it.
+4. **Extra money can only go back.** The contract won't let the owner withdraw it.
 
-## What is live
+## Architecture
 
-| Piece | Mainnet | Testnet |
+```mermaid
+flowchart LR
+    subgraph People
+      B[Business: Desk]
+      P[Customer: pay page]
+      A[AI assistant or shop]
+    end
+    subgraph Site[apps/web]
+      W[Static pages that read the chain]
+      H[Hosted service]
+    end
+    subgraph EVM[Base and Arbitrum]
+      F[Deposit factory and addresses]
+    end
+    subgraph Stellar
+      L[Landfall contract]
+      K[Factory, passkey accounts, agent-pay]
+    end
+    B --> W
+    P --> W
+    A --> K
+    W --> L
+    P -- USDC --> F
+    H --> F
+    F -- Circle CCTP --> L
+    H --> L
+    K --> L
+```
+
+| Part | What it does |
+|---|---|
+| [`contracts/landfall`](contracts/landfall) | Invoices, settlement, refunds and withdrawal |
+| [`contracts/landfall-factory`](contracts/landfall-factory) | Opens a separate contract for each business |
+| [`contracts/evm-depot`](contracts/evm-depot) | A deposit address for each invoice on Base and Arbitrum |
+| [`contracts/passkey-account`](contracts/passkey-account), [`passkey-factory`](contracts/passkey-factory) | An account that only a fingerprint, face or security key can use |
+| [`contracts/agent-pay`](contracts/agent-pay) | Pays an invoice with x402 in one transaction |
+| [`apps/web`](apps/web) | The site, whose pages read the chain live, and the hosted service |
+| [`services/relayer`](services/relayer) | The same work as the hosted service, to run yourself |
+| [`packages/sdk`](packages/sdk), [`packages/mcp`](packages/mcp) | The developer kit, and tools for AI assistants |
+
+## Verification and security
+
+| Check | Result |
+|---|---|
+| Soroban contracts | 47 tests, no Clippy warnings, and a random 200-step sequence that checks every balance |
+| Deposit contracts | 31 Foundry tests |
+| Relayer, kit, assistants, site | 24 tests |
+| Source against mainnet | [Rebuilt and compared on every push](https://github.com/angelraph/landfall/actions/workflows/ci.yml) |
+| Every on-chain claim | [Checked again in your browser](https://landfall-tau.vercel.app/verify) |
+
+- **Enforced by the contract:** only Circle's message for this contract is accepted. The credit equals the measured change in balance. No payment is credited twice. Only the owner withdraws, and only money that paid an invoice.
+- **Trusted:** Circle, for USDC and CCTP. The operator key, for crediting plain Stellar transfers and returning extra money. It can't withdraw, and the owner can remove it.
+
+Landfall has not been independently audited. We recommend modest amounts on mainnet. Our own review, with every problem we found and fixed, is in [AUDIT.md](AUDIT.md), and the threats are in [THREAT-MODEL.md](THREAT-MODEL.md).
+
+## What runs where
+
+| | Mainnet | Testnet |
 |---|---|---|
-| Invoices, W addresses, payment from Base and refund to Base | Yes: [paid with real USDC](docs/EVIDENCE.md) | Yes |
-| Payment from Arbitrum | | Yes |
+| Invoices, W addresses, payment from Base and refund to Base | Yes, for the project's own contract | Yes |
+| Hosted settlement | Yes, for the project's own contract | Yes, with a sweep for closed pages |
+| Check a payment, proof of income | Yes | Yes |
 | Any business opens its own contract, with a passkey or a quick test key | | Yes |
-| Hosted settlement, with a sweep for closed pages | Yes, for the project's own contract | Yes |
-| Developer kit, signed notifications, example shop | Reading, addresses, notifications | Yes |
+| Payment from Arbitrum | | Yes |
 | AI assistants (MCP) and x402 | | Yes |
+| Developer kit, signed notifications, example shop | Reading, addresses, notifications | Yes |
 | Bank cash-out (SEP-10, SEP-24) | | With Stellar's public test anchor: no real bank |
 
-Landfall has not been independently audited. We recommend modest amounts on mainnet.
-
-- Mainnet contract: `CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL`
 - Testnet contract: `CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO`
 - Testnet factory, for any business: `CAIPV4PN5N5IRYGMV3EP5ADDFBYCLBQ2QB3I3ABXLIXDFPOMRSH4YHWY`
 
-## What's in here
+## Build log
 
-```
-contracts/landfall/          Invoices, settlement, refunds, withdrawal (Soroban, Rust)
-contracts/landfall-factory/  Opens a separate Landfall contract for each business
-contracts/agent-pay/         Pays an invoice with an x402 payment in one transaction
-contracts/passkey-account/   An account only a device's passkey can use, and passkey-factory/ to open them
-contracts/evm-depot/         A deposit address per invoice on EVM chains (Solidity, Foundry)
-services/relayer/            Settles, credits and notifies. Run your own, or use the hosted service on testnet
-packages/sdk/                Developer kit: invoices, addresses, signed notifications
-packages/mcp/                Lets AI assistants send, check and pay invoices
-examples/shop/               A small shop built with the kit, and the one-command demo
-apps/web/                    The site: static pages that read the chain live
-docs/                        Every on-chain proof, the threat model, design notes
+| Date (2026) | What was finished |
+|---|---|
+| 14 December | The contract, the first site, and a payment from Base to Stellar and back on testnet |
+| 15 December | A deposit address for each invoice, the threat model, the first one-command demo |
+| 23 December | One factory address on every network, and a page that checks its own claims |
+| 24 December | Mainnet. Any business on testnet, passkeys, hosted settlement, the kit and shop, AI assistants and x402, test bank cash-out |
+| 25 December | Plain words across the site, check a payment, proof of income, try to steal it, cancelling and sharing invoices |
+
+The [changelog](https://landfall-tau.vercel.app/changelog) has every step with its commit.
+
+## How to run
+
+You need Node 20 or newer. No keys and no configuration:
+
+```bash
+git clone https://github.com/angelraph/landfall && cd landfall
+npm run demo          # a business is paid from Base, refunds the extra and withdraws: real testnet transactions
+npm run demo:agents   # two AI-assistant servers invoice and pay each other with x402
+npm run shop          # an example shop at http://localhost:4100
 ```
 
-## Run the tests
+The website: `cd apps/web && npm install && npm run dev`, then http://localhost:3000. It reads live data without any setup. Its `/api` routes, which move payments along, need keys described in [`.env.example`](apps/web/.env.example).
+
+### Run the tests
 
 ```bash
 cargo test                                              # Soroban contracts (Rust with the wasm32v1-none target)
-cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test
-cd services/relayer && npm install && npm test
-cd packages/sdk && npm install && npm test
-cd packages/mcp && npm install && npm test
-cd apps/web && npm install && npm run lint && npm run build
+(cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test)
+(cd services/relayer && npm install && npm test)
+(cd packages/sdk && npm install && npm test)
+(cd packages/mcp && npm install && npm test)
+(cd apps/web && npm install && npm run lint && npm test && npm run build)
 ```
 
-[GitHub runs all of these](https://github.com/angelraph/landfall/actions/workflows/ci.yml) on every push. It also rebuilds the main contract and checks that it is byte for byte the one on mainnet.
+GitHub runs all of these on every push.
 
-## Trust, in short
+## Using the developer kit
 
-- **Enforced by the contract:** only Circle's message for this contract is accepted. The credit equals the measured change in balance. No payment is credited twice. Only the owner withdraws, and only money that paid an invoice. A bad invoice number never strands money: it stays unassigned.
-- **Trusted:** Circle, for USDC and CCTP. The operator key, for crediting plain Stellar transfers and returning extra money. It can't withdraw, and the owner can remove it.
+The kit creates invoices, works out their addresses and checks signed notifications. It isn't on npm yet: copy [`packages/sdk`](packages/sdk) into your project, or see how [`examples/shop`](examples/shop) uses it. The [guide](https://landfall-tau.vercel.app/integrate) has each step.
 
-Details: [docs/THREAT-MODEL.md](docs/THREAT-MODEL.md). Built for Stellar Hacks: Full Orbit. License: Apache-2.0.
+## Repository layout
+
+```
+contracts/         Soroban contracts (Rust), and evm-depot for Base and Arbitrum (Solidity)
+apps/web/          The site and the hosted service (Next.js)
+services/relayer/  Settles, credits and notifies: run your own
+packages/          sdk, the developer kit, and mcp, for AI assistants
+examples/shop/     A small shop built with the kit, and the one-command demo
+media/             Pictures for this page, and everything the demo video is made from
+```
+
+## Documents
+
+| Document | What's in it |
+|---|---|
+| [JUDGE.md](JUDGE.md) | Check Landfall in three minutes |
+| [EVIDENCE.md](EVIDENCE.md) | Every on-chain proof, with its hash |
+| [AUDIT.md](AUDIT.md) | Our own review: problems found, fixes, what's open |
+| [THREAT-MODEL.md](THREAT-MODEL.md) | Who can do what, and what is trusted |
+| [LAUNCH.md](LAUNCH.md) | What is left before real customers |
+| [SUBMISSION.md](SUBMISSION.md) | The hackathon entry |
+| [DESIGN.md](DESIGN.md) | The products we studied before designing the site |
+| [AGENTS.md](AGENTS.md) | How to work on this code |
+
+## Limits
+
+- No independent audit, so mainnet serves only the project's own contract for now.
+- Fingerprint sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.
+- A real bank payout needs a licensed partner.
+- Amounts are public, as they are for every USDC transfer. What an invoice is for is not.
+
+## License
+
+[Apache-2.0](LICENSE). Landfall is independent of Circle and the Stellar Development Foundation.

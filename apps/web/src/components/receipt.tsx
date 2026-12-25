@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { activeNetwork as net, useQueryParam, withNetwork } from "@/lib/hooks";
 import { useVerifiedWords } from "@/lib/invoice-link";
-import { readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
+import { isGenuine, readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
 import { ActivityFeed } from "./activity-feed";
 import { LogoMark } from "./logo";
@@ -18,6 +18,17 @@ export function Receipt() {
   const id = q ? Number(q) : q === null ? 1 : null;
   const [inv, setInv] = useState<InvoiceView | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [genuine, setGenuine] = useState(true);
+
+  useEffect(() => {
+    let alive = true;
+    isGenuine(net, net.landfall!)
+      .then((g) => alive && setGenuine(g))
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!id) return;
@@ -36,6 +47,11 @@ export function Receipt() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
+      {genuine ? null : (
+        <p role="alert" className="rounded-2xl bg-rose/10 p-4 text-[14.5px] font-medium text-ink lg:col-span-2">
+          Don&apos;t rely on this receipt. The account in this link was not opened by Landfall, so what it says about itself can&apos;t be trusted.
+        </p>
+      )}
       <article className="relative overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-[0_30px_80px_-50px_rgba(10,31,68,0.4)] sm:p-8">
         <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-teal/10 blur-3xl" />
         <div className="relative flex items-center justify-between">

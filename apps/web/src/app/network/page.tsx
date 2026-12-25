@@ -50,7 +50,7 @@ export default function NetworkPage() {
   ];
   return (
     <>
-      <PageHero eyebrow="Live network" strong="Stellar, right now." muted="Every figure on this page streams from the network." />
+      <PageHero eyebrow="For developers" strong="Stellar, right now." muted="Live network figures, contract addresses and testnet transactions." />
       <Container className="mt-12">
         <NetworkLive />
       </Container>

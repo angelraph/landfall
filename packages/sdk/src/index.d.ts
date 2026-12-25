@@ -52,7 +52,7 @@ export type NetworkInfo = {
  * @property {string | null} onlyContract Set if that factory serves one contract only.
  * @property {Chain[]} chains
  */
-/** Every value is a public on-chain address; docs/EVIDENCE.md in the repository has the deployments. */
+/** Every value is a public on-chain address; EVIDENCE.md in the repository has the deployments. */
 export declare const NETWORKS: Record<Network, NetworkInfo>;
 export declare const SITE = "https://landfall-tau.vercel.app";
 /** "12.50" → 125000000n. Stellar USDC has 7 decimals. Throws rather than rounding. @param {string} amount */

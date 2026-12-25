@@ -13,7 +13,7 @@ function plain(id: bigint, refundTo: Hex): Hex {
   return getContractAddress({ opcode: "CREATE2", from: FACTORY, salt: keccak256(args), bytecode: (code + args.slice(2)) as Hex });
 }
 
-test("invoice 1's address is the one that received 1.10 USDC on Base (docs/EVIDENCE.md)", () => {
+test("invoice 1's address is the one that received 1.10 USDC on Base (EVIDENCE.md)", () => {
   assert.equal(depotAddress(FACTORY, 1n, "0x9Ffe8BF12437D30dC0BB321EE9Ad76b488F664FB"), "0x903B8FeE41e124659567692bCD147050bDe0d30C");
 });
 

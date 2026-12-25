@@ -230,7 +230,7 @@ function Refund() {
   ]} />;
 }
 
-/** Times and hashes: docs/EVIDENCE.md, "Mainnet, settled by the hosted service". */
+/** Times and hashes: EVIDENCE.md, "Mainnet, settled by the hosted service". */
 function Mainnet() {
   const s = scene.mainnet, show = s.says("Our own computer");
   const rows = [

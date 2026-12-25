@@ -11,7 +11,8 @@ A guide for AI coding agents and new contributors.
 - `apps/web/`: Next.js 16 App Router with Cache Components. **Read `apps/web/node_modules/next/dist/docs/` before using Next APIs**; this version differs from older Next.js. Every page must stay static (only `/api` routes are dynamic): don't use `useSearchParams` (read the URL in `useEffect`), and don't read `Date.now()` during render.
 - `packages/sdk/`: the developer kit, plain JavaScript with JSDoc types. Run `npm run types` after changing it. The relayer imports its `events.js` and `webhooks.js`. `examples/shop/` uses it (npm copies the kit in, so reinstall after changing it) and holds `demo.js`, run by `npm run demo` at the root.
 - Bank cash-out: `apps/web/src/lib/cashout.ts` (SEP-10 and SEP-24) with Stellar's public test anchor. Testnet only; label it as a test.
-- `docs/`: `EVIDENCE.md` (every on-chain proof), `THREAT-MODEL.md`, `DESIGN-RESEARCH.md`.
+- Documents are at the root: `EVIDENCE.md` (every on-chain proof), `THREAT-MODEL.md`, `AUDIT.md` (our own review: add a line for every real bug you fix), `LAUNCH.md` (what is left before real money for everyone), `SUBMISSION.md`, `DESIGN.md`. `docs/EVIDENCE.md` only points to its new place.
+- `media/`: the README's pictures (`screenshots.mjs` retakes them from the live site) and the demo video's source.
 
 ## Commands
 ```bash
@@ -20,7 +21,7 @@ stellar contract build
 (cd contracts/evm-depot && forge install foundry-rs/forge-std --no-git && forge test -vv)   # add --fork-url https://sepolia.base.org for the fork test
 (cd services/relayer && npx tsc --noEmit && npm test)
 (cd packages/sdk && npm test) && (cd packages/mcp && npm test)
-(cd apps/web && npm run lint && npm run build)                          # all pages must print ○ (Static); only /api is ƒ
+(cd apps/web && npm run lint && npm test && npm run build)                          # all pages must print ○ (Static); only /api is ƒ
 ```
 
 ## Rules that matter
@@ -35,4 +36,6 @@ stellar contract build
 - Mainnet: `LANDFALL_NETWORK=mainnet` for the relayer. The Landfall id is compiled into `ChainConfig`, so changing it changes the factory address on every chain. `LANDFALL_CONTRACT` points the scripts at another deployment, with its own relayer state.
 - `apps/web/src/lib/server/depot-code.json` is `MerchantDepot`'s creation code: refresh it from `forge build` if that contract ever changes (the sweep checks it against the factory).
 - `JUDGE.md` and `/judge` say the same thing. Change them together, and check `/verify` after editing `lib/evidence.ts`.
-- Every on-chain action you perform for evidence goes into `docs/EVIDENCE.md`, with the hash.
+- `/check` and `/statement` read text written by strangers. Never let either say yes to something the chain didn't confirm, or to a payment found on the network the visitor didn't choose. `apps/web/test/` covers the parsing.
+- `/challenge` only simulates, with signatures enforced. It must never submit.
+- Every on-chain action you perform for evidence goes into `EVIDENCE.md`, with the hash.

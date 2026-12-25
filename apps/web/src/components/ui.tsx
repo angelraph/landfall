@@ -104,6 +104,10 @@ export function Card({ children, className = "" }: { children: ReactNode; classN
   return <div className={`rounded-2xl border border-line bg-white ${className}`}>{children}</div>;
 }
 
+/** What each status in the contract is called on the page. */
+const STATUS_WORDS: Record<string, string> = { Open: "Waiting", Partial: "Part paid", Void: "Cancelled" };
+export const statusWords = (status: string) => STATUS_WORDS[status] ?? status;
+
 export function StatusPill({ status }: { status: string }) {
   const map: Record<string, string> = {
     Paid: "bg-teal/12 text-[#078a71] ring-teal/30",
@@ -119,7 +123,7 @@ export function StatusPill({ status }: { status: string }) {
       }`}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
-      {status}
+      {statusWords(status)}
     </span>
   );
 }

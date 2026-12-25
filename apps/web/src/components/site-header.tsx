@@ -8,14 +8,13 @@ import { NetworkSwitch } from "./network-gate";
 
 export const NAV = [
   { href: "/try", label: "Try it" },
-  { href: "/product", label: "Product" },
   { href: "/how-it-works", label: "How it works" },
-  { href: "/use-cases", label: "Use cases" },
+  { href: "/product", label: "What you get" },
+  { href: "/use-cases", label: "Who it's for" },
+  { href: "/security", label: "Safety" },
+  { href: "/verify", label: "Proof" },
+  { href: "/faq", label: "Help" },
   { href: "/developers", label: "Developers" },
-  { href: "/security", label: "Security" },
-  { href: "/network", label: "Live network" },
-  { href: "/verify", label: "Verify" },
-  { href: "/faq", label: "FAQ" },
 ];
 
 export function SiteHeader() {
@@ -36,7 +35,7 @@ export function SiteHeader() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-[background,box-shadow] duration-300 ${
+      className={`sticky top-0 z-50 print:hidden transition-[background,box-shadow] duration-300 ${
         scrolled || open
           ? "bg-white/85 shadow-[0_1px_0_0_var(--color-line)] backdrop-blur-xl"
           : "bg-white/0"
@@ -58,14 +57,7 @@ export function SiteHeader() {
                   active ? "bg-mist text-ink" : "text-slate hover:text-ink"
                 }`}
               >
-                {n.label === "Live network" ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-teal" />
-                    {n.label}
-                  </span>
-                ) : (
-                  n.label
-                )}
+                {n.label}
               </Link>
             );
           })}
@@ -115,7 +107,7 @@ export function SiteHeader() {
         }`}
       >
         <nav className="flex flex-col divide-y divide-line border-y border-line" aria-label="Mobile">
-          {[...NAV, { href: "/compare", label: "Compare" }, { href: "/integrate", label: "Integrate" }, { href: "/desk", label: "Desk" }, { href: "/pay", label: "Pay an invoice" }, { href: "/judge", label: "For judges" }, { href: "/changelog", label: "Changelog" }, { href: "/about", label: "About" }].map((n) => (
+          {[...NAV, { href: "/desk", label: "Your Desk" }, { href: "/pay", label: "Pay an invoice" }, { href: "/check", label: "Check a payment" }, { href: "/statement", label: "Proof of income" }, { href: "/challenge", label: "Try to steal it" }, { href: "/judge", label: "For judges" }, { href: "/about", label: "About" }].map((n) => (
             <Link
               key={n.href}
               href={n.href}

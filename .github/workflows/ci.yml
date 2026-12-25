@@ -77,7 +77,7 @@ jobs:
           - { name: Relayer, dir: services/relayer, run: npm run typecheck && npm test }
           - { name: Developer kit, dir: packages/sdk, run: npm run types && git diff --exit-code -- src && npm test }
           - { name: Assistants, dir: packages/mcp, run: npm test }
-          - { name: Site, dir: apps/web, run: npm run lint && npx tsc --noEmit && npm run build }
+          - { name: Site, dir: apps/web, run: npm run lint && npx tsc --noEmit && npm test && npm run build }
     defaults:
       run:
         working-directory: ${{ matrix.dir }}

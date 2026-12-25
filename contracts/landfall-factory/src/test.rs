@@ -139,7 +139,7 @@ fn accounts_never_share_money_or_owners() {
     assert_eq!(token::Client::new(&s.e, &s.token).balance(&a), 5 * USDC);
 }
 
-/// The hash recorded for mainnet in docs/EVIDENCE.md.
+/// The hash recorded for mainnet in EVIDENCE.md.
 #[test]
 fn opens_the_same_code_as_mainnet() {
     let s = setup();

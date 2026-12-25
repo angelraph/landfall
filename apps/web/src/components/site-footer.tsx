@@ -8,31 +8,34 @@ const COLS = [
     title: "Product",
     links: [
       { href: "/try", label: "Try it now" },
-      { href: "/product", label: "Overview" },
+      { href: "/product", label: "What you get" },
       { href: "/how-it-works", label: "How it works" },
-      { href: "/use-cases", label: "Use cases" },
-      { href: "/compare", label: "Compare" },
-      { href: "/desk", label: "Desk" },
+      { href: "/use-cases", label: "Who it's for" },
+      { href: "/desk", label: "Your Desk" },
       { href: "/pay", label: "Pay an invoice" },
+      { href: "/check", label: "Check a payment" },
+      { href: "/statement", label: "Proof of income" },
     ],
   },
   {
-    title: "Build",
+    title: "Developers",
     links: [
-      { href: "/developers", label: "Developers" },
-      { href: "/integrate", label: "Integrate" },
+      { href: "/developers", label: "Contract reference" },
+      { href: "/integrate", label: "Add it to your app" },
+      { href: "/compare", label: "Compare approaches" },
       { href: "/network", label: "Live network" },
-      { href: "/judge", label: "For judges" },
-      { href: "/verify", label: "Verify every claim" },
-      { href: "/receipt?id=1&net=testnet", label: "Sample receipt" },
       { href: REPO_URL, label: "Source on GitHub" },
     ],
   },
   {
-    title: "Trust",
+    title: "Trust and help",
     links: [
-      { href: "/security", label: "Security & trust model" },
-      { href: "/faq", label: "FAQ" },
+      { href: "/faq", label: "Help" },
+      { href: "/security", label: "Safety" },
+      { href: "/verify", label: "Proof" },
+      { href: "/challenge", label: "Try to steal it" },
+      { href: "/receipt?id=1&net=testnet", label: "Sample receipt" },
+      { href: "/judge", label: "For judges" },
       { href: "/about", label: "About" },
       { href: "/changelog", label: "Changelog" },
     ],
@@ -41,13 +44,13 @@ const COLS = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line bg-mist/60">
+    <footer className="mt-24 print:hidden border-t border-line bg-mist/60">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8">
         <div className="grid gap-12 md:grid-cols-[1.4fr_repeat(3,1fr)]">
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-slate">
-              One invoice, every chain, no memo. Settled, reconciled and refundable on Stellar.
+              Send a link, get paid in digital dollars, and know what every payment is for.
             </p>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 font-mono text-[12px] text-slate">
               <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-teal" />
@@ -77,7 +80,7 @@ export function SiteFooter() {
         </div>
         <div className="mt-14 flex flex-col gap-3 border-t border-line pt-6 text-[12.5px] leading-relaxed text-slate sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Landfall is open-source software, not a bank or money transmitter. The contracts have not been independently audited, so we recommend modest amounts. USDC and CCTP are Circle products; Landfall is independent of Circle and the Stellar Development
+            Landfall is open-source software, not a bank or money transmitter. It has not had an independent security audit yet, so please keep amounts modest. USDC is a Circle product. Landfall is independent of Circle and the Stellar Development
             Foundation.
           </p>
           <p className="shrink-0">Built for Stellar Hacks: Full Orbit · 2026</p>

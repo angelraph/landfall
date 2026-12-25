@@ -56,7 +56,7 @@ try {
 
   const end = await getInvoice(contract, id);
   check(end.status === "Paid" && end.surplus === 0n && end.refunded === back.amount, "the invoice to end exactly paid");
-  console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)} seconds. The same journey with real USDC on mainnet is in docs/EVIDENCE.md.`);
+  console.log(`\nDone in ${Math.round((Date.now() - started) / 1000)} seconds. The same journey with real USDC on mainnet is in EVIDENCE.md.`);
 } catch (e) {
   console.error(`\nThe demo stopped: ${e instanceof Error ? e.message.split("\n")[0] : e}`);
   process.exitCode = 1;

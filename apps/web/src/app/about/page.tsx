@@ -7,17 +7,17 @@ export const metadata: Metadata = {
 };
 
 const ROADMAP: [string, string, string][] = [
-  ["Done", "Landfall contract on Stellar testnet", "Invoices, direct pay, settlement from other chains, W addresses and refunds"],
-  ["Done", "Live Desk, Pay and Receipt pages", "Read straight from the chain, wallet payments through Varial (formerly Freighter)"],
-  ["Done", "End-to-end CCTP on testnet", "12 USDC from Base Sepolia settled into an invoice on Stellar, surplus refunded back to Base Sepolia"],
-  ["Done", "Per-invoice deposit address on Base", "The payer just sends USDC, and anyone can move it on to Stellar"],
-  ["Done", "Contracts on Stellar and Base mainnet", "In beta ahead of an independent audit, with every address published"],
-  ["Done", "First mainnet payment", "1.10 USDC from Base settled into an invoice on Stellar, with the overpayment refunded to Base"],
-  ["Done", "Open to any business, on testnet", "Its own contract in under a minute, with a fingerprint or face. Payments settle on our hosted service, with nobody's computer on"],
-  ["Done", "Developer kit, example shop and AI assistants, on testnet", "Signed notifications for every payment, and invoices software can pay with x402"],
-  ["Next", "An independent audit", "Before any business but ours uses it on mainnet"],
-  ["Next", "Open to any business, on mainnet", "The same factory and hosted settlement, after the audit"],
-  ["Next", "Cash out to real banks", "With a licensed Stellar anchor. The steps work today with Stellar's public test anchor"],
+  ["Done", "Invoices on Stellar's test network", "Create, pay, part-pay and refund"],
+  ["Done", "Live Desk, Pay and Receipt pages", "Read straight from Stellar's public record, with payment from a Stellar wallet"],
+  ["Done", "Paid from another network", "12 test dollars from Base paid an invoice on Stellar, and the extra went back to Base"],
+  ["Done", "An address on Base for every invoice", "The customer just sends USDC. No wallet connection and no reference number"],
+  ["Done", "Ready for real money, in beta", "Running on the real Stellar and Base networks, with every address published"],
+  ["Done", "First real payment", "1.10 real dollars from Base paid an invoice on Stellar, and the extra went back"],
+  ["Done", "Open to any business, with test money", "An account of its own in under a minute, with a fingerprint or face. Payments finish by themselves"],
+  ["Done", "Tools for shops and AI assistants, with test money", "A developer kit, an example shop, and invoices that software can pay"],
+  ["Next", "An independent security review", "Before any business but ours uses it with real money"],
+  ["Next", "Open to any business, with real money", "The same sign-up as today, after the review"],
+  ["Next", "Cash out to real banks", "With a licensed partner. You can practise the steps today with a test bank"],
 ];
 
 export default function AboutPage() {
@@ -28,18 +28,18 @@ export default function AboutPage() {
       <Container className="mt-16 grid gap-14 lg:grid-cols-[1fr_1fr]">
         <div className="space-y-5 text-[16.5px] leading-relaxed text-slate">
           <p>
-            Stablecoins solved moving dollars. They didn&apos;t solve <span className="text-ink">knowing what a payment is for</span>. A
-            business paid in USDC still matches transfers to invoices by hand, chases missing memos, and has no clean way to return an
-            overpayment to a client on another chain.
+            Digital dollars made it easy to send money anywhere. They didn&apos;t make it easy to <span className="text-ink">know what a payment is for</span>.
+            A business paid this way still matches payments to invoices by hand, asks customers who sent what, and struggles to return money
+            when someone pays too much.
           </p>
           <p>
-            Stellar now has the pieces to fix that natively: Circle&apos;s CCTP mints real USDC on Stellar from other chains, and Protocol 30
-            gives every contract unlimited pay-in addresses. Landfall joins them into one product: an invoice you can pay from another network, that
-            reconciles itself and can refund to where the money came from.
+            Two recent changes made a better way possible. Circle can now move real USDC to Stellar from other networks, and Stellar lets one
+            account have as many payment addresses as it needs. Landfall puts them together: every invoice gets its own address, marks itself paid,
+            and can send extra money back to where it came from.
           </p>
           <p>
             <span className="text-ink">Why “Landfall”?</span> Landfall is a ship reaching land after a long crossing. It is what happens to
-            every payment here: it crosses from another chain and arrives exactly where it belongs.
+            every payment here: it crosses from another network and arrives exactly where it belongs.
           </p>
         </div>
         <div className="rounded-3xl border border-line p-6 sm:p-8">
@@ -68,9 +68,9 @@ export default function AboutPage() {
         <div className="rounded-3xl bg-mist p-8 sm:p-10">
           <p className="text-[13px] font-medium uppercase tracking-[0.14em] text-slate">Built for</p>
           <p className="mt-3 max-w-3xl text-[22px] font-semibold leading-snug tracking-tight text-ink">
-            Stellar Hacks: Full Orbit, December 2026. Open source, with every contract address and transaction published.
+            Stellar Hacks: Full Orbit, December 2026. Open source, with every payment there for anyone to check.
           </p>
-          <ButtonLink href="/network" className="mt-7">
+          <ButtonLink href="/verify" className="mt-7">
             See the evidence <ArrowRight />
           </ButtonLink>
         </div>

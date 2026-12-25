@@ -26,7 +26,7 @@ export function OperatorCard({ owner }: { owner: string }) {
     let alive = true;
     readOperator(net)
       .then((o) => alive && setCurrent(o))
-      .catch(() => alive && setMsg("Could not read the operator. Reload to try again."));
+      .catch(() => alive && setMsg("This isn't loading right now. Please reload the page."));
     return () => {
       alive = false;
     };
@@ -51,15 +51,18 @@ export function OperatorCard({ owner }: { owner: string }) {
   return (
     <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
-        <h3 className="text-[15px] font-semibold text-ink">Automatic crediting</h3>
+        <h3 className="text-[15px] font-semibold text-ink">Automatic matching</h3>
         <span className={`rounded-full px-2.5 py-1 text-[12px] ${active ? "bg-teal/12 text-[#067a64]" : "bg-mist text-slate"}`}>
-          {current === undefined ? "Reading…" : active ? "On" : current ? "Other operator" : "Off"}
+          {current === undefined ? "Reading…" : active ? "On" : current ? "Another service" : "Off"}
         </span>
       </div>
       <p className="mt-1 text-[13px] leading-relaxed text-slate">
         Landfall&apos;s service matches payments to invoices and can send extra money back. It can never withdraw, create invoices or change the owner.
       </p>
-      <p className="mt-3 break-all font-mono text-[11.5px] leading-relaxed text-slate">{wanted}</p>
+      <details className="mt-3 text-[12.5px] text-slate">
+        <summary className="cursor-pointer font-medium hover:text-ink">Its address</summary>
+        <p className="mt-1.5 break-all font-mono text-[11.5px] leading-relaxed">{wanted}</p>
+      </details>
       {current !== undefined && !active ? (
         <button
           type="button"
@@ -67,7 +70,7 @@ export function OperatorCard({ owner }: { owner: string }) {
           disabled={!!step}
           className="mt-4 h-10 w-full rounded-full bg-ink px-4 text-[13.5px] font-medium text-white disabled:opacity-60"
         >
-          {step ? STEP[step] : "Authorise this operator"}
+          {step ? STEP[step] : "Turn it on"}
         </button>
       ) : null}
       {hash ? (

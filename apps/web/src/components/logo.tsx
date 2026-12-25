@@ -1,6 +1,9 @@
+import { useId } from "react";
+
 /** Landfall mark: an "L" whose foot is met by an arriving arc and a teal landing marker. */
 export function LogoMark({ className = "h-8 w-8", mono = false }: { className?: string; mono?: boolean }) {
-  const id = mono ? "lf-mono" : "lf";
+  // One id per logo: a shared one disappears everywhere when the first logo is hidden, as in print.
+  const id = useId();
   return (
     <svg viewBox="0 0 48 48" className={className} aria-hidden="true" fill="none">
       <defs>

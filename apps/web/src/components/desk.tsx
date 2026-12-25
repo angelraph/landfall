@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { businessFor } from "@/lib/business";
-import { activeAccount, activeNetwork as net, refreshContract, useContract } from "@/lib/hooks";
+import { activeAccount, activeNetwork as net, refreshContract, useContract, withNetwork } from "@/lib/hooks";
 import { createInvoice, invoiceLink, privateWords, rememberWords } from "@/lib/invoice-link";
 import { settle } from "@/lib/progress";
 import { readOperator, usdc, type InvoiceView } from "@/lib/stellar";
@@ -12,6 +13,8 @@ import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
 import { OperatorCard } from "./operator-card";
 import { CashOutCard } from "./cash-out-card";
+import { ShareInvoice } from "./share-link";
+import { StatementCard } from "./statement-card";
 import { WithdrawCard } from "./withdraw-card";
 import { Ticker } from "./live";
 
@@ -32,8 +35,7 @@ function CreateInvoice({ owner }: { owner: string }) {
   const [due, setDue] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [made, setMade] = useState<{ id: number; link: string; hash: string } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [made, setMade] = useState<{ id: number; link: string; hash: string; from: string; what: string } | null>(null);
 
   useEffect(() => setFrom(businessFor(net.landfall)?.name ?? ""), []);
 
@@ -52,7 +54,7 @@ function CreateInvoice({ owner }: { owner: string }) {
       const dueAt = due ? Math.floor(new Date(`${due}T23:59:59`).getTime() / 1000) : 0;
       const { id, hash } = await createInvoice(net, owner, net.landfall!, value, dueAt, words);
       rememberWords(net.landfall!, id, words);
-      setMade({ id, hash, link: `${window.location.origin}${invoiceLink("/pay", net, activeAccount(), id, words)}` });
+      setMade({ id, hash, from: words.from, what: words.what, link: `${window.location.origin}${invoiceLink("/pay", net, activeAccount(), id, words)}` });
       setWhat("");
       setAmount("");
       setDue("");
@@ -95,19 +97,10 @@ function CreateInvoice({ owner }: { owner: string }) {
         <div className="mt-4 rounded-xl bg-teal/10 p-3.5" role="status">
           <p className="text-[13.5px] font-medium text-ink">Invoice {made.id} is ready. Send this link to your customer:</p>
           <p className="mt-1.5 break-all font-mono text-[11.5px] leading-relaxed text-slate">{made.link}</p>
-          <div className="mt-2.5 flex items-center gap-4 text-[13px] font-medium">
-            <button
-              type="button"
-              onClick={() =>
-                navigator.clipboard?.writeText(made.link).then(() => {
-                  setCopied(true);
-                  setTimeout(() => setCopied(false), 1500);
-                })
-              }
-              className="h-9 rounded-full bg-ink px-4 text-white"
-            >
-              {copied ? "Copied" : "Copy link"}
-            </button>
+          <div className="mt-2.5">
+            <ShareInvoice link={made.link} from={made.from} what={made.what} />
+          </div>
+          <div className="mt-3 text-[13px] font-medium">
             <a href={`${net.explorer}/tx/${made.hash}`} target="_blank" rel="noreferrer" className="text-navy-700 hover:underline">
               Transaction ↗
             </a>
@@ -216,6 +209,81 @@ function SendBack({ invoices, owner }: { invoices: InvoiceView[]; owner: string 
     </div>
   );
 }
+
+/** Cancel an invoice nobody has paid towards. Shown only when there is one. */
+function CancelInvoice({ invoices, owner }: { invoices: InvoiceView[]; owner: string }) {
+  const [id, setId] = useState("");
+  const [sure, setSure] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; hash?: string } | null>(null);
+  const waiting = invoices.filter((i) => i.status === "Open" && i.received === 0n);
+  if (!waiting.length && !msg) return null;
+
+  async function cancel() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const signer = await connectWallet(net);
+      if (signer !== owner) throw new Error(`Only this business's owner can cancel invoices. Switch your wallet to ${shortAddr(owner, 5, 5)}.`);
+      const { hash } = await signAndSend(net, owner, net.landfall!, "void_invoice", (b) => [b.nativeToScVal(Number(id), { type: "u64" })]);
+      setMsg({ ok: true, hash, text: `Invoice ${id} is cancelled. Its link now says so.` });
+      setId("");
+      refreshContract();
+    } catch (e) {
+      setMsg({ ok: false, text: e instanceof Error ? e.message : String(e) });
+    } finally {
+      setSure(false);
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+      <h3 className="text-[15px] font-semibold text-ink">Cancel an invoice</h3>
+      <p className="mt-1 text-[13px] leading-relaxed text-slate">Made a mistake? You can cancel any invoice nobody has paid yet. This can&apos;t be undone.</p>
+      {waiting.length ? (
+        <div className="mt-3 flex gap-2">
+          <select
+            aria-label="Invoice to cancel"
+            value={id}
+            disabled={busy}
+            onChange={(e) => {
+              setId(e.target.value);
+              setSure(false);
+            }}
+            className="h-10 min-w-0 flex-1 rounded-full border border-line bg-mist px-4 text-[14px] text-ink outline-none focus:border-navy-700"
+          >
+            <option value="">Choose one</option>
+            {waiting.map((i) => (
+              <option key={i.id} value={i.id}>
+                Invoice {i.id}, ${usdc(i.amount)}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={!id || busy}
+            onClick={() => (sure ? cancel() : setSure(true))}
+            className={`h-10 shrink-0 rounded-full px-4 text-[13px] font-medium disabled:opacity-50 ${sure ? "bg-rose text-white" : "border border-line text-ink hover:bg-mist"}`}
+          >
+            {busy ? "Cancelling…" : sure ? "Yes, cancel it" : "Cancel it"}
+          </button>
+        </div>
+      ) : null}
+      {msg ? (
+        <p role="status" className={`mt-3 text-[12.5px] ${msg.ok ? "text-ink" : "text-rose"}`}>
+          {msg.text}{" "}
+          {msg.hash ? (
+            <a href={`${net.explorer}/tx/${msg.hash}`} target="_blank" rel="noreferrer" className="font-medium text-navy-700 hover:underline">
+              Transaction ↗
+            </a>
+          ) : null}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function exportCsv(rows: InvoiceView[]) {
   const head = ["id", "status", "amount", "received", "applied", "surplus", "refunded", "due", "reference", "pay_in_address"];
   const lines = rows.map((i) =>
@@ -266,8 +334,8 @@ export function Desk() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1.5 rounded-full bg-mist px-3 py-1 font-mono text-[11.5px] text-slate sm:inline-flex">
-                <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-teal" /> live · ledger {data?.ledger.toLocaleString("en-US") ?? "…"}
+              <span className="hidden items-center gap-1.5 rounded-full bg-mist px-3 py-1 text-[12px] text-slate sm:inline-flex">
+                <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-teal" /> live
               </span>
               <button
                 type="button"
@@ -275,18 +343,26 @@ export function Desk() {
                 onClick={() => data && exportCsv(data.invoices)}
                 className="rounded-full border border-line px-3 py-2 text-[12.5px] font-medium text-ink hover:bg-mist disabled:opacity-50 sm:py-1"
               >
-                Export CSV
+                Download
               </button>
             </div>
           </div>
-          <InvoiceTable limit={50} />
+          <InvoiceTable limit={200} />
+          <p className="border-t border-line px-5 py-4 text-[13.5px] text-slate">
+            A customer says they paid, but it isn&apos;t here?{" "}
+            <Link href={withNetwork("/check")} className="font-medium text-navy-700 hover:underline">
+              Check their payment
+            </Link>
+          </p>
         </div>
 
         <div className="space-y-6">
           {data ? <CreateInvoice owner={data.owner} /> : null}
           {data ? <SendBack invoices={data.invoices} owner={data.owner} /> : null}
+          {data ? <CancelInvoice invoices={data.invoices} owner={data.owner} /> : null}
           {data ? <WithdrawCard owner={data.owner} available={data.available} /> : null}
           {data && net.anchor ? <CashOutCard key={net.landfall} owner={data.owner} available={data.available} /> : null}
+          {data ? <StatementCard key={`s:${net.landfall}`} invoices={data.invoices} /> : null}
           {data ? <OperatorCard owner={data.owner} /> : null}
           <div className="overflow-hidden rounded-3xl border border-line bg-white">
             <div className="border-b border-line px-5 py-4">

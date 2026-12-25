@@ -70,6 +70,9 @@ export function rememberWords(account: string, id: number, words: Words) {
 }
 export const wordsFor = (account: string, id: number): Words | null => saved()[`${account}:${id}`] ?? null;
 
+/** Are these the words an invoice was made with? */
+export const wordsMatch = async (w: Words, reference: string) => hex(await sha256(text(w))) === reference;
+
 /** The words in this page's link, once they are confirmed to be the ones the invoice was created with. */
 export function useVerifiedWords(reference: string | undefined): Words | null {
   const [words, setWords] = useState<Words | null>(null);

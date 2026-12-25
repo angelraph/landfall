@@ -1,11 +1,30 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Reveal } from "@/components/reveal";
+import { Technical } from "@/components/technical";
 import { ArrowRight, ButtonLink, Container, Eyebrow, PageHero, TwoTone } from "@/components/ui";
+import { Video } from "@/components/video";
 
 export const metadata: Metadata = {
   title: "How it works",
-  description: "How a Landfall invoice is created, paid from Base or Stellar, reconciled on Stellar and refunded to its origin.",
+  description: "From sending a link to having the money: how a Landfall invoice gets paid, matched and refunded, in plain words.",
 };
+
+const PLAIN: [string, string, string, string][] = [
+  ["Write the invoice", "Type your business name, what the work was and the price. Landfall gives you a payment link.", "You", "Website design, $250"],
+  ["Send the link", "Paste it into an email or a chat. Your customer opens it on any phone or computer, with nothing to install and no account to make.", "You", "“Hi Sam, here's the invoice for the website.”"],
+  ["Your customer pays", "The page asks one question: where is your money? Then it shows how much to send and where. They send it from the app they already use.", "Your customer", "Sent from Coinbase, on Base"],
+  ["The invoice marks itself paid", "Every invoice has its own payment address, so the money can only mean one thing. You see it on your Desk, usually within a minute.", "Automatic", "Website design: Paid"],
+  ["Extra money goes back", "If they sent too much, the extra is kept apart from yours. You press one button to return it.", "You, one click", "$5.00 sent back"],
+  ["Take your money", "What your invoices earned is yours to withdraw whenever you like. Only you can do it.", "You", "$250.00 to your wallet"],
+];
+
+const WORDS: [string, string][] = [
+  ["Digital dollars (USDC)", "A digital token designed to be worth one US dollar. It's made by a company called Circle and can be bought on most exchanges."],
+  ["Network", "The system the money moves on. Base and Stellar are two of them. Think of two banks: the dollars are the same, but they sit in different places."],
+  ["Wallet", "An app that holds digital dollars, such as MetaMask or Lobstr. It's to digital money what a banking app is to your bank account."],
+  ["Exchange", "A company where people buy and sell digital money, such as Coinbase or Binance."],
+];
 
 const STEPS = [
   {
@@ -49,13 +68,60 @@ const STEPS = [
 export default function HowItWorks() {
   return (
     <>
-      <PageHero
-        eyebrow="How it works"
-        strong="From invoice to settled,"
-        muted="in six steps you can check on-chain."
-      />
+      <PageHero eyebrow="How it works" strong="Send a link. Get paid." muted="Know exactly what it was for." />
 
       <Container className="mt-16">
+        <ol className="grid gap-4">
+          {PLAIN.map(([t, d, who, example], i) => (
+            <Reveal as="li" key={t} delay={i * 50}>
+              <div className="grid gap-5 rounded-3xl border border-line bg-white p-6 sm:p-8 md:grid-cols-[56px_1.4fr_1fr] md:items-center">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-[15px] font-medium text-white">{i + 1}</span>
+                <div>
+                  <h2 className="text-[21px] font-semibold tracking-tight text-ink">{t}</h2>
+                  <p className="mt-2 text-[15.5px] leading-relaxed text-slate">{d}</p>
+                </div>
+                <div className="rounded-2xl bg-mist p-4 sm:p-5">
+                  <p className="text-[12.5px] font-medium text-navy-700">{who}</p>
+                  <p className="mt-1 text-[15px] font-medium text-ink">{example}</p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+        <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+          <ButtonLink href="/try">
+            Try it with test money <ArrowRight />
+          </ButtonLink>
+          <ButtonLink href="/pay?id=2&net=testnet" variant="secondary">
+            See what a customer sees
+          </ButtonLink>
+        </div>
+      </Container>
+
+      <Container className="mt-24">
+        <Video />
+      </Container>
+
+      <Container className="mt-24">
+        <h2 className="headline text-[28px] text-ink sm:text-[34px]">Four words worth knowing</h2>
+        <dl className="mt-8 grid gap-x-12 gap-y-8 md:grid-cols-2">
+          {WORDS.map(([t, d]) => (
+            <div key={t} className="border-t border-line pt-5">
+              <dt className="text-[17px] font-semibold text-ink">{t}</dt>
+              <dd className="mt-1.5 text-[15.5px] leading-relaxed text-slate">{d}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-8 text-[15px] text-slate">
+          Something else on your mind? The{" "}
+          <Link href="/faq" className="text-navy-700 underline">
+            help page
+          </Link>{" "}
+          probably covers it.
+        </p>
+      </Container>
+
+      <Technical id="technical" hint="For developers and judges: the contract calls behind each step, the address format and the Circle CCTP checks.">
         <ol className="relative grid gap-4">
           {STEPS.map((s, i) => (
             <Reveal as="li" key={s.n} delay={i * 50}>
@@ -72,10 +138,9 @@ export default function HowItWorks() {
             </Reveal>
           ))}
         </ol>
-      </Container>
 
-      <section id="w-addresses" className="mt-28 scroll-mt-24">
-        <Container className="grid gap-12 lg:grid-cols-2 lg:items-center">
+      <section id="w-addresses" className="mt-16 scroll-mt-24">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
             <Eyebrow>Protocol 30 · CAP-84</Eyebrow>
             <TwoTone
@@ -108,11 +173,11 @@ export default function HowItWorks() {
               <p className="mt-4 text-white/40">{"// tx 8aef0fdd…cd6a3 → invoice #1 Paid"}</p>
             </div>
           </Reveal>
-        </Container>
+        </div>
       </section>
 
-      <section className="mt-28">
-        <Container className="grid gap-12 lg:grid-cols-2 lg:items-center">
+      <section className="mt-16">
+        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal className="order-2 lg:order-1">
             <div className="overflow-hidden rounded-3xl border border-line">
               {[
@@ -141,17 +206,13 @@ export default function HowItWorks() {
               measured as its own balance change, so Circle&apos;s fee and the 6 → 7 decimal conversion can&apos;t cause errors.
             </p>
           </Reveal>
-        </Container>
+        </div>
       </section>
 
-      <Container className="mt-24 flex flex-col items-start gap-4 sm:flex-row">
-        <ButtonLink href="/developers">
+        <ButtonLink href="/developers" className="mt-12">
           Contract reference <ArrowRight />
         </ButtonLink>
-        <ButtonLink href="/pay?id=2&net=testnet" variant="secondary">
-          Try it on testnet
-        </ButtonLink>
-      </Container>
+      </Technical>
     </>
   );
 }

@@ -28,7 +28,7 @@ test("the amount to send from another chain always covers Circle's fee", () => {
 });
 
 test("the W address is the one really paid on mainnet", () => {
-  // docs/EVIDENCE.md, "Real USDC to a W address": this address was credited to invoice 2.
+  // EVIDENCE.md, "Real USDC to a W address": this address was credited to invoice 2.
   assert.equal(wAddress(MAINNET, 2), "WDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K2AAAAAAAAAAAAIKXE");
   assert.throws(() => wAddress(MAINNET.replace("Z4R", "Z5R"), 2), /Mistyped/);
   assert.throws(() => wAddress(MAINNET, 0), /Not an invoice number/);

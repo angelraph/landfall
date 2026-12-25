@@ -49,7 +49,7 @@ function Dot({ m }: { m: Mark }) {
 export default function ComparePage() {
   return (
     <>
-      <PageHero eyebrow="Compare" strong="Four ways to know what a payment is for." muted="Only one of them works across chains." />
+      <PageHero eyebrow="For developers" strong="Four ways to know what a payment is for." muted="Only one of them works across networks." />
 
       <Container className="mt-14">
         <p className="mb-3 text-[13px] text-slate lg:hidden">Swipe the table to see every column.</p>

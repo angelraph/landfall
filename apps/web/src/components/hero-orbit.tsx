@@ -11,9 +11,9 @@ const CY = 285;
 type NodeDef = { key: string; label: string; sub: string; x: number; y: number; color: string };
 
 const NODES: NodeDef[] = [
-  { key: "base", label: "Base", sub: "USDC · CCTP", x: 92, y: 110, color: "#3b82f6" },
+  { key: "base", label: "Base", sub: "a network", x: 92, y: 110, color: "#3b82f6" },
   { key: "arb", label: "Arbitrum", sub: "test network", x: 508, y: 110, color: "#28a0f0" },
-  { key: "xlm", label: "Stellar wallet", sub: "W address", x: 70, y: 430, color: "#12d6b0" },
+  { key: "xlm", label: "Stellar wallet", sub: "one approval", x: 70, y: 430, color: "#12d6b0" },
   { key: "cex", label: "Exchange or app", sub: "sends on Base", x: 510, y: 430, color: "#22c3e6" },
 ];
 
@@ -34,10 +34,10 @@ type Phase = {
 };
 const PHASES: Phase[] = [
   { at: 0, status: "Open", received: 0, line: "Waiting for the payment" },
-  { at: 2600, status: "Partial", received: 120, line: "+120.00 from Base · CCTP message settled" },
-  { at: 5400, status: "Paid", received: 250, line: "+130.00 to W address · attributed" },
-  { at: 8600, status: "Overpaid", received: 280, line: "+30.00 from Arbitrum · surplus held" },
-  { at: 11600, status: "Paid", received: 250, line: "30.00 refunded to the payer on Arbitrum" },
+  { at: 2600, status: "Partial", received: 120, line: "$120.00 arrived from Base" },
+  { at: 5400, status: "Paid", received: 250, line: "$130.00 arrived from a Stellar wallet" },
+  { at: 8600, status: "Overpaid", received: 280, line: "$30.00 too much, kept apart" },
+  { at: 11600, status: "Paid", received: 250, line: "$30.00 sent back to the customer" },
 ];
 
 function curve(n: NodeDef) {
@@ -197,20 +197,20 @@ export function HeroOrbit() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <LogoMark className="h-5 w-5" />
-              <span className="font-mono text-[10.5px] text-white/55 sm:text-[11px]">INV-1042</span>
+              <span className="truncate text-[11px] text-white/65 sm:text-[12.5px]">Website design</span>
             </div>
             <span
               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-medium ring-1 transition-colors duration-500 sm:text-[11px] ${STATUS_STYLE[ph.status]}`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              {ph.status}
+              {{ Open: "Waiting", Partial: "Part paid", Paid: "Paid", Overpaid: "Overpaid" }[ph.status]}
             </span>
           </div>
           <div className="mt-2.5 flex items-baseline justify-between gap-2">
             <span className="text-[19px] font-semibold tracking-tight text-white tabular-nums sm:text-[24px]">
-              {ph.received.toFixed(2)}
+              ${ph.received.toFixed(2)}
             </span>
-            <span className="text-[11px] text-white/45 sm:text-[12px]">of 250.00 USDC</span>
+            <span className="text-[11px] text-white/45 sm:text-[12px]">of $250.00</span>
           </div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
             <div
@@ -218,7 +218,7 @@ export function HeroOrbit() {
               style={{ width: `${pct}%` }}
             />
           </div>
-          <p key={phase} className="lf-line mt-2.5 truncate font-mono text-[10px] text-white/60 sm:text-[11px]">
+          <p key={phase} className="lf-line mt-2.5 truncate text-[10.5px] text-white/65 sm:text-[12px]">
             {ph.line}
           </p>
         </div>

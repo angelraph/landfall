@@ -23,7 +23,7 @@ export const x402Link = (contract, id) => `${SITE}/api/x402/${contract}/${id}`;
  * @property {Chain[]} chains
  */
 
-/** Every value is a public on-chain address; docs/EVIDENCE.md in the repository has the deployments. */
+/** Every value is a public on-chain address; EVIDENCE.md in the repository has the deployments. */
 export const NETWORKS = /** @type {Record<Network, NetworkInfo>} */ ({
   testnet: {
     passphrase: "Test SDF Network ; September 2015",

@@ -1,119 +1,99 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageHero } from "@/components/ui";
+import { REPO_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "FAQ",
-  description: "Answers about paying and issuing Landfall invoices, cross-chain USDC, W addresses, refunds, fees and security.",
+  title: "Help",
+  description: "Plain answers about paying a Landfall invoice, sending one, getting your money, fees and safety.",
 };
 
 const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
   {
+    title: "New to this",
+    items: [
+      ["What is a digital dollar?", "It's a token called USDC, made by a company called Circle and designed to be worth one US dollar. People use it to send dollars to anyone, anywhere, in minutes."],
+      ["Where do people get USDC?", "Most people buy it on an exchange, such as Coinbase or Binance, or receive it from someone else. From there they can send it to a Landfall invoice."],
+      ["What are Base and Stellar?", "Two networks that digital dollars move on. Think of them as two different banks. Your customer can pay from Base, and you receive the money on Stellar."],
+      ["Do I have to understand any of this to use it?", "No. If you can send a link, you can send an invoice. If you can send USDC, you can pay one. The pages tell you what to do at each step."],
+      [
+        "Can I try it without real money?",
+        <>
+          Yes, and it&apos;s the best way to see what it does.{" "}
+          <Link href="/try" className="text-navy-700 underline">
+            Try it here
+          </Link>
+          . It uses test money, takes about a minute, and needs no wallet or sign-up.
+        </>,
+      ],
+    ],
+  },
+  {
     title: "Paying an invoice",
     items: [
-      [
-        "Do I need a Stellar account to pay?",
-        "No. If your USDC is on Base, you pay from there, and it arrives on Stellar inside the Landfall contract. Arbitrum works the same way on the test network.",
-      ],
-      [
-        "Do I need a memo?",
-        "No. Every invoice has its own W address with the invoice number built in. Send to that address, and the transfer is matched to the right invoice.",
-      ],
-      [
-        "What if I pay too much, or pay twice?",
-        "The extra becomes surplus on the invoice. It is reserved and can't be withdrawn by the business. It can be refunded to you on Stellar, or on your original chain if your payment carried a refund route.",
-      ],
-      [
-        "What if I pay too little?",
-        "The invoice shows as Partial with the remaining balance. You, or anyone, can pay the rest from any route.",
-      ],
-      [
-        "My exchange doesn't support W addresses yet. What now?",
-        "Send USDC on Base to the invoice's deposit address, use a wallet that supports Protocol 30, or connect Varial (formerly Freighter) and pay directly. Support for W addresses is spreading after the Protocol 30 upgrade.",
-      ],
+      ["Do I need an account to pay?", "Not with us. Open the link, choose where your money is, and send it from the app you already use."],
+      ["Do I need to add a memo or reference?", "No. Leave that box empty. The address belongs to this one invoice, so we already know what the payment is for."],
+      ["Which network do I choose?", "The one written on the payment page. For a payment from an exchange that is usually Base. If you pick a different one, the money could be lost, so check before you press send."],
+      ["What if I pay too much, or pay twice?", "The extra is kept apart, and the business can't spend it. They can send it back to you. If you paid from your own wallet on Base and gave its address, it goes straight back there."],
+      ["What if I pay too little?", "The invoice shows what is left. You, or anyone else, can pay the rest later."],
+      ["My wallet says the address isn't valid. What now?", "Stellar addresses that start with W are new, and some wallets don't know them yet. Connect your wallet on the payment page instead, or pay from Base."],
+      ["How long does it take?", "Usually about a minute after you send it. Exchanges sometimes take a few minutes to send. You can close the page: the payment finishes without it."],
     ],
   },
   {
-    title: "Issuing invoices",
+    title: "Sending invoices",
     items: [
+      ["Where does the money go?", "Into your own Landfall account on Stellar. You can withdraw it to any Stellar address whenever you like."],
+      ["Can I get it into my bank?", "Not with real money yet. That needs a licensed partner. On the test version you can practise the steps with a pretend bank, and no real account is paid."],
+      ["Do I need a wallet or a list of secret words?", "Not to try it. You can open a test account with your fingerprint or face. Keep that sign-in backed up on your device's account, because nobody can reset it."],
+      ["Who can see what my invoice is for?", "Only people who have the link. The words stay inside the link and are never sent to our server. The amount is public, as it is for every USDC payment."],
+      ["What happens to money you can't match?", "It waits on your Desk, marked “Not matched yet”. You decide which invoice it belongs to."],
+      ["Can someone on my team help without being able to withdraw?", "Yes, though it takes some technical setup today. You can name one helper account that matches payments and sends extra money back. Only the owner can withdraw."],
       [
-        "Where does the money go?",
-        "Into the Landfall contract on Stellar. Money applied to your invoices becomes available, and the owner can withdraw it to any Stellar address.",
-      ],
-      [
-        "Can I cash out to my bank?",
-        "On testnet you can walk through it on Desk: Stellar's public test partner plays the bank, so no real money moves. A real payout needs a licensed partner, called an anchor, which Landfall doesn't have yet.",
-      ],
-      [
-        "Do I need a wallet or secret words?",
-        "Not to try it. On testnet you can open a business with your fingerprint or face. Keep that passkey synced or on a device you won't lose, because nobody can reset it.",
-      ],
-      [
-        "Who can see what my invoice is for?",
-        "Whoever you give the link to. The words stay in the link and are never sent to our server. The blockchain keeps only a fingerprint of them, made with a random key so it can't be guessed. Amounts and addresses are public, as they are for every USDC payment.",
-      ],
-      [
-        "What happens to money I can't match?",
-        "It stays unassigned. You can see it on the Desk and attribute it to an invoice once you know which one it pays. The contract allows each payment reference to be used only once.",
-      ],
-      [
-        "Can someone on my team work without access to the treasury?",
-        "Yes. Set an operator. Operators can match payments and refund surplus, but only the owner can withdraw.",
-      ],
-      [
-        "Can I cancel an invoice?",
-        "Yes, while nothing has been paid on it. After that it has a history, so it stays on the record.",
-      ],
-    ],
-  },
-  {
-    title: "Cross-chain",
-    items: [
-      [
-        "Is this a bridge?",
-        "No. Landfall uses Circle's CCTP: native USDC is burned on the source chain and minted on Stellar by Circle. There is no wrapped token and no Landfall-run liquidity pool.",
-      ],
-      [
-        "How long does a cross-chain payment take?",
-        "It depends on the source chain and the CCTP mode. Once Circle attests, settlement on Stellar is a single transaction that finalizes in about 5 seconds.",
-      ],
-      [
-        "Who pays the fees?",
-        "The payer pays their chain's gas and any CCTP fee. Stellar fees for settlement are a fraction of a cent. Landfall credits exactly what arrived, after fees.",
-      ],
-      [
-        "Could the money get stuck?",
-        "The common way CCTP funds get stuck is a wrong recipient or caller. Landfall prevents it by being both, and by never reverting on a bad invoice number: unmatched money is kept as unassigned instead.",
-      ],
-    ],
-  },
-  {
-    title: "Trust & status",
-    items: [
-      [
-        "Is it live?",
+        "My customer says they paid, but I don't see it. What do I do?",
         <>
-          Yes. Landfall is live on Stellar mainnet and testnet. A real invoice has been paid from Base and its overpayment refunded there. You can check the transactions on the{" "}
-          <Link href="/verify" className="text-navy-700 underline">
-            verify page
+          Ask for the payment code (also called the transaction hash or ID), not a screenshot. Paste it into{" "}
+          <Link href="/check" className="text-navy-700 underline">
+            Check a payment
           </Link>
-          . Mainnet is in beta: an independent audit has not been completed, so we recommend modest amounts.
+          . It tells you if the payment is real, if it was fake money, or if it went to somebody else.
         </>,
       ],
       [
-        "Has it been audited?",
+        "Can I use this to prove my income?",
         <>
-          Not yet. Until an independent audit is completed, we recommend modest amounts on mainnet. The{" "}
-          <Link href="/security" className="text-navy-700 underline">
-            trust model
-          </Link>{" "}
-          explains what the contract enforces and what it relies on.
+          You can make a link that shows the paid invoices you choose, and anyone can check it. It proves the money arrived, not who sent it, so
+          some people will also ask for a contract or a bank statement.{" "}
+          <Link href="/statement" className="text-navy-700 underline">
+            See how it works
+          </Link>
+          .
         </>,
       ],
+      ["Can I cancel an invoice?", "Yes, as long as nobody has paid anything towards it. On your Desk, choose it under \"Cancel an invoice\". Its link will then say it was cancelled. This can't be undone."],
+    ],
+  },
+  {
+    title: "Fees and safety",
+    items: [
+      ["What does Landfall charge?", "Nothing today. The customer pays the usual cost of sending money from their own app, plus about 0.02% that Circle charges to move USDC between networks."],
+      ["Can Landfall take my money?", "No. Only the account's owner can withdraw. Our service can match payments and return extra money, and the owner can switch it off."],
+      ["Could a payment get stuck?", "We built it so that money doesn't bounce or vanish over a wrong invoice number. If something can't be matched it's held for you. If a page is closed halfway, the payment still finishes."],
       [
-        "Is Landfall a bank or custodian?",
-        "No. Landfall is open-source software. Funds sit in a smart contract whose rules are public, controlled by the business that owns it.",
+        "Is it ready for real money?",
+        <>
+          Partly. Real invoices have been paid and refunded, and you can{" "}
+          <Link href="/verify" className="text-navy-700 underline">
+            check them
+          </Link>
+          . Today only our own account uses real money. Other businesses can use test money until an independent security review is done. Read more about{" "}
+          <Link href="/security" className="text-navy-700 underline">
+            safety
+          </Link>
+          .
+        </>,
       ],
+      ["Is Landfall a bank?", "No. It's open-source software. Your money sits in an account on Stellar that you control, under rules anyone can read."],
     ],
   },
 ];
@@ -121,9 +101,9 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
 export default function FaqPage() {
   return (
     <>
-      <PageHero eyebrow="FAQ" strong="Questions," muted="answered plainly." />
+      <PageHero eyebrow="Help" strong="Questions," muted="answered plainly." />
       <Container className="mt-14 grid gap-14 lg:grid-cols-[240px_1fr]">
-        <nav className="hidden h-fit space-y-1 lg:sticky lg:top-24 lg:block" aria-label="FAQ sections">
+        <nav className="hidden h-fit space-y-1 lg:sticky lg:top-24 lg:block" aria-label="Help sections">
           {GROUPS.map((g) => (
             <a
               key={g.title}
@@ -156,11 +136,15 @@ export default function FaqPage() {
           <div className="rounded-3xl bg-mist p-7">
             <p className="text-[16px] font-medium text-ink">Still have a question?</p>
             <p className="mt-1 text-[14.5px] text-slate">
-              Read the{" "}
+              Ask us on{" "}
+              <a href={`${REPO_URL}/issues`} target="_blank" rel="noreferrer" className="text-navy-700 underline">
+                GitHub
+              </a>
+              . If you write software, the{" "}
               <Link href="/developers" className="text-navy-700 underline">
-                developer docs
+                developer pages
               </Link>{" "}
-              or open an issue on GitHub.
+              go deeper.
             </p>
           </div>
         </div>

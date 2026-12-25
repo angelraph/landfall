@@ -1,6 +1,6 @@
 /**
  * Every on-chain claim Landfall makes, in one place. The /verify page re-checks each one live in the
- * visitor's browser; docs/EVIDENCE.md holds the same hashes with more context.
+ * visitor's browser; EVIDENCE.md holds the same hashes with more context.
  */
 export type Chain = "stellar-testnet" | "stellar-mainnet" | "base-sepolia" | "base" | "arbitrum-sepolia" | "arbitrum";
 
@@ -100,6 +100,10 @@ export const CLAIMS: Claim[] = [
   { group: "Deposit address on any EVM chain", claim: "Relayer settles it on Stellar → Overpaid", check: st("f0a966db7738de79ff0684e3205309ab9f4b28e2002d63132a2f0e6bb9738da4") },
   { group: "Deposit address on any EVM chain", claim: "Surplus refunded and minted back on Base", check: bs("0xb2be180786da6b999782252b1dc1b90726c2152f3f43fff416c5b132115b9147") },
   { group: "Deposit address on any EVM chain", claim: "Invoice #6 is Paid", check: { kind: "invoice", network: "testnet", id: 6, status: "Paid" } },
+
+  // Saying no
+  { group: "Mistakes and fakes", claim: "A business cancels an invoice nobody has paid", check: st("8a70309fbd7e5f12c45c7b625e368102b0724c3d114c094653c70daa3eea2298") },
+  { group: "Mistakes and fakes", claim: "50 counterfeit USDC sent to an invoice's deposit address. /check calls it fake", check: bs("0x57d3acb9bd770d6989305fe4b96b859475e03e7acd611530ce4298112a26fbd6") },
 
   // Demo
   { group: "First demo script, 15 December", claim: "W transfer, attributed by the relayer", check: st("e55f9d91a86d46eaa4267663d88d028dfbc83da3029caa6f4898da23df25df5b") },

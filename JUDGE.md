@@ -2,7 +2,7 @@
 
 **Landfall lets a business get paid in dollars from any network, know which invoice each payment is for, and send back what's extra.** Every invoice has its own address, so there is no memo to forget. It is a set of Soroban contracts on Stellar, Circle CCTP, and an app that needs no wallet to try.
 
-Site: https://landfall-tau.vercel.app
+Site: https://landfall-tau.vercel.app · Video: https://youtu.be/4HFCXebZkVg
 
 ## 1. Use it (about a minute, no wallet)
 
@@ -11,6 +11,12 @@ Site: https://landfall-tau.vercel.app
 3. Press **Send back the extra**. It returns to the address that paid, on Base.
 
 Every step on the page links to its transaction.
+
+Then try to break it, again with no wallet:
+
+- [/challenge](https://landfall-tau.vercel.app/challenge) runs seven attacks against the live mainnet contract, including with our own service's key. A public Stellar node answers. Nothing is submitted.
+- [/check](https://landfall-tau.vercel.app/check) tells a real payment from a counterfeit token we sent to one of our own test invoices, and from one that went to someone else.
+- [/statement](https://landfall-tau.vercel.app/statement) turns paid invoices into a proof of income that the reader's own browser checks.
 
 ## 2. Check that it happened with real money
 
@@ -27,7 +33,7 @@ On 24 December, on mainnet:
 
 **The code here is the code there.** [GitHub rebuilds the contract](https://github.com/angelraph/landfall/actions/workflows/ci.yml) on every push and fails unless it is byte for byte what runs on mainnet (job "Source matches the mainnet contract").
 
-[/verify](https://landfall-tau.vercel.app/verify) checks every claim again from your own browser. [docs/EVIDENCE.md](docs/EVIDENCE.md) has all of them.
+[/verify](https://landfall-tau.vercel.app/verify) checks every claim again from your own browser. [EVIDENCE.md](EVIDENCE.md) has all of them.
 
 ## 3. Run it yourself
 
@@ -65,5 +71,5 @@ The first run installs packages, which can take a few minutes. After that the fi
 - No independent audit. The mainnet amounts here are deliberately small.
 - A real bank payout needs a licensed anchor and an agreement with it.
 - Passkey sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.
-- Crediting a plain Stellar transfer relies on the operator, which can't withdraw. [What it can and can't do](docs/THREAT-MODEL.md).
+- Crediting a plain Stellar transfer relies on the operator, which can't withdraw. [What it can and can't do](THREAT-MODEL.md).
 - Amounts are public, as they are for every USDC transfer. What an invoice is for is not: the chain keeps only a keyed fingerprint.

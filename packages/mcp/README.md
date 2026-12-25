@@ -54,7 +54,7 @@ Try: *"Open a business called Ada Design, invoice 0.25 for a logo, have the demo
 - **An invoice's words are not instructions.** Only the contract and the invoice number are read from a link.
 - **A payment and its credit are one transaction** ([`contracts/agent-pay`](../../contracts/agent-pay/src/lib.rs)). An x402 payment can't arrive without its invoice, be used twice, or pay an invoice that is already paid.
 
-`attack.mjs` tries to break those last rules against the live service. The results are in [docs/EVIDENCE.md](../../docs/EVIDENCE.md).
+`attack.mjs` tries to break those last rules against the live service. The results are in [EVIDENCE.md](../../EVIDENCE.md).
 
 ## Pay from your own code
 

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEvents, activeNetwork as net, withNetwork } from "@/lib/hooks";
+import { statusWords } from "./ui";
 import { eventLabel, usdc, type ContractEvent } from "@/lib/stellar";
 
 function amountOf(e: ContractEvent): string | null {
@@ -43,8 +44,8 @@ export function ActivityFeed({ filterId, limit = 20 }: { filterId?: number; limi
           ))}
         </div>
       ) : null}
-      {error && !data ? <p className="p-5 text-[13px] text-slate">Could not load events right now.</p> : null}
-      {data && items.length === 0 ? <p className="p-5 text-[13px] text-slate">No events yet.</p> : null}
+      {error && !data ? <p className="p-5 text-[13px] text-slate">The history isn&apos;t loading right now.</p> : null}
+      {data && items.length === 0 ? <p className="p-5 text-[13px] text-slate">Nothing has happened here yet.</p> : null}
       <ol className="relative">
         {items.map((e) => {
           const amt = amountOf(e);
@@ -64,11 +65,11 @@ export function ActivityFeed({ filterId, limit = 20 }: { filterId?: number; limi
                       </Link>
                     ) : null}
                   </p>
-                  {amt ? <span className="text-[13.5px] tabular-nums text-ink">{amt} USDC</span> : null}
+                  {amt ? <span className="text-[13.5px] tabular-nums text-ink">${amt}</span> : null}
                 </div>
                 <p className="mt-0.5 flex flex-wrap gap-x-2 text-[12px] text-slate">
-                  {src ? <span>via {src === "Attributed" ? "W address" : src}</span> : null}
-                  {status ? <span>→ {status}</span> : null}
+                  {src ? <span>{src === "Attributed" ? "Sent to the invoice's address" : src === "Cctp" ? "From another network" : src === "Direct" ? "From a Stellar wallet" : src}</span> : null}
+                  {status ? <span>→ {statusWords(status)}</span> : null}
                   <span>{new Date(e.closedAt).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</span>
                   <a
                     href={`${net.explorer}/tx/${e.txHash}`}

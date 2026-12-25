@@ -63,19 +63,20 @@ export function LiveStrip({ dark = true }: { dark?: boolean }) {
   const val = dark ? "text-white" : "text-ink";
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[12px] ${dark ? "text-white/70" : "text-slate"}`}
+      className={`flex flex-wrap items-center gap-x-6 gap-y-2 text-[13px] ${dark ? "text-white/70" : "text-slate"}`}
     >
       <span className="inline-flex items-center gap-2">
         <span className="relative flex h-2 w-2">
           <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal opacity-60" />
           <span className="relative inline-flex h-2 w-2 rounded-full bg-teal" />
         </span>
-        <span className={label}>Stellar {net.label.toLowerCase()} ledger</span>
-        <Ticker value={ledger?.sequence ?? null} className={val} />
-        <span className={label}>{ledger ? ago(ledger.closedAt, now) : ""}</span>
+        <span className={label}>
+          Live, {net.id === "testnet" ? "test money" : "real money"}
+          {ledger ? `, updated ${ago(ledger.closedAt, now)}` : ""}
+        </span>
       </span>
       <span className="inline-flex items-center gap-2">
-        <span className={label}>Invoices on Landfall</span>
+        <span className={label}>Invoices</span>
         <Ticker value={invoices} className={val} />
       </span>
       <span className="inline-flex items-center gap-2">
@@ -83,8 +84,8 @@ export function LiveStrip({ dark = true }: { dark?: boolean }) {
         <Ticker value={paidCount} className={val} />
       </span>
       <span className="inline-flex items-center gap-2">
-        <span className={label}>USDC settled</span>
-        <span className={`${val} tabular-nums`}>{settled === null ? "-" : usdc(settled)}</span>
+        <span className={label}>Received</span>
+        <span className={`${val} tabular-nums`}>{settled === null ? "-" : `$${usdc(settled)}`}</span>
       </span>
     </div>
   );

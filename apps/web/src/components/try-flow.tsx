@@ -9,6 +9,7 @@ import { passkeysWork } from "@/lib/passkey";
 import { settle, tryPay, type Progress, type TryPayment } from "@/lib/progress";
 import { usdc } from "@/lib/stellar";
 import { signAndSend, toStroops } from "@/lib/wallet";
+import { ShareInvoice } from "./share-link";
 import { ArrowRight, Check } from "./ui";
 
 const net = NETWORKS.testnet;
@@ -77,7 +78,6 @@ export function TryFlow() {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [slow, setSlow] = useState(false);
-  const [copied, setCopied] = useState(false);
   const top = useRef<HTMLDivElement>(null);
 
   const save = (r: Run | null) => {
@@ -314,20 +314,11 @@ export function TryFlow() {
             <p className="mt-2 text-[14.5px] leading-relaxed text-slate">
               You would send this link to your customer by email or chat. Today, our demo customer will pay it for you.
             </p>
-            <div className="mt-5 flex items-center gap-3 rounded-2xl bg-mist p-4">
-              <p className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink">{`landfall-tau.vercel.app${link}`}</p>
-              <button
-                type="button"
-                onClick={() =>
-                  navigator.clipboard?.writeText(`${window.location.origin}${link}`).then(() => {
-                    setCopied(true);
-                    setTimeout(() => setCopied(false), 1500);
-                  })
-                }
-                className="h-9 shrink-0 rounded-full border border-line bg-white px-4 text-[13px] font-medium text-ink hover:bg-white/60"
-              >
-                {copied ? "Copied" : "Copy"}
-              </button>
+            <div className="mt-5 rounded-2xl bg-mist p-4">
+              <p className="truncate font-mono text-[13px] text-ink">{`landfall-tau.vercel.app${link}`}</p>
+              <div className="mt-3">
+                <ShareInvoice link={`${window.location.origin}${link}`} from={run.business.name} what={run.what} />
+              </div>
             </div>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
               <button type="button" onClick={pay} disabled={busy === "pay"} className={primary}>

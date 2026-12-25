@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CodeBlock } from "@/components/code-block";
 import { Reveal } from "@/components/reveal";
 import { ArrowRight, ButtonLink, Check, Container, PageHero } from "@/components/ui";
-import { REPO_URL } from "@/lib/config";
+import { REPO_URL, VIDEO_ID } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "For judges",
@@ -65,8 +65,14 @@ export default function JudgePage() {
           <ButtonLink href="/try">
             Start with no wallet <ArrowRight />
           </ButtonLink>
+          <ButtonLink href="/challenge" variant="secondary">
+            Try to steal the money
+          </ButtonLink>
           <ButtonLink href="/verify" variant="secondary">
             Verify every claim
+          </ButtonLink>
+          <ButtonLink href={`https://youtu.be/${VIDEO_ID}`} variant="secondary">
+            Watch the video
           </ButtonLink>
         </div>
       </PageHero>
@@ -104,6 +110,21 @@ export default function JudgePage() {
             </li>
           ))}
         </ul>
+        <p className="mt-5 max-w-2xl text-[15px] leading-relaxed text-slate">
+          That contract still holds real USDC.{" "}
+          <Link href="/challenge" className="text-navy-700 underline">
+            Try to take it
+          </Link>
+          : seven attacks, answered by the live contract, with no wallet. Then{" "}
+          <Link href="/check" className="text-navy-700 underline">
+            check a payment
+          </Link>{" "}
+          yourself: a real one, a counterfeit token we sent to one of our own test invoices, and one that went to someone else. A{" "}
+          <Link href="/statement" className="text-navy-700 underline">
+            proof of income
+          </Link>{" "}
+          is checked the same way, by the reader&apos;s browser.
+        </p>
       </Container>
 
       <Container className="mt-20 grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">

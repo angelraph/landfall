@@ -4,15 +4,9 @@ import { LiveStrip } from "@/components/live";
 import { InvoiceTable } from "@/components/invoice-table";
 import { Reveal } from "@/components/reveal";
 import { ArrowRight, ButtonLink, Check, Container, Eyebrow, TwoTone } from "@/components/ui";
-import { ContractLink, NetworkLabel } from "@/components/network-gate";
-import { NETWORKS } from "@/lib/config";
-import { invoiceWAddress } from "@/lib/strkey";
-
-const WAYS = ["Base", "Any Stellar wallet", "An exchange or app that sends on Base", "Arbitrum, on the test network"];
+import { Video } from "@/components/video";
 
 export default function Home() {
-  const t = NETWORKS.testnet;
-  const w = invoiceWAddress(t.landfall!, 1);
   return (
     <>
       {/* HERO: Linear-style inset dark panel, Stripe-style live data, Mercury-style calm CTA */}
@@ -29,7 +23,7 @@ export default function Home() {
                 className="group inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] py-1 pl-1 pr-3 text-[12.5px] text-white/75 transition-colors hover:border-white/25"
               >
                 <span className="rounded-full bg-teal px-2 py-0.5 text-[11px] font-semibold text-navy-900">Live</span>
-                Already moving real dollars from Base to Stellar and back
+                Real dollars have already been paid and sent back. See the proof
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
               </Link>
 
@@ -40,8 +34,8 @@ export default function Home() {
                 Know who paid. Send back what&apos;s extra.
               </p>
               <p className="mt-6 max-w-xl text-[16px] leading-relaxed text-white/70 sm:text-[17px]">
-                Send your customer a link. They pay in digital dollars from the app or network they already use. The money lands in your
-                account on Stellar, and the right invoice marks itself paid. No reference numbers, no spreadsheets.
+                Send your customer a link. They pay in digital dollars from the app they already use, and the right invoice marks itself
+                paid. No reference numbers to chase, and no spreadsheet to fix on Friday.
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <ButtonLink href="/try" variant="teal" className="h-12 px-6 text-[15.5px]">
@@ -60,37 +54,56 @@ export default function Home() {
             <div className="relative -mx-2 sm:mx-0">
               <HeroOrbit />
               <p className="mt-2 text-center font-mono text-[10.5px] text-white/35">
-                An example invoice: paid from three places, then an overpayment refunded. The figures beside it are live.
+                An example invoice. The numbers next to it are live.
               </p>
             </div>
           </Container>
         </div>
       </section>
 
-      {/* Mercury-style honest disclaimer */}
       <Container className="mt-4">
-        <div className="flex flex-col items-start gap-2 rounded-2xl bg-mist px-4 py-3 text-[12.5px] text-slate sm:flex-row sm:items-center sm:justify-between sm:px-5">
+        <div className="flex flex-col items-start gap-2 rounded-2xl bg-mist px-4 py-3 text-[13px] leading-relaxed text-slate sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>
-            <strong className="font-medium text-ink">Live on Stellar mainnet and testnet.</strong> Every number on this site is read from the chain
-            as you watch. The contracts are open source.
+            <strong className="font-medium text-ink">Free to try with test money.</strong> Accounts for real money open to other businesses after an
+            independent security review.
           </span>
           <Link href="/security" className="shrink-0 font-medium text-navy-700 hover:underline">
-            Read the trust model →
+            How your money is kept safe →
           </Link>
         </div>
       </Container>
 
-      {/* Where payments can come from today */}
-      <section className="mt-16">
+      {/* Three steps */}
+      <section className="mt-24 sm:mt-28">
         <Container>
-          <p className="text-center text-[13px] text-slate">Get paid in USDC from</p>
+          <Reveal>
+            <Eyebrow>How it works</Eyebrow>
+            <TwoTone className="mt-5 max-w-4xl text-[32px] sm:text-[44px]" strong="Three steps." muted="You do the first one." />
+          </Reveal>
+          <ol className="mt-12 grid gap-4 md:grid-cols-3">
+            {[
+              ["You send a link", "Type what the work was and the price. You get a payment link to share by email or chat, like any other link."],
+              ["Your customer pays", "They choose where their money is and send it. They don't need an account with us, and there is no reference number to type."],
+              ["The invoice marks itself paid", "You see who paid and for what, usually within a minute. If they sent too much, you can return the extra with one click."],
+            ].map(([t, d], i) => (
+              <Reveal as="li" key={t} delay={i * 90}>
+                <div className="h-full rounded-3xl border border-line bg-white p-6 sm:p-8">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-ink text-[14px] font-medium text-white">{i + 1}</span>
+                  <h3 className="mt-6 text-[21px] font-semibold tracking-tight text-ink">{t}</h3>
+                  <p className="mt-2.5 text-[15.5px] leading-relaxed text-slate">{d}</p>
+                </div>
+              </Reveal>
+            ))}
+          </ol>
         </Container>
-        <Container className="mt-5 flex flex-wrap justify-center gap-3">
-          {WAYS.map((c) => (
-            <span key={c} className="rounded-full border border-line bg-white px-5 py-2.5 text-[14.5px] font-medium text-ink/80">
-              {c}
-            </span>
-          ))}
+      </section>
+
+      {/* Video */}
+      <section id="video" className="mt-16 scroll-mt-24">
+        <Container>
+          <Reveal>
+            <Video />
+          </Reveal>
         </Container>
       </section>
 
@@ -98,36 +111,23 @@ export default function Home() {
       <section className="mt-28">
         <Container>
           <Reveal>
-            <Eyebrow>The problem</Eyebrow>
+            <Eyebrow>Why it exists</Eyebrow>
             <TwoTone
               className="mt-5 max-w-4xl text-[32px] sm:text-[44px]"
-              strong="Stablecoin payments arrive without a name."
-              muted="A missing memo, a client on the wrong chain, an overpayment you can't send back. Someone reconciles it by hand, every time."
+              strong="$50 just arrived. Who sent it?"
+              muted="Digital dollars are quick to send, but they turn up without a name on them."
             />
           </Reveal>
           <div className="mt-14 grid gap-4 md:grid-cols-3">
             {[
-              {
-                k: "01",
-                t: "The memo gets lost",
-                d: "Exchanges and wallets drop or mangle memos. The money reaches your account, but nobody knows which invoice it pays.",
-              },
-              {
-                k: "02",
-                t: "Your client is on another chain",
-                d: "Their USDC sits on Base or Ethereum. Bridging means extra apps, a second address and a support ticket when it lands in the wrong place.",
-              },
-              {
-                k: "03",
-                t: "Over and under payments",
-                d: "Fees, typos and double sends leave balances nobody owns. Refunds are manual and often impossible across chains.",
-              },
-            ].map((p, i) => (
-              <Reveal key={p.k} delay={i * 90}>
-                <div className="h-full rounded-2xl border border-line bg-white p-6 sm:p-7">
-                  <span className="font-mono text-[12px] text-slate-light">{p.k}</span>
-                  <h3 className="mt-6 text-[19px] font-semibold tracking-tight text-ink">{p.t}</h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-slate">{p.d}</p>
+              ["The reference goes missing", "You ask the customer to add a number to the payment. They forget, or their app leaves it out. Now you're guessing."],
+              ["You're on different networks", "Digital dollars live on several networks, a bit like money at different banks. Your customer's may not be on yours."],
+              ["Someone pays too much", "You want to return the extra, but you don't know where it came from. So you ask, wait, and hope the address is right."],
+            ].map(([t, d], i) => (
+              <Reveal key={t} delay={i * 90}>
+                <div className="h-full border-t-2 border-ink pt-6">
+                  <h3 className="text-[19px] font-semibold tracking-tight text-ink">{t}</h3>
+                  <p className="mt-2.5 text-[15.5px] leading-relaxed text-slate">{d}</p>
                 </div>
               </Reveal>
             ))}
@@ -135,47 +135,42 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Bento: Stripe-style cards with live mini UIs */}
+      {/* What Landfall does about it */}
       <section className="mt-32">
         <Container>
           <Reveal>
-            <Eyebrow>Three ways to land</Eyebrow>
+            <Eyebrow>What Landfall does</Eyebrow>
             <TwoTone
               className="mt-5 max-w-4xl text-[32px] sm:text-[44px]"
-              strong="Every invoice can be paid three ways."
-              muted="All three end in the same place: one contract on Stellar that knows what each dollar is for."
+              strong="Every invoice gets its own payment address."
+              muted="So the money always knows what it's for."
             />
           </Reveal>
 
           <div className="mt-14 grid gap-4 lg:grid-cols-6">
-            {/* CCTP */}
             <Reveal className="lg:col-span-4">
               <div className="relative h-full overflow-hidden rounded-3xl bg-navy-950 p-6 text-white sm:p-8">
                 <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-60" />
                 <div className="relative">
-                  <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-teal">From another chain</p>
+                  <p className="text-[13.5px] font-medium text-teal">From another network</p>
                   <h3 className="mt-3 max-w-md text-[24px] font-semibold leading-tight tracking-tight">
-                    USDC on Base lands as native USDC on Stellar, attached to the invoice.
+                    They pay from Base. You receive it on Stellar.
                   </h3>
-                  <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/60">
-                    Landfall is the mint recipient and the only allowed caller of Circle&apos;s CCTP message. The invoice number travels in the
-                    hook data, so settlement and reconciliation are one transaction. No wrapped tokens, and anyone can submit the settlement.
+                  <p className="mt-3 max-w-lg text-[15.5px] leading-relaxed text-white/65">
+                    Your customer sends USDC the way they always do. Circle, the company behind USDC, moves it across, and it reaches you already
+                    matched to the invoice.
                   </p>
                   <div className="mt-8 grid gap-2 sm:grid-cols-3">
                     {[
-                      { s: "1", t: "Burn on Base", d: "depositForBurnWithHook" },
-                      { s: "2", t: "Circle attests", d: "IRIS attestation" },
-                      { s: "3", t: "Settle on Stellar", d: "settle_cctp → Paid" },
-                    ].map((x, i) => (
-                      <div key={x.s} className="relative rounded-xl border border-white/10 bg-white/[0.04] p-4">
-                        <span className="grid h-6 w-6 place-items-center rounded-full bg-teal/15 font-mono text-[11px] text-teal">
-                          {x.s}
-                        </span>
-                        <p className="mt-3 text-[14px] font-medium">{x.t}</p>
-                        <p className="mt-1 font-mono text-[11px] text-white/45">{x.d}</p>
-                        {i < 2 ? (
-                          <span className="absolute -right-2 top-1/2 hidden h-px w-4 bg-teal/40 sm:block" />
-                        ) : null}
+                      ["They send it", "One ordinary transfer"],
+                      ["It crosses over", "Nothing for you to do"],
+                      ["You're paid", "On the right invoice"],
+                    ].map(([t, d], i) => (
+                      <div key={t} className="relative rounded-xl border border-white/10 bg-white/[0.04] p-4">
+                        <span className="grid h-6 w-6 place-items-center rounded-full bg-teal/15 text-[12px] font-medium text-teal">{i + 1}</span>
+                        <p className="mt-3 text-[14.5px] font-medium">{t}</p>
+                        <p className="mt-1 text-[13px] text-white/55">{d}</p>
+                        {i < 2 ? <span className="absolute -right-2 top-1/2 hidden h-px w-4 bg-teal/40 sm:block" /> : null}
                       </div>
                     ))}
                   </div>
@@ -183,80 +178,72 @@ export default function Home() {
               </div>
             </Reveal>
 
-            {/* W address */}
             <Reveal className="lg:col-span-2" delay={80}>
               <div className="flex h-full flex-col rounded-3xl border border-line bg-white p-6 sm:p-8">
-                <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-navy-700">From any Stellar wallet</p>
-                <h3 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight text-ink">
-                  Each invoice has its own address. No memo.
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-slate">
-                  A CAP-84 muxed contract address carries the invoice number inside it. Wallets that know these addresses just send.
+                <p className="text-[13.5px] font-medium text-navy-700">From a Stellar wallet</p>
+                <h3 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight text-ink">One approval and it&apos;s done.</h3>
+                <p className="mt-3 text-[15.5px] leading-relaxed text-slate">
+                  Customers already on Stellar approve the payment in their wallet, or send it to the invoice&apos;s own address.
                 </p>
                 <div className="mt-auto pt-6">
-                  <div className="rounded-xl bg-mist p-3.5">
-                    <p className="text-[11px] text-slate">Invoice #0001 pay-in address</p>
-                    <p className="mt-1 break-all font-mono text-[12px] leading-relaxed text-ink">{w}</p>
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-line p-3">
+                    <span className="text-[13.5px] text-slate">Logo design</span>
+                    <span className="rounded-full bg-ink px-3 py-1.5 text-[13px] font-medium text-white">Pay $48.00</span>
                   </div>
-                  <p className="mt-2.5 flex items-center gap-1.5 text-[12px] text-[#078a71]">
-                    <Check className="h-3.5 w-3.5" /> Paid on testnet by a plain transfer
-                  </p>
                 </div>
               </div>
             </Reveal>
 
-            {/* Direct */}
             <Reveal className="lg:col-span-2" delay={60}>
               <div className="flex h-full flex-col rounded-3xl border border-line bg-white p-6 sm:p-8">
-                <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-navy-700">From a connected wallet</p>
-                <h3 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight text-ink">One signature, settled.</h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-slate">
-                  Varial (formerly Freighter), xBull, Lobstr or a passkey wallet call <code className="font-mono text-[13px]">pay</code> directly. Part
-                  payments and overpayments are tracked to the stroop.
+                <p className="text-[13.5px] font-medium text-navy-700">In parts</p>
+                <h3 className="mt-3 text-[22px] font-semibold leading-tight tracking-tight text-ink">Half now, half later.</h3>
+                <p className="mt-3 text-[15.5px] leading-relaxed text-slate">
+                  Landfall adds up part payments and shows your customer exactly what is left to pay.
                 </p>
                 <div className="mt-auto pt-6">
-                  <div className="flex items-center justify-between rounded-xl border border-line p-3">
-                    <span className="text-[13px] text-slate">Invoice #0003</span>
-                    <span className="rounded-full bg-ink px-3 py-1.5 text-[12.5px] font-medium text-white">Pay 48.00 USDC</span>
+                  <div className="flex justify-between text-[13px] text-slate">
+                    <span>Paid $60.00</span>
+                    <span>$60.00 left</span>
+                  </div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-line">
+                    <div className="h-full w-1/2 rounded-full bg-gradient-to-r from-cyan to-teal" />
                   </div>
                 </div>
               </div>
             </Reveal>
 
-            {/* Refund */}
             <Reveal className="lg:col-span-4" delay={120}>
               <div className="relative h-full overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-white to-mist p-6 sm:p-8">
                 <div className="grid gap-8 sm:grid-cols-[1.1fr_1fr] sm:items-center">
                   <div>
-                    <p className="font-mono text-[11.5px] uppercase tracking-[0.16em] text-navy-700">Refund to origin</p>
-                    <h3 className="mt-3 text-[24px] font-semibold leading-tight tracking-tight text-ink">
-                      Overpaid from Base? It goes back to Base.
-                    </h3>
-                    <p className="mt-3 text-[15px] leading-relaxed text-slate">
-                      Landfall stores the refund route that came with the payment. One click burns the surplus on Stellar and Circle mints
-                      it back to the payer&apos;s address on their own chain. Crypto finally gets a clean refund.
+                    <p className="text-[13.5px] font-medium text-navy-700">If they pay too much</p>
+                    <h3 className="mt-3 text-[24px] font-semibold leading-tight tracking-tight text-ink">The extra goes back where it came from.</h3>
+                    <p className="mt-3 text-[15.5px] leading-relaxed text-slate">
+                      Extra money is kept apart from yours, and nobody can withdraw it. When the payment came with a return address, one click sends
+                      it back to that wallet, on the network it came from.
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-line bg-white p-4 font-mono text-[12px] shadow-[0_20px_50px_-30px_rgba(10,31,68,0.35)]">
+                  <div className="rounded-2xl border border-line bg-white p-5 text-[14px] shadow-[0_20px_50px_-30px_rgba(10,31,68,0.35)]">
                     <div className="flex justify-between text-slate">
-                      <span>INV-0042</span>
-                      <span className="text-[#0d7d96]">Overpaid</span>
+                      <span>Website design</span>
+                      <span className="font-medium text-[#0d7d96]">Overpaid</span>
                     </div>
-                    <div className="mt-3 space-y-1.5 text-ink">
+                    <div className="mt-4 space-y-2 tabular-nums text-ink">
                       <div className="flex justify-between">
-                        <span>Amount</span>
-                        <span>100.00</span>
+                        <span>Invoice</span>
+                        <span>$100.00</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Received</span>
-                        <span>130.00</span>
+                        <span>$130.00</span>
                       </div>
-                      <div className="flex justify-between text-[#0d7d96]">
-                        <span>Surplus</span>
-                        <span>30.00</span>
+                      <div className="flex justify-between font-medium text-[#0d7d96]">
+                        <span>Extra</span>
+                        <span>$30.00</span>
                       </div>
                     </div>
-                    <div className="mt-4 rounded-lg bg-ink px-3 py-2 text-center text-white">Refund 30.00 to Base 0x8f3…21c</div>
+                    <div className="mt-5 rounded-full bg-ink px-3 py-2.5 text-center text-[13.5px] font-medium text-white">Send back $30.00</div>
                   </div>
                 </div>
               </div>
@@ -271,15 +258,15 @@ export default function Home() {
           <Reveal>
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div>
-                <Eyebrow>The Desk</Eyebrow>
+                <Eyebrow>Your Desk</Eyebrow>
                 <TwoTone
                   className="mt-5 max-w-3xl text-[32px] sm:text-[44px]"
-                  strong="Watch invoices settle themselves."
-                  muted="This table is the contract itself, read live."
+                  strong="See who paid, and who hasn't."
+                  muted="These are real invoices, live as you read this."
                 />
               </div>
               <ButtonLink href="/desk" variant="secondary" className="self-start md:self-auto">
-                Open the full Desk <ArrowRight />
+                Open the Desk <ArrowRight />
               </ButtonLink>
             </div>
           </Reveal>
@@ -289,9 +276,7 @@ export default function Home() {
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
-                <span className="ml-3 truncate font-mono text-[11.5px] text-white/40">
-                  landfall · <NetworkLabel lower /> · <ContractLink short />
-                </span>
+                <span className="ml-3 truncate text-[12.5px] text-white/50">Landfall Desk</span>
               </div>
               <div className="rounded-2xl border border-white/8 bg-navy-900">
                 <InvoiceTable dark limit={6} />
@@ -305,26 +290,27 @@ export default function Home() {
       <section className="mt-32">
         <Container>
           <Reveal>
-            <Eyebrow>Built for finance teams</Eyebrow>
-            <TwoTone
-              className="mt-5 max-w-4xl text-[32px] sm:text-[44px]"
-              strong="Reconciliation is a property of the contract,"
-              muted="not a spreadsheet you fix on Friday."
-            />
+            <Eyebrow>For your business</Eyebrow>
+            <TwoTone className="mt-5 max-w-4xl text-[32px] sm:text-[44px]" strong="Less chasing," muted="more getting on with the work." />
           </Reveal>
           <div className="mt-14 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {[
-              ["Know what every dollar is for", "Each credit names its invoice, source chain and reference. Unknown money waits in an exceptions queue, never in the wrong place."],
-              ["Track part payments to the stroop", "Open, Partial, Paid, Overpaid and Void live on-chain, so your books and the ledger cannot drift apart."],
-              ["Refund without a support ticket", "Surplus goes back to the payer on Stellar, or to their own chain through CCTP, with one signed call."],
-              ["Never credit the same payment twice", "Every external reference can be attributed once. Replays are rejected by the contract, not by policy."],
-              ["Let a clerk work, not withdraw", "An operator key can attribute and refund. Only the owner, ideally a passkey smart account, can move treasury."],
-              ["Let software pay too", "An AI assistant can send, check and pay invoices with x402, inside limits its owner sets. On testnet today."],
-            ].map(([title, d], i) => (
+              ["Know what each payment is for", "Every payment is tied to one invoice. Money we can't match waits in its own place until you decide."],
+              ["Spot a fake payment", "“I've paid, here's a screenshot.” Paste the payment code and find out if it's real, fake, or was sent to someone else.", "/check", "Check a payment"],
+              ["Never count a payment twice", "A payment can only be used once. That rule is built in, so it doesn't depend on someone remembering."],
+              ["Stay in charge of the money", "Only the account owner can withdraw. Landfall's own service can match payments, but it can't take your money out."],
+              ["Prove what you earn", "Send a landlord, a bank or an embassy one link to your paid invoices. They can check every amount themselves.", "/statement", "Proof of income"],
+              ["Add it to your shop", "Developers can put the same invoices in a checkout, and AI assistants can pay them within limits you set."],
+            ].map(([title, d, href, label], i) => (
               <Reveal key={title} delay={(i % 3) * 80}>
                 <div className="border-t border-line pt-6">
-                  <h3 className="text-[17px] font-semibold tracking-tight text-ink">{title}</h3>
-                  <p className="mt-2.5 text-[15px] leading-relaxed text-slate">{d}</p>
+                  <h3 className="text-[18px] font-semibold tracking-tight text-ink">{title}</h3>
+                  <p className="mt-2.5 text-[15.5px] leading-relaxed text-slate">{d}</p>
+                  {href ? (
+                    <Link href={href} className="mt-3 inline-block text-[14.5px] font-medium text-navy-700 hover:underline">
+                      {label} →
+                    </Link>
+                  ) : null}
                 </div>
               </Reveal>
             ))}
@@ -332,26 +318,31 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Stats band (real, verifiable) */}
+      {/* What happened with real money */}
       <section className="mt-32">
         <Container>
-          <div className="grid overflow-hidden rounded-3xl border border-line sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              ["~5 s", "Stellar finality once a payment lands"],
-              ["27", "Circle CCTP domain for Stellar, live on mainnet"],
-              ["47", "Stellar contract tests, including a 200-step randomized invariant"],
-              ["0", "memos needed to match a payment"],
-            ].map(([v, l], i) => (
-              <div
-                key={l}
-                className={`p-7 sm:p-8 ${i > 0 ? "border-t border-line sm:border-t-0" : ""} ${
-                  i % 2 === 1 ? "sm:border-l" : ""
-                } ${i >= 2 ? "sm:border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""} border-line`}
-              >
-                <p className="text-[44px] font-semibold tracking-tight text-ink">{v}</p>
-                <p className="mt-1 text-[14px] leading-relaxed text-slate">{l}</p>
+          <div className="overflow-hidden rounded-3xl border border-line">
+            <div className="flex flex-col justify-between gap-4 border-b border-line bg-mist/60 p-7 sm:flex-row sm:items-center sm:p-8">
+              <div>
+                <h2 className="headline text-[24px] text-ink sm:text-[30px]">We did it with real dollars first.</h2>
+                <p className="mt-2 text-[15px] leading-relaxed text-slate">24 December 2026: a small invoice, paid from Base, with the extra sent back.</p>
               </div>
-            ))}
+              <ButtonLink href="/verify" variant="secondary" className="shrink-0 self-start sm:self-auto">
+                Check it yourself <ArrowRight />
+              </ButtonLink>
+            </div>
+            <div className="grid sm:grid-cols-3">
+              {[
+                ["16 seconds", "from the customer sending the money to the invoice being paid"],
+                ["11 seconds", "for the extra to be back in the customer's wallet"],
+                ["0", "reference numbers typed by anyone"],
+              ].map(([v, l], i) => (
+                <div key={l} className={`p-7 sm:p-8 ${i ? "border-t border-line sm:border-l sm:border-t-0" : ""}`}>
+                  <p className="text-[34px] font-semibold tracking-tight text-ink lg:text-[40px]">{v}</p>
+                  <p className="mt-1 text-[14.5px] leading-relaxed text-slate">{l}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </Container>
       </section>
@@ -360,21 +351,26 @@ export default function Home() {
       <section className="mt-32">
         <Container className="grid gap-12 lg:grid-cols-2 lg:items-center">
           <Reveal>
-            <Eyebrow>Trust you can read</Eyebrow>
+            <Eyebrow>Safety</Eyebrow>
             <TwoTone
               className="mt-5 text-[32px] sm:text-[44px]"
-              strong="Nothing to trust that you can't check."
-              muted="The rules are in the contract, and the code is public."
+              strong="Your money stays yours."
+              muted="We can't take it out, and you don't have to take our word for it."
             />
-            <ButtonLink href="/security" variant="secondary" className="mt-8">
-              Security & trust model <ArrowRight />
-            </ButtonLink>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <ButtonLink href="/challenge">
+                Try to steal it <ArrowRight />
+              </ButtonLink>
+              <ButtonLink href="/security" variant="secondary">
+                How it&apos;s kept safe
+              </ButtonLink>
+            </div>
           </Reveal>
           <div className="grid gap-3">
             {[
-              ["Permissionless settlement", "Anyone can submit a Circle message and attestation. The contract checks the destination, caller and recipient itself."],
-              ["Funds can't be misassigned", "Unknown or void invoices leave money unassigned instead of reverting or guessing. The owner assigns it later."],
-              ["Invariants tested", "Balance always covers available plus held. Received always equals applied plus surplus plus refunded."],
+              ["Only you can withdraw", "Your account belongs to you. Landfall can't take money out of it, and neither can your customers."],
+              ["Nothing gets lost to a wrong number", "If USDC arrives and we can't tell which invoice it's for, it's held safely until you match it."],
+              ["Anyone can check", "Every payment is on Stellar's public record. The code is public too."],
             ].map(([t, d], i) => (
               <Reveal key={t} delay={i * 80}>
                 <div className="flex gap-4 rounded-2xl border border-line p-5">
@@ -382,8 +378,8 @@ export default function Home() {
                     <Check />
                   </span>
                   <div>
-                    <h3 className="text-[16px] font-semibold text-ink">{t}</h3>
-                    <p className="mt-1 text-[14.5px] leading-relaxed text-slate">{d}</p>
+                    <h3 className="text-[16.5px] font-semibold text-ink">{t}</h3>
+                    <p className="mt-1 text-[15px] leading-relaxed text-slate">{d}</p>
                   </div>
                 </div>
               </Reveal>
@@ -402,14 +398,14 @@ export default function Home() {
               Send one link. <span className="text-arrival">Get paid from anywhere.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-white/60">
-              Open a business, get paid from another network and send back the extra. It takes about a minute and uses test money.
+              Try the whole thing now: make an invoice, get paid, and send back the extra. It takes about a minute and uses test money.
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
               <ButtonLink href="/try" variant="teal">
                 Try it now <ArrowRight />
               </ButtonLink>
-              <ButtonLink href="/developers" variant="ghost-dark">
-                Read the docs
+              <ButtonLink href="/faq" variant="ghost-dark">
+                I have a question
               </ButtonLink>
             </div>
           </div>

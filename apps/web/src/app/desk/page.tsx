@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { Desk } from "@/components/desk";
 import { Container, Eyebrow, TwoTone } from "@/components/ui";
-import { BusinessSwitch, ContractLink, NetworkLabel } from "@/components/network-gate";
+import { BusinessSwitch, ContractLink } from "@/components/network-gate";
 
 export const metadata: Metadata = {
   title: "Desk",
-  description: "The Landfall Desk: live invoices, treasury and activity, read straight from the Stellar contract.",
+  description: "The Landfall Desk: see who has paid, return extra money, withdraw, and create invoices.",
 };
 
 export default function DeskPage() {
@@ -14,7 +14,7 @@ export default function DeskPage() {
       <Container className="pb-8 pt-12 sm:pt-16">
         <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
           <div>
-            <Eyebrow>Desk · <NetworkLabel /></Eyebrow>
+            <Eyebrow>Your Desk</Eyebrow>
             <TwoTone
               as="h1"
               className="mt-4 text-[34px] sm:text-[46px]"

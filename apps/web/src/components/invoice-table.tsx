@@ -29,13 +29,13 @@ function Row({ inv, dark }: { inv: InvoiceView; dark: boolean }) {
       <td className="px-3 py-3.5">
         <StatusPill status={inv.status} />
       </td>
-      <td className={`px-3 py-3.5 text-right text-[13.5px] tabular-nums ${strong}`}>{usdc(inv.amount)}</td>
+      <td className={`px-3 py-3.5 text-right text-[13.5px] tabular-nums ${strong}`}>${usdc(inv.amount)}</td>
       <td className="hidden px-3 py-3.5 sm:table-cell">
         <div className="flex items-center gap-2.5">
           <div className={`h-1.5 w-20 overflow-hidden rounded-full ${dark ? "bg-white/10" : "bg-line"}`}>
             <div className="h-full rounded-full bg-gradient-to-r from-cyan to-teal" style={{ width: `${pct}%` }} />
           </div>
-          <span className={`text-[12px] tabular-nums ${muted}`}>{usdc(inv.received)}</span>
+          <span className={`text-[12px] tabular-nums ${muted}`}>${usdc(inv.received)}</span>
         </div>
       </td>
       <td className={`hidden px-3 py-3.5 font-mono text-[12px] md:table-cell ${muted}`}>
@@ -66,7 +66,7 @@ export function InvoiceTable({ dark = false, limit = 12 }: { dark?: boolean; lim
             <th className="px-3 py-2.5 font-medium">Status</th>
             <th className="px-3 py-2.5 text-right font-medium">Amount</th>
             <th className="hidden px-3 py-2.5 font-medium sm:table-cell">Received</th>
-            <th className="hidden px-3 py-2.5 font-medium md:table-cell">Pay-in address</th>
+            <th className="hidden px-3 py-2.5 font-medium md:table-cell">Its own address</th>
             <th className="hidden px-3 py-2.5 font-medium lg:table-cell">Due</th>
             <th className="py-2.5 pl-3 pr-4 sm:pr-5" />
           </tr>
@@ -84,14 +84,14 @@ export function InvoiceTable({ dark = false, limit = 12 }: { dark?: boolean; lim
           {data && data.invoices.length === 0 ? (
             <tr>
               <td colSpan={7} className={`px-5 py-8 text-center text-[13px] ${muted}`}>
-                No invoices yet on this network.
+                No invoices here yet.
               </td>
             </tr>
           ) : null}
         </tbody>
       </table>
       {error && !data ? (
-        <p className={`px-5 py-4 text-[13px] ${muted}`}>Could not reach Stellar RPC right now ({error}). Retrying…</p>
+        <p className={`px-5 py-4 text-[13px] ${muted}`}>Stellar isn&apos;t answering right now. Trying again…</p>
       ) : null}
     </div>
   );

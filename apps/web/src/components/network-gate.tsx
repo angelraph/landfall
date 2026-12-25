@@ -52,7 +52,7 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
     }
     const network = isNetwork(next) ? next : DEFAULT_NETWORK;
     // Desk opens on the visitor's own trial business when they have one.
-    if (!business && !q.has("net") && network === "testnet" && pathname === "/desk") business = myBusinesses()[0]?.account ?? null;
+    if (!business && !q.has("net") && network === "testnet" && (pathname === "/desk" || pathname === "/check")) business = myBusinesses()[0]?.account ?? null;
     apply(network, business);
   }, [pathname, apply]);
 
@@ -140,8 +140,8 @@ export function NetworkScope({ children }: { children: ReactNode }) {
   return (
     <>
       {id === "mainnet" ? (
-        <p className="border-b border-amber/30 bg-amber/10 px-5 py-2 text-center text-[12.5px] text-[#7a4d0c]" role="status">
-          <strong className="font-medium">Mainnet beta.</strong> Payments settle in live USDC. An independent audit has not been completed, so we recommend modest amounts.
+        <p className="print:hidden border-b border-amber/30 bg-amber/10 px-5 py-2 text-center text-[12.5px] text-[#7a4d0c]" role="status">
+          <strong className="font-medium">This is real money.</strong> Landfall is in beta and its independent security review isn&apos;t done yet, so please keep amounts modest.
         </p>
       ) : null}
       <Fragment key={`${id}:${account}`}>{children}</Fragment>
@@ -152,18 +152,20 @@ export function NetworkScope({ children }: { children: ReactNode }) {
 export function NetworkSwitch({ className = "" }: { className?: string }) {
   const { id, choose } = useContext(Ctx);
   return (
-    <div role="group" aria-label="Stellar network" className={`inline-flex rounded-full border border-line bg-white p-0.5 ${className}`}>
+    <div role="group" aria-label="Test money or real money" className={`inline-flex rounded-full border border-line bg-white p-0.5 ${className}`}>
       {(["testnet", "mainnet"] as const).map((n) => (
         <button
           key={n}
           type="button"
+          aria-label={n === "testnet" ? "Test money" : "Real money"}
           aria-pressed={id === n}
           onClick={() => choose(n)}
-          className={`rounded-full px-2.5 py-2 text-[12px] font-medium xl:py-1 transition-colors ${
+          className={`whitespace-nowrap rounded-full px-2.5 py-2 text-[12px] font-medium xl:py-1 transition-colors ${
             id === n ? "bg-ink text-white" : "text-slate hover:text-ink"
           }`}
         >
-          {NETWORKS[n].label}
+          {n === "testnet" ? "Test" : "Real"}
+          <span className="hidden sm:inline"> money</span>
         </button>
       ))}
     </div>

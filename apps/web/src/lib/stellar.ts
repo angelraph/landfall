@@ -2,7 +2,7 @@
  * Live, read-only access to Stellar: Horizon for ledgers, Soroban RPC for the Landfall contract.
  * The heavy SDK is loaded lazily, only by components that read contract state.
  */
-import type { NetworkConfig } from "./config";
+import { NETWORKS, type NetworkConfig } from "./config";
 
 export interface LedgerInfo {
   sequence: number;
@@ -152,7 +152,49 @@ function toInvoice(id: number, raw: Any): InvoiceView {
   };
 }
 
-export async function readContract(net: NetworkConfig, maxInvoices = 12): Promise<ContractSnapshot> {
+/**
+ * Many invoices in one request, straight from the contract's storage, instead of one call each. Numbers that don't exist
+ * are left out.
+ */
+export async function readInvoicesById(net: NetworkConfig, ids: number[]): Promise<InvoiceView[]> {
+  if (!net.landfall) throw new Error("not deployed on this network");
+  const { base, server } = await makeReader(net);
+  const contract = new base.Contract(net.landfall);
+  const found: InvoiceView[] = [];
+  // A node answers for at most 200 entries at a time.
+  for (let i = 0; i < ids.length; i += 200) {
+    const keys = ids.slice(i, i + 200).map((id) =>
+      base.xdr.LedgerKey.contractData(
+        new base.xdr.LedgerKeyContractData({
+          contract: contract.address().toScAddress(),
+          key: base.xdr.ScVal.scvVec([base.xdr.ScVal.scvSymbol("Invoice"), base.nativeToScVal(id, { type: "u64" })]),
+          durability: base.xdr.ContractDataDurability.persistent,
+        }),
+      ),
+    );
+    const { entries }: Any = await server.getLedgerEntries(...keys);
+    for (const e of entries) {
+      const data: Any = e.val.contractData;
+      found.push(toInvoice(Number(base.scValToNative(data.key)[1]), base.scValToNative(data.val)));
+    }
+  }
+  return found.sort((a, b) => b.id - a.id);
+}
+
+/** The newest invoices, at most `max`. */
+export async function readInvoices(net: NetworkConfig, max: number): Promise<InvoiceView[]> {
+  const next = Number(await view(net, net.landfall!, "next_id"));
+  return readInvoicesById(net, Array.from({ length: Math.min(max, next - 1) }, (_, i) => next - 1 - i));
+}
+
+/** Was this account opened by Landfall? Any other contract could claim that its invoices are paid. */
+export async function isGenuine(net: NetworkConfig, account: string): Promise<boolean> {
+  if (Object.values(NETWORKS).some((n) => n.id === net.id && n.landfall === account)) return true;
+  if (!net.accounts) return false;
+  return Boolean(await view(net, net.accounts.factory, "opened_by", (b) => [new b.Address(account).toScVal()]));
+}
+
+export async function readContract(net: NetworkConfig, maxInvoices = 200): Promise<ContractSnapshot> {
   if (!net.landfall) throw new Error("not deployed on this network");
   const { base, server, call } = await makeReader(net);
   const id = net.landfall;
@@ -167,23 +209,14 @@ export async function readContract(net: NetworkConfig, maxInvoices = 12): Promis
   const nextId = Number(nextIdRaw);
   const ids: number[] = [];
   for (let i = nextId - 1; i >= Math.max(1, nextId - maxInvoices); i--) ids.push(i);
-  const invoices = await Promise.all(
-    ids.map(async (i) => {
-      try {
-        const raw = await call(id, "invoice", base.nativeToScVal(i, { type: "u64" }));
-        return toInvoice(i, raw);
-      } catch {
-        return null;
-      }
-    }),
-  );
+  const invoices = await readInvoicesById(net, ids);
   return {
     nextId,
     available: toBig(totals.available),
     held: toBig(totals.held),
     unassigned: toBig(unassigned),
     balance: toBig(balance),
-    invoices: invoices.filter((x): x is InvoiceView => x !== null),
+    invoices,
     ledger: latest.sequence,
     owner: String(cfg.owner),
   };
@@ -272,12 +305,12 @@ export function usdc(v: bigint, dp = 2): string {
 export function eventLabel(name: string): string {
   const map: Record<string, string> = {
     invoice_created: "Invoice created",
-    invoice_voided: "Invoice voided",
-    payment_credited: "Payment credited",
+    invoice_voided: "Invoice cancelled",
+    payment_credited: "Payment received",
     cctp_settled: "Arrived from another network",
     surplus_refunded: "Extra sent back",
     withdrawn: "Withdrawal",
-    operator_set: "Operator changed",
+    operator_set: "Matching service changed",
   };
   return map[name] ?? name.replace(/_/g, " ");
 }

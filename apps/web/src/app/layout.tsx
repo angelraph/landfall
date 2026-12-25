@@ -11,15 +11,15 @@ const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-jetbrains", 
 
 export const metadata: Metadata = {
   title: {
-    default: "Landfall: one invoice, every chain, no memo",
+    default: "Landfall: send a link, get paid in dollars, know who paid",
     template: "%s · Landfall",
   },
   description:
-    "Send one link and get paid in USDC from Base or a Stellar wallet. The right invoice marks itself paid on Stellar, and extra money can go back to where it came from.",
+    "Send one link and get paid in digital dollars. The right invoice marks itself paid, and extra money can go back to where it came from.",
   metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: "Landfall: one invoice, every chain, no memo",
-    description: "Settled, reconciled and refundable on Stellar.",
+    title: "Landfall: send a link, get paid in dollars, know who paid",
+    description: "Invoices that mark themselves paid, wherever the money comes from. Built on Stellar.",
     type: "website",
   },
 };

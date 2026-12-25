@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { Reveal } from "@/components/reveal";
-import { Check, Container, PageHero } from "@/components/ui";
+import { Technical } from "@/components/technical";
+import { ArrowRight, ButtonLink, Check, Container, PageHero } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Security & trust model",
-  description: "What Landfall enforces on-chain, what it trusts, what is tested, and its known limits.",
+  title: "Safety",
+  description: "Who can move your money, what happens when something goes wrong, and what we haven't done yet, in plain words.",
 };
 
 const ENFORCED = [
@@ -32,12 +33,59 @@ const LIMITS = [
   "Testnet and mainnet are separate deployments with separate addresses; check the network badge.",
 ];
 
+const PLAIN: [string, string][] = [
+  ["Can Landfall take my money?", "No. Only the owner of the account can withdraw. Our service can match payments and send extra money back, and you can switch it off."],
+  ["What if a customer sends too much?", "The extra is kept apart. Nobody can withdraw it, including you. It can only go back."],
+  ["What if we can't tell what a payment is for?", "It's held safely and shown on your Desk. You match it to an invoice when you know."],
+  ["Can one payment be counted twice?", "No. Each payment can be used once, and the contract itself refuses the second try."],
+  ["What if your website goes down?", "The money isn't kept on our website. It sits in your own account on Stellar, which keeps working without us."],
+  ["Who can see my invoices?", "The amount is public, as it is for every USDC payment. What the invoice is for is only visible to people who have the link."],
+];
+
+const CARE: [string, string][] = [
+  ["Send USDC only, on the network shown", "Any other coin, or the wrong network, could be lost. The payment page says exactly which one to use."],
+  ["Don't lose your sign-in", "If you use a fingerprint or face, keep it synced to your Google, Apple or password manager account. Nobody can reset it for you, not even us."],
+  ["Keep amounts modest for now", "Landfall is in beta. An independent security review hasn't been done yet, and real-money accounts for other businesses wait until it is."],
+];
+
 export default function SecurityPage() {
   return (
     <>
-      <PageHero eyebrow="Security & trust model" strong="Read the rules," muted="then check them on-chain." />
+      <PageHero eyebrow="Safety" strong="Who can touch your money?" muted="A straight answer to every version of that question.">
+        <ButtonLink href="/challenge">
+          Try to steal it yourself <ArrowRight />
+        </ButtonLink>
+      </PageHero>
 
       <Container className="mt-16">
+        <div className="grid gap-4 md:grid-cols-2">
+          {PLAIN.map(([t, d], i) => (
+            <Reveal key={t} delay={(i % 2) * 70}>
+              <div className="h-full rounded-3xl border border-line bg-white p-6 sm:p-7">
+                <h2 className="text-[19px] font-semibold tracking-tight text-ink">{t}</h2>
+                <p className="mt-2 text-[15.5px] leading-relaxed text-slate">{d}</p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Container>
+
+      <Container className="mt-20">
+        <div className="rounded-3xl bg-navy-950 p-7 text-white sm:p-10">
+          <h2 className="headline text-[26px] sm:text-[32px]">What to be careful with</h2>
+          <div className="mt-8 grid gap-8 md:grid-cols-3">
+            {CARE.map(([t, d]) => (
+              <div key={t} className="border-t border-white/15 pt-5">
+                <h3 className="text-[16.5px] font-semibold">{t}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-white/65">{d}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Container>
+
+      <Technical id="technical" hint="For developers and judges: what the contract enforces, what it trusts, what is tested, and its known limits.">
+        <div>
         <h2 className="headline text-[28px] text-ink sm:text-[34px]">Enforced by the contract</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {ENFORCED.map(([t, d], i) => (
@@ -54,9 +102,9 @@ export default function SecurityPage() {
             </Reveal>
           ))}
         </div>
-      </Container>
+      </div>
 
-      <Container className="mt-20">
+      <div className="mt-16">
         <h2 className="headline text-[28px] text-ink sm:text-[34px]">What you trust</h2>
         <div className="mt-8 overflow-hidden rounded-3xl border border-line">
           {TRUSTED.map(([t, d]) => (
@@ -66,9 +114,9 @@ export default function SecurityPage() {
             </div>
           ))}
         </div>
-      </Container>
+      </div>
 
-      <Container className="mt-20 grid gap-6 lg:grid-cols-2">
+      <div className="mt-16 grid gap-6 lg:grid-cols-2">
         <div className="rounded-3xl bg-navy-950 p-7 text-white sm:p-9">
           <h2 className="headline text-[26px]">Tested</h2>
           <ul className="mt-6 space-y-3 text-[14.5px] text-white/75">
@@ -102,7 +150,8 @@ export default function SecurityPage() {
             Found an issue? Open a private security advisory on the GitHub repository.
           </p>
         </div>
-      </Container>
+      </div>
+      </Technical>
     </>
   );
 }

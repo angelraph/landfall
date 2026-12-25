@@ -9,7 +9,8 @@
 - For judges, three minutes: https://landfall-tau.vercel.app/judge
 - Every claim, checked in your browser: https://landfall-tau.vercel.app/verify
 - Code: https://github.com/angelraph/landfall
-- Video: see the README
+- Video: https://youtu.be/4HFCXebZkVg
+- Try to steal from it: https://landfall-tau.vercel.app/challenge
 
 ## The problem
 If you freelance or run a small shop, clients can now pay you in digital dollars. They pay from different apps and different networks, and the money shows up without a name on it. You get 50 dollars and no idea who sent it. Stellar solves this with a memo, but people forget the memo. Then you match payments by hand, and if someone paid too much you have to ask them for an address and hope they send the right one.
@@ -18,6 +19,8 @@ If you freelance or run a small shop, clients can now pay you in digital dollars
 In Landfall, every invoice has its own payment address. Your customer sends USDC to that address from Base or Stellar, the same way they send money to anyone. They don't add a memo and they don't connect a wallet to our site. Circle's CCTP carries the money to Stellar, and the invoice marks itself paid.
 
 If the customer sends too much, the contract holds the extra separately. You can't withdraw it. You can only send it back, and it returns to the refund address that came with the payment, on the network it came from.
+
+Two more things came from thinking about what happens around a payment. If a customer says "I've paid" and sends a screenshot, you can paste the payment code and Landfall tells you if it's real, fake, or was sent to someone else. And if a landlord or an embassy asks what you earn, you can send one link to the invoices you choose, and their own browser checks each amount.
 
 ## Who it is for
 I built it with someone like Ada in mind. She runs a small design studio, her clients use different networks, and she doesn't want to learn about any of them. She types her business name, what the work was and the price, then shares a link. If you run a shop, there is a developer kit that adds the same invoices to your checkout.
@@ -30,6 +33,7 @@ I built it with someone like Ada in mind. She runs a small design studio, her cl
 
 ## How it uses Stellar
 There are four kinds of Soroban contract: Landfall itself, a factory that opens a separate one for each business, accounts you open with a fingerprint, and one for agent payments. It also uses the USDC asset contract, Circle CCTP on Stellar, sponsored fees so passkey users don't need XLM, and Stellar's public test anchor (SEP-10 and SEP-24) for a test bank cash-out.
+
 ## Proof, on mainnet
 | | |
 |---|---|

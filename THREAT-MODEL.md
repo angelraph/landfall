@@ -50,6 +50,9 @@ Scope: the Soroban contract `contracts/landfall`, the EVM deposit contracts `con
 | T18 | An invoice's words are guessed from its on-chain hash | A 128-bit random key is hashed with them and travels only in the link's fragment | `privateWords` |
 | T19 | Text in an invoice tells an assistant to pay more | Tools read only the contract and number from a link; limits are checked in code against what will be signed | `packages/mcp/wallet.js` |
 | T20 | The bank partner's sign-in request is really a payment | The SEP-10 challenge is checked against the partner's published key, network and domain before it is signed | `lib/cashout.ts` |
+| T21 | A customer sends a doctored screenshot, a counterfeit "USDC", or a payment made to someone else | `/check` reads the payment from the chain: the token must be Circle's, the recipient must be one of this account's addresses, and a payment on the other network is never a yes | `lib/check.ts` |
+| T22 | A receipt or proof of income is built on a look-alike contract that reports false payments | Before showing amounts as checked, the page asks whether the account was opened by Landfall's factory or is the project's own; otherwise it warns | `isGenuine` |
+| T23 | A proof-of-income link is edited, lists an invoice twice, or invents one | Amounts and dates come from the chain, not the link. Descriptions must match their fingerprint. Repeats are counted once | `lib/statement.ts` |
 | T14 | Phishing UI shows a wrong W address | The W address is derived client-side from the published contract id; receipts link to the explorer for independent checks | web |
 
 ## Invariants (tested)
@@ -65,6 +68,7 @@ The contract tests run a 200-step randomized sequence over all entry points and 
 - Dust below 0.000001 USDC can't be burned through CCTP and stays on Stellar.
 - Money sent to a deposit address with a refund route, from a different address than the one it refunds to, is found only while the invoice's page is open, and for four minutes after it closes. On mainnet that is true of every address with a refund route, unless `services/relayer` is also running: far too much USDC moves there to read every transfer. Anyone can move it on (`npm run flush`), or the payer can withdraw it. The sweep looks back three hours on testnet.
 - Someone could waste the hosted service's fee money with many tiny payments. Anything under 0.01 USDC is left where it is, and each settlement costs about 0.06 XLM. If the fee money runs out, payments wait; none are lost.
+- A proof-of-income link shows that money arrived, not who sent it or who owns the account. Someone could pay their own invoices. The page says so.
 - A passkey account has no recovery. If the passkey is lost and not synced, the account is lost.
 - Two parties paying one invoice at the same moment by plain transfer are both accepted; the second becomes extra money.
 - An assistant that can read files on its computer could read its own key. It holds test money only.

@@ -14,4 +14,4 @@ node transcript.mjs  # captions and transcript
 The fonts are Inter and JetBrains Mono (SIL Open Font License), copied to `public/fonts/inter.woff2` and `jetbrains.woff2`. `CHROME` and `FFMPEG` set other paths for the browser and the encoder; the defaults are for Windows.
 
 - [Transcript](TRANSCRIPT.md)
-- Mainnet times and amounts in the video: [docs/EVIDENCE.md](../../docs/EVIDENCE.md), "Mainnet, settled by the hosted service"
+- Mainnet times and amounts in the video: [EVIDENCE.md](../../EVIDENCE.md), "Mainnet, settled by the hosted service"
