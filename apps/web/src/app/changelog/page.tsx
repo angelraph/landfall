@@ -15,6 +15,7 @@ const DAYS: { day: string; note: string; items: Entry[] }[] = [
     day: "25 December",
     note: "Easier to use, harder to fool",
     items: [
+      ["10:07", "fa50211", "Real money, open to any business", "Anyone with a Stellar wallet can open their own mainnet account for about 0.14 XLM. Invoices can be up to $100 until an independent security review. The pay page now refuses accounts Landfall didn't open."],
       ["09:17", "af697e7", "Check a payment", "Paste the code a customer sent. It says if the payment is real, counterfeit, or went to someone else."],
       ["09:17", "af697e7", "Proof of income", "One link to the paid invoices you choose. The reader's own browser checks every amount."],
       ["09:17", "af697e7", "Try to steal it", "Seven attacks on the live mainnet contract, answered by a public Stellar node. All seven are refused."],

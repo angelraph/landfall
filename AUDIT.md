@@ -30,7 +30,8 @@ This is our own review of Landfall, written while building it. **It is not an in
 | 11 | A receipt could be opened for a look-alike contract | A forged "Paid" receipt that looked like ours | The page checks that Landfall opened the account, and warns if not (25 December) |
 | 12 | While testing `/check`, a real payment to another account got a green answer when a test account was selected | A seller trusting a payment that wasn't theirs | A payment on the other network is never a yes. Found before release (25 December) |
 | 13 | A crafted proof-of-income link passed the network check | The page would have failed in a confusing way; no amount could be faked | Stricter reading, with a test. Found before release (25 December) |
-| 14 | The pay page didn't check that a link's account was opened with Landfall | A payer could have sent real money to a look-alike contract that keeps it | The page asks the factory first, and offers no way to pay if the account isn't ours. Found while preparing to open mainnet to other businesses |
+| 14 | The pay page didn't check that a link's account was opened with Landfall | A payer could have sent real money to a look-alike contract that keeps it | The page asks the factory first, and offers no way to pay if the account isn't ours. Found while preparing to open mainnet to other businesses ([fa50211](https://github.com/angelraph/landfall/commit/fa50211)) |
+| 15 | Real-money pages read from one public Stellar node, and Desk read a week of events again every 20 seconds | Balances and invoices would not load when that node was busy. No money at risk | A second node answers when the first doesn't, and Desk reads only new events (25 December) |
 
 None of these let anyone withdraw money from the contract.
 

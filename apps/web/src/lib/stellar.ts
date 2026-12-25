@@ -93,9 +93,28 @@ async function sdk() {
   return { base, rpc };
 }
 
+/** Public nodes limit how often they are asked. A node's own answer, even a refusal, is a plain object and is kept. */
+function withBackup<T extends object>(first: T, backup: T): T {
+  return new Proxy(first, {
+    get(target, name) {
+      const f: Any = Reflect.get(target, name);
+      if (typeof f !== "function") return f;
+      return async (...args: Any[]) => {
+        try {
+          return await f.apply(target, args);
+        } catch (e) {
+          if (!(e instanceof Error)) throw e;
+          return (backup as Any)[name](...args);
+        }
+      };
+    },
+  });
+}
+
 async function makeReader(net: NetworkConfig) {
   const { base, rpc } = await sdk();
-  const server = new rpc.Server(net.rpc);
+  const first = new rpc.Server(net.rpc);
+  const server = net.backupRpc ? withBackup(first, new rpc.Server(net.backupRpc)) : first;
   const source = new base.Account(net.readAccount, "0");
 
   async function call(contractId: string, method: string, ...args: Any[]): Promise<Any> {
@@ -237,17 +256,23 @@ export async function readOperator(net: NetworkConfig): Promise<string | null> {
   return op ? String(op) : null;
 }
 
-/** Recent Landfall contract events (RPC keeps ~7 days on testnet). */
+/** Events already read on this page, by contract, and where to go on from. */
+const eventsRead = new Map<string, { cursor: string; raw: Any[] }>();
+
+/** Recent Landfall contract events (RPC keeps ~7 days). The first call reads them all, later ones only what is new. */
 export async function readEvents(net: NetworkConfig, limit = 25): Promise<ContractEvent[]> {
   if (!net.landfall) return [];
   const { base, server } = await makeReader(net);
   // RPC scans a bounded ledger window per request, so page with the cursor from the deploy ledger.
   const filters = [{ type: "contract" as const, contractIds: [net.landfall] }];
-  const raw: Any[] = [];
+  const key = `${net.id}:${net.landfall}`;
+  const before = eventsRead.get(key);
+  const raw: Any[] = [...(before?.raw ?? [])];
   let res: Any;
   try {
-    res = await server.getEvents({ startLedger: net.deployLedger, filters, limit: 200 });
-  } catch {
+    res = await server.getEvents(before ? { cursor: before.cursor, filters, limit: 200 } : { startLedger: net.deployLedger, filters, limit: 200 });
+  } catch (e) {
+    if (before) throw e;
     // Deploy ledger fell out of retention: start from the oldest retained ledger instead.
     const latest = await server.getLatestLedger();
     res = await server.getEvents({ startLedger: Math.max(1, latest.sequence - 100_000), filters, limit: 200 });
@@ -259,6 +284,7 @@ export async function readEvents(net: NetworkConfig, limit = 25): Promise<Contra
     if (cursorLedger >= res.latestLedger) break;
     res = await server.getEvents({ cursor: res.cursor, filters, limit: 200 });
   }
+  if (res.cursor) eventsRead.set(key, { cursor: res.cursor, raw });
   const out: ContractEvent[] = raw.map((ev: Any) => {
     let name = "event";
     try {

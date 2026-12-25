@@ -10,6 +10,8 @@ export interface NetworkConfig {
   label: string;
   horizon: string;
   rpc: string;
+  /** Another public node, asked when the first doesn't answer. For reads only. */
+  backupRpc: string | null;
   passphrase: string;
   explorer: string;
   /** Landfall contract on this network; null until deployed. */
@@ -57,6 +59,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     label: "Testnet",
     horizon: "https://horizon-testnet.stellar.org",
     rpc: "https://soroban-testnet.stellar.org",
+    backupRpc: null,
     passphrase: "Test SDF Network ; September 2015",
     explorer: "https://stellar.expert/explorer/testnet",
     landfall: "CCUW74VFMZNN52XYMT6GFK24S5FATTFRKSRM2M4FUK5YWZUJRTPYM4SO",
@@ -93,6 +96,7 @@ export const NETWORKS: Record<NetworkId, NetworkConfig> = {
     label: "Mainnet",
     horizon: "https://horizon.stellar.org",
     rpc: "https://mainnet.sorobanrpc.com",
+    backupRpc: "https://rpc.lightsail.network",
     passphrase: "Public Global Stellar Network ; September 2015",
     explorer: "https://stellar.expert/explorer/public",
     landfall: "CDQDZ4RISU3XMMEXQGJPZKHQI2WPDEA7IYJQLWDBX2KNF54OWR5K3BBL",

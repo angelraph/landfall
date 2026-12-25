@@ -350,6 +350,7 @@ The relayer on our computer was stopped first. The site did every step that isn'
 | 09:59:14 | Stellar | Create it, wired to Circle's mainnet contracts (0.07 XLM) | `4159b4a65a0529cd7dd9ece1b701f97f74cecf1087aad6f69d97ed275d2e051f` |
 | 25 Dec | Base | Deploy `DepotFactoryV4` | `0xd0f0229a92937a0f6ac90ec83ebb3ecb25357185da7a0b92052eb92b67fb6c49` |
 | 10:02:54 | Stellar | A second account opened with one signature (0.136 XLM): `CBGVUVVGGV2EUMIEZVGWGSLE5RSRR5V63XXGXEZYQTRUGD5PIUPQJXPP` | `48b468892596832d0ce0f474b253fdf7acfb5898220db7e58ebc31627f30d528` |
+| 10:04:34 | Stellar | It makes invoice #1 for 1 USDC, still unpaid | `627a00e3cc0538869afba43e566e9fdd3c0f00ce32bf92f645fcf6f7c1b18b85` |
 
 That second account belongs to our own deploy key, not to a customer. It shows that opening works and what it costs. No business but ours has been paid through it yet.
 
