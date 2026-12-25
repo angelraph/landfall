@@ -90,21 +90,7 @@ Every other proof is in [EVIDENCE.md](EVIDENCE.md).
 
 Every way of paying ends in one contract that knows what each dollar is for.
 
-```mermaid
-sequenceDiagram
-    participant C as Customer
-    participant D as Deposit address on Base
-    participant S as Hosted service
-    participant X as Circle CCTP
-    participant L as Landfall on Stellar
-    C->>D: Send USDC, a plain transfer
-    S->>D: Move it on
-    D->>X: Burn, with the invoice number and refund address inside
-    S->>L: settle_cctp
-    L->>X: Receive the message and mint USDC
-    L->>L: Mark the invoice, set the extra aside
-    Note over L: One Stellar transaction
-```
+![A payment from Base: the customer sends USDC to the invoice's address, the service moves it through Circle CCTP, and Landfall receives it and marks the invoice in one Stellar transaction](media/payment.png)
 
 | The customer has | They send to | What marks the invoice paid |
 |---|---|---|
@@ -120,34 +106,7 @@ sequenceDiagram
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph People
-      B[Business: Desk]
-      P[Customer: pay page]
-      A[AI assistant or shop]
-    end
-    subgraph Site[apps/web]
-      W[Static pages that read the chain]
-      H[Hosted service]
-    end
-    subgraph EVM[Base and Arbitrum]
-      F[Deposit factory and addresses]
-    end
-    subgraph Stellar
-      L[Landfall contract]
-      K[Factory, passkey accounts, agent-pay]
-    end
-    B --> W
-    P --> W
-    A --> K
-    W --> L
-    P -- USDC --> F
-    H --> F
-    F -- Circle CCTP --> L
-    H --> L
-    K --> L
-```
+![People use the site, which reads the Landfall contract on Stellar. Payments from Base go through a deposit address and Circle CCTP into the same contract](media/architecture.png)
 
 | Part | What it does |
 |---|---|
