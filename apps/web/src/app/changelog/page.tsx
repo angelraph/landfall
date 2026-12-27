@@ -12,6 +12,14 @@ export const metadata: Metadata = {
 type Entry = [string, string, string, string];
 const DAYS: { day: string; note: string; items: Entry[] }[] = [
   {
+    day: "27 December",
+    note: "Wallets found every time",
+    items: [
+      ["07:23", "16862eb", "Slow wallets are found", "A sleeping wallet extension can take several seconds to wake up. The site used to stop after two and say there was no wallet. Now it waits, and explains what to check."],
+      ["07:23", "16862eb", "Test mode and Live mode", "Clearer names for the switch at the top of every page."],
+    ],
+  },
+  {
     day: "25 December",
     note: "Easier to use, harder to fool",
     items: [
