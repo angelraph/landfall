@@ -67,7 +67,7 @@ export function Statement() {
   return (
     <article className="overflow-hidden rounded-3xl border border-line bg-white shadow-[0_30px_80px_-50px_rgba(10,31,68,0.4)] print:rounded-none print:border-0 print:shadow-none">
       {test ? (
-        <p className="bg-amber/15 px-6 py-3 text-center text-[14px] font-medium text-[#7a4d0c]">Test money. This is a trial of the feature, not proof of income.</p>
+        <p className="bg-amber/15 px-6 py-3 text-center text-[14px] font-medium text-[#7a4d0c]">Test mode. This is a trial of the feature, not proof of income.</p>
       ) : null}
       <header className="flex flex-col gap-6 p-6 sm:flex-row sm:items-start sm:justify-between sm:p-9">
         <div className="min-w-0">

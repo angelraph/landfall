@@ -12,8 +12,43 @@ import { callWithPasskey } from "./passkey";
 type Any = any;
 
 export const WALLET = "Varial (formerly Freighter)";
+export const WALLET_URL = "https://varialwallet.com";
 
-/** A test business whose key is here or on the device. Real money is never signed for here: it always asks the wallet. */
+let looking: Promise<boolean> | null = null;
+let missed = false;
+
+/**
+ * Finds the wallet extension. Chrome puts extensions to sleep, and waking one can take many seconds on a busy
+ * computer (8.7 seconds measured with Varial 5.55). The wallet's own library stops after two and reports no wallet, so
+ * we ask it directly, more than once, and wait. Pages call this early, so the wallet is awake before it's needed.
+ */
+export function findWallet(): Promise<boolean> {
+  looking ??= new Promise<boolean>((resolve) => {
+    const finish = (found: boolean) => {
+      clearInterval(again);
+      clearTimeout(limit);
+      window.removeEventListener("message", heard);
+      missed = !found;
+      if (!found) looking = null; // the next try starts afresh
+      resolve(found);
+    };
+    const heard = (e: MessageEvent) => {
+      if (e.source === window && e.data?.source === "FREIGHTER_EXTERNAL_MSG_RESPONSE" && e.data.isConnected === true) finish(true);
+    };
+    const ask = () =>
+      window.postMessage({ source: "FREIGHTER_EXTERNAL_MSG_REQUEST", messageId: Date.now() + Math.random(), type: "REQUEST_CONNECTION_STATUS" }, window.location.origin);
+    window.addEventListener("message", heard);
+    const again = setInterval(ask, 1000);
+    // Phones rarely have extensions, and a wallet that missed a long wait is most likely not there.
+    const limit = setTimeout(() => finish(false), onPhone() || missed ? 6_000 : 20_000);
+    ask();
+  });
+  return looking;
+}
+
+const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+/** A test business whose key is here or on the device. Live payments are never signed for here: it always asks the wallet. */
 const trialKey = (net: NetworkConfig, match: (b: { account: string; owner: string }) => boolean) =>
   net.id === "testnet" ? myBusinesses().find((b) => (b.passkey || b.secret) && match(b)) : undefined;
 
@@ -25,9 +60,14 @@ export async function connectWallet(net: NetworkConfig): Promise<string> {
 
 /** Always the visitor's own wallet, for paying. */
 export async function connectExtension(net: NetworkConfig): Promise<string> {
-  const f = await import("@stellar/freighter-api");
-  const c = await f.isConnected();
-  if (!c.isConnected) throw new Error(`No Stellar wallet found in this browser. Install ${WALLET}, or send to the address instead.`);
+  const [f, found] = await Promise.all([import("@stellar/varial-sdk"), findWallet()]);
+  if (!found) {
+    throw new Error(
+      onPhone()
+        ? `Connecting a Stellar wallet works on a computer for now. Open this page on a computer that has ${WALLET}.`
+        : `${WALLET} didn't answer. Check that it's installed and switched on in this browser profile, reload the page, then try again.`,
+    );
+  }
   const acc = await f.requestAccess();
   if (acc.error) throw new Error(String(acc.error.message ?? acc.error));
   const n = await f.getNetwork();
@@ -157,7 +197,7 @@ export async function signTx(net: NetworkConfig, source: string, tx: Any, secret
     tx.sign(base.Keypair.fromSecret(key));
     return tx;
   }
-  const f = await import("@stellar/freighter-api");
+  const f = await import("@stellar/varial-sdk");
   const signed = await f.signTransaction(tx.toXDR(), { networkPassphrase: net.passphrase, address: source });
   if (signed.error) throw new Error(String(signed.error.message ?? signed.error));
   return base.TransactionBuilder.fromXDR(signed.signedTxXdr, net.passphrase);

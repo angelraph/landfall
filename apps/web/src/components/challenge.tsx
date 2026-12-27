@@ -88,7 +88,7 @@ export function Challenge() {
       <div className="rounded-3xl bg-navy-950 p-6 text-white sm:p-9">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[14px] text-white/60">Real money in this account right now</p>
+            <p className="text-[14px] text-white/60">Real USDC in this account right now</p>
             <p className="mt-1 text-[44px] font-semibold leading-none tracking-tight tabular-nums sm:text-[56px]">
               {available === null ? (offline ? "Not available" : "…") : `$${usdc(available)}`}
             </p>

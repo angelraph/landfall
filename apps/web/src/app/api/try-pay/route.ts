@@ -21,7 +21,7 @@ const TRANSFER = parseAbiItem("event Transfer(address indexed from, address inde
 export async function POST(req: Request) {
   const r = await invoiceRequest(req);
   if (r instanceof Response) return r;
-  if (r.service !== TESTNET) return fail(400, "The demo customer only has test money.");
+  if (r.service !== TESTNET) return fail(400, "The demo customer only pays in test mode.");
   const c = TESTNET.chains[0];
   try {
     const inv = await readInvoice(TESTNET, r.account, r.id);

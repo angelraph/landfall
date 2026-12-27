@@ -9,7 +9,7 @@ import { createInvoice, invoiceLink, privateWords, rememberWords } from "@/lib/i
 import { settle } from "@/lib/progress";
 import { readOperator, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress, shortAddr } from "@/lib/strkey";
-import { connectWallet, signAndSend, toStroops } from "@/lib/wallet";
+import { connectWallet, findWallet, signAndSend, toStroops } from "@/lib/wallet";
 import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
 import { OpenAccountCard } from "./open-account-card";
@@ -50,7 +50,7 @@ function CreateInvoice({ owner }: { owner: string }) {
       const value = toStroops(amount);
       if (value <= 0n) throw new Error("Enter an amount above zero.");
       if (net.id === "mainnet" && (value < toStroops(String(REAL_MONEY.min)) || value > toStroops(String(REAL_MONEY.max))))
-        throw new Error(`For now, real-money invoices can be from $${REAL_MONEY.min} to $${REAL_MONEY.max}.`);
+        throw new Error(`For now, live invoices can be from $${REAL_MONEY.min} to $${REAL_MONEY.max}.`);
       const signer = await connectWallet(net);
       if (signer !== owner) throw new Error(`Only this business's owner can create invoices. Switch your wallet to ${shortAddr(owner, 5, 5)}.`);
       const words = privateWords(from, what);
@@ -314,6 +314,7 @@ function exportCsv(rows: InvoiceView[]) {
 }
 
 export function Desk() {
+  useEffect(() => void findWallet(), []);
   const { data } = useContract(15000);
   const paid = data ? data.invoices.filter((i) => i.status === "Paid" || i.status === "Overpaid").length : null;
   return (

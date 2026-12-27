@@ -18,7 +18,7 @@ Then try to break it, again with no wallet:
 - [/check](https://landfall-tau.vercel.app/check) tells a real payment from a counterfeit token we sent to one of our own test invoices, and from one that went to someone else.
 - [/statement](https://landfall-tau.vercel.app/statement) turns paid invoices into a proof of income that the reader's own browser checks.
 
-## 2. Check that it happened with real money
+## 2. Check that it happened with real USDC
 
 On 24 December, on mainnet:
 
@@ -69,7 +69,7 @@ The first run installs packages, which can take a few minutes. After that the fi
 
 ## What isn't done
 
-- No independent audit, so the site keeps real-money invoices to $100. The contract itself has no such limit.
+- No independent audit, so the site keeps live invoices to $100. The contract itself has no such limit.
 - Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.
 - A real bank payout needs a licensed anchor and an agreement with it.
 - Passkey sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.

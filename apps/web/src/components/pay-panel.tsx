@@ -11,7 +11,7 @@ import { useVerifiedWords } from "@/lib/invoice-link";
 import { leave, settle, type Progress } from "@/lib/progress";
 import { isGenuine, readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
-import { WALLET, connectExtension, signAndSend, type TxStep } from "@/lib/wallet";
+import { WALLET, connectExtension, findWallet, signAndSend, type TxStep } from "@/lib/wallet";
 import { ArrowRight, Check, StatusPill } from "./ui";
 
 /** Where the payer's money is. */
@@ -483,6 +483,7 @@ export function PayPanel() {
                 disabled={!payable || busy}
                 onClick={() => {
                   setPlace(p.k);
+                  if (p.k === "stellar") void findWallet();
                   setTxErr(null);
                 }}
                 className={`rounded-2xl border p-4 text-left transition-colors disabled:opacity-60 ${

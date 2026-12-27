@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Businesses opened on this site. With test money, anyone can open one without a wallet: the owner is either a passkey
+ * Businesses opened on this site. In test mode, anyone can open one without a wallet: the owner is either a passkey
  * (the device keeps the key and asks for a fingerprint, face or PIN) or a quick test key kept in this browser's storage.
- * With real money the owner is always the person's own Stellar wallet, and this browser only remembers the name.
+ * In live mode the owner is always the person's own Stellar wallet, and this browser only remembers the name.
  */
 import { NETWORKS, type NetworkConfig, type NetworkId } from "./config";
 import { choosePasskey, createPasskey, credentialHash, openPasskeyAccount, type Passkey } from "./passkey";

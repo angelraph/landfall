@@ -135,7 +135,7 @@ export function depotFor(net: NetworkConfig, account: string): { factory: string
   return ownFactory && account === NETWORKS[net.id].landfall ? { factory: ownFactory, perAccount: false } : { factory, perAccount: true };
 }
 
-/** The smallest and largest real-money invoice this site makes, in dollars, until the independent review is done. */
+/** The smallest and largest live invoice this site makes, in dollars, until the independent review is done. */
 export const REAL_MONEY = { min: 1, max: 100 };
 
 export const DEFAULT_NETWORK: NetworkId = "testnet";

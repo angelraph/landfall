@@ -11,13 +11,13 @@ const ROADMAP: [string, string, string][] = [
   ["Done", "Live Desk, Pay and Receipt pages", "Read straight from Stellar's public record, with payment from a Stellar wallet"],
   ["Done", "Paid from another network", "12 test dollars from Base paid an invoice on Stellar, and the extra went back to Base"],
   ["Done", "An address on Base for every invoice", "The customer just sends USDC. No wallet connection and no reference number"],
-  ["Done", "Ready for real money, in beta", "Running on the real Stellar and Base networks, with every address published"],
+  ["Done", "Live on the main networks, in beta", "Running on the real Stellar and Base networks, with every address published"],
   ["Done", "First real payment", "1.10 real dollars from Base paid an invoice on Stellar, and the extra went back"],
-  ["Done", "Open to any business, with test money", "An account of its own in under a minute, with a fingerprint or face. Payments finish by themselves"],
-  ["Done", "Tools for shops and AI assistants, with test money", "A developer kit, an example shop, and invoices that software can pay"],
-  ["Done", "Open to any business, with real money, in early access", "Any Stellar wallet can open its own account. Invoices can be up to $100 for now"],
+  ["Done", "Open to any business in test mode", "An account of its own in under a minute, with a fingerprint or face. Payments finish by themselves"],
+  ["Done", "Tools for shops and AI assistants, in test mode", "A developer kit, an example shop, and invoices that software can pay"],
+  ["Done", "Open to any business in live mode, as early access", "Any Stellar wallet can open its own account. Invoices can be up to $100 for now"],
   ["Next", "An independent security review", "Before we raise that limit"],
-  ["Next", "Fingerprint sign-up for real money", "After it has been tried on real phones. Today it opens test accounts"],
+  ["Next", "Fingerprint sign-up in live mode", "After it has been tried on real phones. Today it opens test accounts"],
   ["Next", "Cash out to real banks", "With a licensed partner. You can practise the steps today with a test bank"],
 ];
 

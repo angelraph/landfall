@@ -5,7 +5,7 @@ import { REPO_URL } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Try to steal it",
-  description: "Seven ways to take real money out of a Landfall account. The live contract answers each one in front of you.",
+  description: "Seven ways to take real funds out of a Landfall account. The live contract answers each one in front of you.",
 };
 
 export default function ChallengePage() {

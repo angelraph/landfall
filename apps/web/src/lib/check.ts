@@ -171,8 +171,8 @@ export async function checkPayment(text: string, chosen: NetworkConfig): Promise
   // The other network has other accounts, so nothing found there can be a yes for this one.
   if (f.net.id !== chosen.id)
     return chosen.id === "mainnet"
-      ? { ...base, tone: "bad", title: "This is test money", text: "It was sent on a test network, where dollars are free and worth nothing." }
-      : { ...base, tone: "wait", title: "You're checking a test account", text: "This payment was made with real money. Choose “Real” at the top of the page, then check it again." };
+      ? { ...base, tone: "bad", title: "This is a test payment", text: "It was sent on a test network, where dollars are free and worth nothing." }
+      : { ...base, tone: "wait", title: "You're checking a test account", text: "This payment is a real one. Choose “Live” at the top of the page, then check it again." };
 
   // If one payment moves both real and fake dollars to you, the real ones are what counts.
   f.transfers.sort((a, b) => Number(b.genuine) - Number(a.genuine));

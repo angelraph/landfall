@@ -45,7 +45,7 @@ export default function Home() {
                   See how it works
                 </ButtonLink>
               </div>
-              <p className="mt-3 text-[13px] text-white/45">About a minute. No wallet, no sign-up, test money.</p>
+              <p className="mt-3 text-[13px] text-white/45">About a minute. No wallet, no sign-up, free test USDC.</p>
               <div className="mt-10 border-t border-white/10 pt-5">
                 <LiveStrip />
               </div>
@@ -64,7 +64,7 @@ export default function Home() {
       <Container className="mt-4">
         <div className="flex flex-col items-start gap-2 rounded-2xl bg-mist px-4 py-3 text-[13px] leading-relaxed text-slate sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <span>
-            <strong className="font-medium text-ink">Free to try with test money.</strong> Ready for real money? Open an account with your Stellar
+            <strong className="font-medium text-ink">Free to try in test mode.</strong> Ready to go live? Open an account with your Stellar
             wallet, with invoices up to $100 for now.
           </span>
           <Link href="/security" className="shrink-0 font-medium text-navy-700 hover:underline">
@@ -318,7 +318,7 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* What happened with real money */}
+      {/* What happened with real USDC */}
       <section className="mt-32">
         <Container>
           <div className="overflow-hidden rounded-3xl border border-line">
@@ -398,7 +398,7 @@ export default function Home() {
               Send one link. <span className="text-arrival">Get paid from anywhere.</span>
             </h2>
             <p className="mx-auto mt-5 max-w-xl text-[16px] leading-relaxed text-white/60">
-              Try the whole thing now: make an invoice, get paid, and send back the extra. It takes about a minute and uses test money.
+              Try the whole thing now: make an invoice, get paid, and send back the extra. It takes about a minute and uses free test USDC.
             </p>
             <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
               <ButtonLink href="/try" variant="teal">

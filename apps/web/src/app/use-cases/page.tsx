@@ -68,8 +68,8 @@ export default function UseCases() {
       </Container>
       <Container className="mt-10">
         <p className="max-w-3xl text-[14.5px] leading-relaxed text-slate">
-          These are the businesses we built Landfall for, not customer stories. Anyone can open an account with test money. With a Stellar wallet you
-          can open one for real money too, with invoices up to $100 until an independent security review is done.
+          These are the businesses we built Landfall for, not customer stories. Anyone can open an account in test mode. With a Stellar wallet you
+          can open a live one too, with invoices up to $100 until an independent security review is done.
         </p>
       </Container>
       <Container className="mt-16">

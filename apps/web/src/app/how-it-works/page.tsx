@@ -90,7 +90,7 @@ export default function HowItWorks() {
         </ol>
         <div className="mt-10 flex flex-col gap-3 sm:flex-row">
           <ButtonLink href="/try">
-            Try it with test money <ArrowRight />
+            Try it in test mode <ArrowRight />
           </ButtonLink>
           <ButtonLink href="/pay?id=2&net=testnet" variant="secondary">
             See what a customer sees

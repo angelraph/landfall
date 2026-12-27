@@ -21,7 +21,7 @@ Built for Stellar Hacks: Full Orbit.
 | **For** | Freelancers, studios, exporters and shops that are paid in digital dollars |
 | **Problem** | Money arrives with no name on it, people forget the memo, and extra money is hard to return |
 | **Answer** | Every invoice has its own address on every network |
-| **Real money** | Three invoices paid on mainnet. The latest was marked paid 16 seconds after the customer sent USDC on Base |
+| **Real payments** | Three invoices paid on mainnet. The latest was marked paid 16 seconds after the customer sent USDC on Base |
 | **Refunds** | The extra was back in the payer's wallet on Base 11 seconds after the owner approved it |
 | **Same code** | GitHub rebuilds the contract on every push and compares it, byte for byte, with the one on mainnet |
 | **Try it** | About a minute in a browser, or `npm run demo` in a clone. No keys |
@@ -134,7 +134,7 @@ Every way of paying ends in one contract that knows what each dollar is for.
 - **Enforced by the contract:** only Circle's message for this contract is accepted. The credit equals the measured change in balance. No payment is credited twice. Only the owner withdraws, and only money that paid an invoice.
 - **Trusted:** Circle, for USDC and CCTP. The operator key, for crediting plain Stellar transfers and returning extra money. It can't withdraw, and the owner can remove it.
 
-Landfall has not been independently audited. The site keeps real-money invoices to $100 for now; the contract itself has no such limit. Our own review, with every problem we found and fixed, is in [AUDIT.md](AUDIT.md), and the threats are in [THREAT-MODEL.md](THREAT-MODEL.md).
+Landfall has not been independently audited. The site keeps live invoices to $100 for now; the contract itself has no such limit. Our own review, with every problem we found and fixed, is in [AUDIT.md](AUDIT.md), and the threats are in [THREAT-MODEL.md](THREAT-MODEL.md).
 
 ## What runs where
 
@@ -220,7 +220,7 @@ media/             Pictures for this page, and everything the demo video is made
 
 ## Limits
 
-- No independent audit, so the site makes real-money invoices of $100 at most.
+- No independent audit, so the site makes live invoices of $100 at most.
 - Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.
 - Fingerprint sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.
 - A real bank payout needs a licensed partner.

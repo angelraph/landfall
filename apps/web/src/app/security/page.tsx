@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const ENFORCED = [
   ["The CCTP message is really for Landfall", "Before calling Circle, the contract checks the destination domain (27), the destination caller and the mint recipient. A message meant for anyone else is rejected."],
-  ["Only real money is credited", "Landfall credits its measured USDC balance change, not the amount the message claims."],
+  ["Only USDC that arrived is credited", "Landfall credits its measured USDC balance change, not the amount the message claims."],
   ["No double credit", "Circle's transmitter rejects a replayed nonce. Every attribute() reference is stored and can be used only once."],
   ["Owner funds and customer funds are separate", "Withdrawals are capped at available, which is money applied to invoices. Surplus and unassigned money cannot be withdrawn."],
   ["No funds stranded by bad input", "An unknown invoice, a void invoice or bad hook data never reverts a CCTP settlement. The money is kept as unassigned and can be matched later."],
@@ -45,7 +45,7 @@ const PLAIN: [string, string][] = [
 const CARE: [string, string][] = [
   ["Send USDC only, on the network shown", "Any other coin, or the wrong network, could be lost. The payment page says exactly which one to use."],
   ["Don't lose your sign-in", "If you use a fingerprint or face, keep it synced to your Google, Apple or password manager account. Nobody can reset it for you, not even us."],
-  ["Keep amounts modest for now", "Landfall is in beta. An independent security review hasn't been done yet, so real-money invoices made here can be $100 at most."],
+  ["Keep amounts modest for now", "Landfall is in beta. An independent security review hasn't been done yet, so live invoices made here can be $100 at most."],
 ];
 
 export default function SecurityPage() {

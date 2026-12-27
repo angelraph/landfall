@@ -17,13 +17,13 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
       ["What are Base and Stellar?", "Two networks that digital dollars move on. Think of them as two different banks. Your customer can pay from Base, and you receive the money on Stellar."],
       ["Do I have to understand any of this to use it?", "No. If you can send a link, you can send an invoice. If you can send USDC, you can pay one. The pages tell you what to do at each step."],
       [
-        "Can I try it without real money?",
+        "Can I try it for free?",
         <>
           Yes, and it&apos;s the best way to see what it does.{" "}
           <Link href="/try" className="text-navy-700 underline">
             Try it here
           </Link>
-          . It uses test money, takes about a minute, and needs no wallet or sign-up.
+          . It runs in test mode with free test USDC, takes about a minute, and needs no wallet or sign-up.
         </>,
       ],
     ],
@@ -44,7 +44,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
     title: "Sending invoices",
     items: [
       ["Where does the money go?", "Into your own Landfall account on Stellar. You can withdraw it to any Stellar address whenever you like."],
-      ["Can I get it into my bank?", "Not with real money yet. That needs a licensed partner. On the test version you can practise the steps with a pretend bank, and no real account is paid."],
+      ["Can I get it into my bank?", "Not yet. That needs a licensed partner. On the test version you can practise the steps with a pretend bank, and no real account is paid."],
       ["Do I need a wallet or a list of secret words?", "Not to try it. You can open a test account with your fingerprint or face. Keep that sign-in backed up on your device's account, because nobody can reset it."],
       ["Who can see what my invoice is for?", "Only people who have the link. The words stay inside the link and are never sent to our server. The amount is public, as it is for every USDC payment."],
       ["What happens to money you can't match?", "It waits on your Desk, marked “Not matched yet”. You decide which invoice it belongs to."],
@@ -80,13 +80,13 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
       ["Can Landfall take my money?", "No. Only the account's owner can withdraw. Our service can match payments and return extra money, and the owner can switch it off."],
       ["Could a payment get stuck?", "We built it so that money doesn't bounce or vanish over a wrong invoice number. If something can't be matched it's held for you. If a page is closed halfway, the payment still finishes."],
       [
-        "Is it ready for real money?",
+        "Is it ready for real payments?",
         <>
           Partly. Real invoices have been paid and refunded, and you can{" "}
           <Link href="/verify" className="text-navy-700 underline">
             check them
           </Link>
-          . Any business with a Stellar wallet can open an account for real money, with invoices up to $100 until an independent security review is done. Read more about{" "}
+          . Any business with a Stellar wallet can open a live account, with invoices up to $100 until an independent security review is done. Read more about{" "}
           <Link href="/security" className="text-navy-700 underline">
             safety
           </Link>

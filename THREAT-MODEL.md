@@ -71,7 +71,7 @@ The contract tests run a 200-step randomized sequence over all entry points and 
 - Money sent to a deposit address with a refund route, from a different address than the one it refunds to, is found only while the invoice's page is open, and for four minutes after it closes. On mainnet that is true of every address with a refund route, unless `services/relayer` is also running: far too much USDC moves there to read every transfer. Anyone can move it on (`npm run flush`), or the payer can withdraw it. The sweep looks back three hours on testnet.
 - Someone could waste the hosted service's fee money with many tiny payments. Anything under 0.01 USDC (0.10 on mainnet) is left where it is, and each settlement costs between 0.03 and 0.06 XLM. If the fee money runs out, payments wait; none are lost.
 - A proof-of-income link shows that money arrived, not who sent it or who owns the account. Someone could pay their own invoices. The page says so.
-- The $1 to $100 limit on real-money invoices is a rule of the site, not of the contract. Someone calling the contract directly can go past it.
+- The $1 to $100 limit on live invoices is a rule of the site, not of the contract. Someone calling the contract directly can go past it.
 - A passkey account has no recovery. If the passkey is lost and not synced, the account is lost.
 - Two parties paying one invoice at the same moment by plain transfer are both accepted; the second becomes extra money.
 - An assistant that can read files on its computer could read its own key. It holds test money only.

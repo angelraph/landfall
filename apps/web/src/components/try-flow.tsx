@@ -241,7 +241,7 @@ export function TryFlow() {
             />
           </label>
           <p id="try-max" className="mt-2 text-[12.5px] text-slate">
-            Up to 1.00, so there is enough test money for everyone.
+            Up to 1.00, so there is enough test USDC for everyone.
           </p>
           {run || !canPasskey ? null : (
             <fieldset className="mt-6">

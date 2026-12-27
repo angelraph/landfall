@@ -1,22 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { lookUpWallet, openWithWallet, type WalletAccount } from "@/lib/business";
 import { REAL_MONEY } from "@/lib/config";
 import { activeNetwork as net } from "@/lib/hooks";
 import { shortAddr } from "@/lib/strkey";
-import { WALLET } from "@/lib/wallet";
+import { WALLET, WALLET_URL, findWallet } from "@/lib/wallet";
 import { useOpenBusiness } from "./network-gate";
 
 const xlm = (stroops: bigint) => (Math.ceil(Number(stroops) / 1e5) / 100).toFixed(2);
 
-/** Open a real-money account with the visitor's own Stellar wallet, or go back to the one it already has. */
+/** Open a live account with the visitor's own Stellar wallet, or go back to the one it already has. */
 export function OpenAccountCard() {
   const show = useOpenBusiness();
   const [name, setName] = useState("");
   const [found, setFound] = useState<WalletAccount | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  useEffect(() => void findWallet(), []);
 
   async function run(label: string, work: () => Promise<void>) {
     setErr(null);
@@ -94,7 +95,11 @@ export function OpenAccountCard() {
         </p>
       ) : (
         <p className="mt-3 max-w-xl text-[12.5px] leading-relaxed text-slate">
-          Works with {WALLET} on a computer. Already opened one? The same button takes you to it. For now, invoices can be from ${REAL_MONEY.min} to
+          Works with{" "}
+          <a href={WALLET_URL} target="_blank" rel="noreferrer" className="text-navy-700 underline">
+            {WALLET}
+          </a>{" "}
+          on a computer. Already opened one? The same button takes you to it. For now, invoices can be from ${REAL_MONEY.min} to
           ${REAL_MONEY.max}, because our independent security review isn&apos;t done yet.
         </p>
       )}

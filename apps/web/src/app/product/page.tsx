@@ -68,7 +68,7 @@ export default function ProductPage() {
       >
         <div className="flex flex-col gap-3 sm:flex-row">
           <ButtonLink href="/try">
-            Try it with test money <ArrowRight />
+            Try it in test mode <ArrowRight />
           </ButtonLink>
           <ButtonLink href="/how-it-works" variant="secondary">
             How it works

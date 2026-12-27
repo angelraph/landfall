@@ -7,7 +7,7 @@ import { REPO_URL, VIDEO_ID } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "For judges",
-  description: "Check Landfall in three minutes: use it with no wallet, see the same journey with real money on mainnet, and run it from a fresh clone.",
+  description: "Check Landfall in three minutes: use it with no wallet, see the same journey with real USDC on mainnet, and run it from a fresh clone.",
 };
 
 const RUN = `git clone ${REPO_URL} && cd landfall
@@ -49,7 +49,7 @@ const WHERE: [string, string, string][] = [
 ];
 
 const NOT_DONE = [
-  "No independent audit, so the site keeps real-money invoices to $100. The contract itself has no such limit.",
+  "No independent audit, so the site keeps live invoices to $100. The contract itself has no such limit.",
   "Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.",
   "A real bank payout needs a licensed anchor and an agreement with it.",
   "Passkey sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.",
@@ -97,7 +97,7 @@ export default function JudgePage() {
       </Container>
 
       <Container className="mt-20">
-        <H2>2. See that it happened with real money</H2>
+        <H2>2. See that it happened with real USDC</H2>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate">24 December, on mainnet. Each line opens its public record.</p>
         <ul className="mt-8 divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
           {MAINNET.map(([t, chain, href]) => (

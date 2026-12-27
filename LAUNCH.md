@@ -1,11 +1,11 @@
 # From here to real customers
 
-What already runs with real money, what is missing before we would call it ready for everyone, and in what order we would do it.
+What already runs live, what is missing before we would call it ready for everyone, and in what order we would do it.
 
 ## Today
 
 - On mainnet, three invoices of the project's own account have been paid with real USDC, and extra money has gone back to Base twice. The proof is in [EVIDENCE.md](EVIDENCE.md).
-- Since 25 December any business with a Stellar wallet can open its own mainnet account from [Desk](https://landfall-tau.vercel.app/desk?net=mainnet). It costs about 0.14 XLM, paid to the network. This is early access: the site makes real-money invoices from $1 to $100, and no business but ours has been paid through it yet.
+- Since 25 December any business with a Stellar wallet can open its own mainnet account from [Desk](https://landfall-tau.vercel.app/desk?net=mainnet). It costs about 0.14 XLM, paid to the network. This is early access: the site makes live invoices from $1 to $100, and no business but ours has been paid through it yet.
 - On testnet, anyone can open a business, with no wallet, at [/try](https://landfall-tau.vercel.app/try).
 - Settlement is hosted. Nobody's computer has to be on.
 
@@ -14,7 +14,7 @@ What already runs with real money, what is missing before we would call it ready
 | Step | Why |
 |---|---|
 | Independent audit of `landfall`, `landfall-factory` and `evm-depot` | Other people's money needs other people's eyes |
-| Try fingerprint sign-up on real iPhones and Android phones, then put it on mainnet | So far it was tested with a virtual device. Until then a real-money account needs a Stellar wallet |
+| Try fingerprint sign-up on real iPhones and Android phones, then put it on mainnet | So far it was tested with a virtual device. Until then a live account needs a Stellar wallet |
 | A way back into an account when a phone is lost | A second passkey, added while the first still works |
 | Move the operator key into managed signing | It can't withdraw, but it should not sit in a settings page for long |
 | Alerts when fee money runs low | Payments would wait, not be lost, but nobody should have to notice by hand |
