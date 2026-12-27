@@ -71,7 +71,7 @@ export function LiveStrip({ dark = true }: { dark?: boolean }) {
           <span className="relative inline-flex h-2 w-2 rounded-full bg-teal" />
         </span>
         <span className={label}>
-          Live, {net.id === "testnet" ? "test mode" : "real payments"}
+          {net.id === "testnet" ? "Test mode" : "Live mode"}
           {ledger ? `, updated ${ago(ledger.closedAt, now)}` : ""}
         </span>
       </span>
