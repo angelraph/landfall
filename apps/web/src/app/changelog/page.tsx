@@ -12,6 +12,14 @@ export const metadata: Metadata = {
 type Entry = [string, string, string, string];
 const DAYS: { day: string; note: string; items: Entry[] }[] = [
   {
+    day: "28 December",
+    note: "More wallets, and phones",
+    items: [
+      ["04:49", "ec896d8", "Choose your Stellar wallet", "Varial, LOBSTR, xBull, Albedo and five more. xBull and Albedo open as a web page, so they can be used on a phone with nothing to install."],
+      ["04:49", "ec896d8", "Every signature is checked", "Before anything is sent, the site makes sure the wallet returned the same transaction, signed by the right account on the right network."],
+    ],
+  },
+  {
     day: "27 December",
     note: "Wallets found every time",
     items: [
