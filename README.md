@@ -222,7 +222,7 @@ media/             Pictures for this page, and everything the demo video is made
 
 - No independent audit, so the site makes live invoices of $100 at most.
 - Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.
-- Fingerprint sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.
+- Fingerprint sign-up was tested with Chrome's virtual authenticator. One tester reports it worked on a phone; we haven't tried a range of phones. A lost passkey that isn't synced can't be recovered.
 - A real bank payout needs a licensed partner.
 - Amounts are public, as they are for every USDC transfer. What an invoice is for is not.
 

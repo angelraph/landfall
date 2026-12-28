@@ -35,7 +35,7 @@ export function OperatorCard({ owner }: { owner: string }) {
   async function authorise() {
     setMsg(null);
     try {
-      const addr = await connectWallet(net);
+      const addr = await connectWallet(net, owner);
       if (addr !== owner) throw new Error(`Switch your wallet to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
       const { hash: h } = await signAndSend(net, addr, net.landfall!, "set_operator", (b) => [new b.Address(wanted).toScVal()], setStep);
       setHash(h);

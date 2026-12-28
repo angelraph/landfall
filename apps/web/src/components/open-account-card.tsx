@@ -5,7 +5,7 @@ import { lookUpWallet, openWithWallet, type WalletAccount } from "@/lib/business
 import { REAL_MONEY } from "@/lib/config";
 import { activeNetwork as net } from "@/lib/hooks";
 import { shortAddr } from "@/lib/strkey";
-import { WALLET, WALLET_URL, findWallet } from "@/lib/wallet";
+import { findVarial } from "@/lib/wallets";
 import { useOpenBusiness } from "./network-gate";
 
 const xlm = (stroops: bigint) => (Math.ceil(Number(stroops) / 1e5) / 100).toFixed(2);
@@ -17,7 +17,7 @@ export function OpenAccountCard() {
   const [found, setFound] = useState<WalletAccount | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  useEffect(() => void findWallet(), []);
+  useEffect(() => void findVarial(), []);
 
   async function run(label: string, work: () => Promise<void>) {
     setErr(null);
@@ -95,11 +95,7 @@ export function OpenAccountCard() {
         </p>
       ) : (
         <p className="mt-3 max-w-xl text-[12.5px] leading-relaxed text-slate">
-          Works with{" "}
-          <a href={WALLET_URL} target="_blank" rel="noreferrer" className="text-navy-700 underline">
-            {WALLET}
-          </a>{" "}
-          on a computer. Already opened one? The same button takes you to it. For now, invoices can be from ${REAL_MONEY.min} to
+          Works on a computer or a phone, with Varial, LOBSTR, xBull, Albedo and others. Already opened one? The same button takes you to it. For now, invoices can be from ${REAL_MONEY.min} to
           ${REAL_MONEY.max}, because our independent security review isn&apos;t done yet.
         </p>
       )}

@@ -54,6 +54,6 @@ None of these let anyone withdraw money from the contract.
 |---|---|---|
 | No independent audit | We can miss our own mistakes | The site makes live invoices of $100 at most, and says why |
 | The operator decides which invoice a plain Stellar transfer belongs to | A leaked key could credit the wrong invoice or misdirect extra money | It can't withdraw, and the owner can remove it at any time |
-| Passkeys were tested with Chrome's virtual authenticator | A real phone may behave differently | Testnet only until it has been tried on phones |
+| Passkeys were tested with Chrome's virtual authenticator, and by one person on a phone | A real phone may behave differently | Testnet only until it has been tried on more phones |
 | A passkey that isn't synced can't be recovered | The account would be lost with the device | The site says so before sign-up |
 | Circle is trusted for USDC and CCTP | If it stops, payments between networks stop | Payments inside Stellar keep working |

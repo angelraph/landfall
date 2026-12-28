@@ -9,7 +9,8 @@ import { createInvoice, invoiceLink, privateWords, rememberWords } from "@/lib/i
 import { settle } from "@/lib/progress";
 import { readOperator, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress, shortAddr } from "@/lib/strkey";
-import { connectWallet, findWallet, signAndSend, toStroops } from "@/lib/wallet";
+import { connectWallet, signAndSend, toStroops } from "@/lib/wallet";
+import { findVarial } from "@/lib/wallets";
 import { InvoiceTable } from "./invoice-table";
 import { ActivityFeed } from "./activity-feed";
 import { OpenAccountCard } from "./open-account-card";
@@ -51,7 +52,7 @@ function CreateInvoice({ owner }: { owner: string }) {
       if (value <= 0n) throw new Error("Enter an amount above zero.");
       if (net.id === "mainnet" && (value < toStroops(String(REAL_MONEY.min)) || value > toStroops(String(REAL_MONEY.max))))
         throw new Error(`For now, live invoices can be from $${REAL_MONEY.min} to $${REAL_MONEY.max}.`);
-      const signer = await connectWallet(net);
+      const signer = await connectWallet(net, owner);
       if (signer !== owner) throw new Error(`Only this business's owner can create invoices. Switch your wallet to ${shortAddr(owner, 5, 5)}.`);
       const words = privateWords(from, what);
       // A due date means the end of that day where the business is.
@@ -137,7 +138,7 @@ function SendBack({ invoices, owner }: { invoices: InvoiceView[]; owner: string 
     setMsg(null);
     setBusy(inv.id);
     try {
-      const signer = await connectWallet(net);
+      const signer = await connectWallet(net, owner);
       const operator = signer === owner ? null : await readOperator(net);
       if (signer !== owner && signer !== operator) throw new Error(`Switch your wallet to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
       const dest = (to[inv.id] ?? "").trim();
@@ -228,7 +229,7 @@ function CancelInvoice({ invoices, owner }: { invoices: InvoiceView[]; owner: st
     setBusy(true);
     setMsg(null);
     try {
-      const signer = await connectWallet(net);
+      const signer = await connectWallet(net, owner);
       if (signer !== owner) throw new Error(`Only this business's owner can cancel invoices. Switch your wallet to ${shortAddr(owner, 5, 5)}.`);
       const { hash } = await signAndSend(net, owner, net.landfall!, "void_invoice", (b) => [b.nativeToScVal(Number(id), { type: "u64" })]);
       setMsg({ ok: true, hash, text: `Invoice ${id} is cancelled. Its link now says so.` });
@@ -314,7 +315,7 @@ function exportCsv(rows: InvoiceView[]) {
 }
 
 export function Desk() {
-  useEffect(() => void findWallet(), []);
+  useEffect(() => void findVarial(), []);
   const { data } = useContract(15000);
   const paid = data ? data.invoices.filter((i) => i.status === "Paid" || i.status === "Overpaid").length : null;
   return (

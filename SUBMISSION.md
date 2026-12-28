@@ -54,4 +54,4 @@ You need Node 20 or newer. There are no keys to set up. Clone the repo, open the
 - Nobody independent has audited it, so the site only makes live invoices up to $100.
 - Any business with a Stellar wallet can open a live account since 25 December. That is after the video was recorded, so the video still says it comes next. No business but mine has been paid through it yet.
 - Arbitrum payments, fingerprint sign-up, x402 and AI assistants run on testnet. The bank cash-out uses a public test service, not a real bank.
-- I tested fingerprint sign-up with Chrome's virtual authenticator, not on a physical phone yet.
+- I tested fingerprint sign-up with Chrome's virtual authenticator, and one tester says it worked on a phone. I haven't tried a range of phones.

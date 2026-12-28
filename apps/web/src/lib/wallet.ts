@@ -1,80 +1,44 @@
 "use client";
 
 /**
- * Signing. A visitor's own wallet (Varial, formerly Freighter) signs, unless the account is a business opened on
+ * Signing. A visitor's own wallet signs, unless the account is a business opened on
  * this site: then its passkey signs on the device, or its test key signs here.
  */
 import { myBusinesses } from "./business";
 import type { NetworkConfig } from "./config";
 import { callWithPasskey } from "./passkey";
+import { reasonOf, requestWallet, type Wallet } from "./wallets";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Any = any;
-
-export const WALLET = "Varial (formerly Freighter)";
-export const WALLET_URL = "https://varialwallet.com";
-
-let looking: Promise<boolean> | null = null;
-let missed = false;
-
-/**
- * Finds the wallet extension. Chrome puts extensions to sleep, and waking one can take many seconds on a busy
- * computer (8.7 seconds measured with Varial 5.55). The wallet's own library stops after two and reports no wallet, so
- * we ask it directly, more than once, and wait. Pages call this early, so the wallet is awake before it's needed.
- */
-export function findWallet(): Promise<boolean> {
-  looking ??= new Promise<boolean>((resolve) => {
-    const finish = (found: boolean) => {
-      clearInterval(again);
-      clearTimeout(limit);
-      window.removeEventListener("message", heard);
-      missed = !found;
-      if (!found) looking = null; // the next try starts afresh
-      resolve(found);
-    };
-    const heard = (e: MessageEvent) => {
-      if (e.source === window && e.data?.source === "FREIGHTER_EXTERNAL_MSG_RESPONSE" && e.data.isConnected === true) finish(true);
-    };
-    const ask = () =>
-      window.postMessage({ source: "FREIGHTER_EXTERNAL_MSG_REQUEST", messageId: Date.now() + Math.random(), type: "REQUEST_CONNECTION_STATUS" }, window.location.origin);
-    window.addEventListener("message", heard);
-    const again = setInterval(ask, 1000);
-    // Phones rarely have extensions, and a wallet that missed a long wait is most likely not there.
-    const limit = setTimeout(() => finish(false), onPhone() || missed ? 6_000 : 20_000);
-    ask();
-  });
-  return looking;
-}
-
-const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 /** A test business whose key is here or on the device. Live payments are never signed for here: it always asks the wallet. */
 const trialKey = (net: NetworkConfig, match: (b: { account: string; owner: string }) => boolean) =>
   net.id === "testnet" ? myBusinesses().find((b) => (b.passkey || b.secret) && match(b)) : undefined;
 
+/** The wallet chosen on this visit. A reload, or a refusal, asks again. */
+let chosen: { wallet: Wallet; address: string; net: string } | null = null;
+
 /** The account that will sign: the trial business's owner when one is open, otherwise the visitor's wallet. */
-export async function connectWallet(net: NetworkConfig): Promise<string> {
+export async function connectWallet(net: NetworkConfig, expected?: string): Promise<string> {
   const trial = trialKey(net, (b) => b.account === net.landfall);
-  return trial ? trial.owner : connectExtension(net);
+  return trial ? trial.owner : connectExtension(net, expected);
 }
 
-/** Always the visitor's own wallet, for paying. */
-export async function connectExtension(net: NetworkConfig): Promise<string> {
-  const [f, found] = await Promise.all([import("@stellar/varial-sdk"), findWallet()]);
-  if (!found) {
-    throw new Error(
-      onPhone()
-        ? `Connecting a Stellar wallet works on a computer for now. Open this page on a computer that has ${WALLET}.`
-        : `${WALLET} didn't answer. Check that it's installed and switched on in this browser profile, reload the page, then try again.`,
-    );
+/** Always the visitor's own wallet. `expected` is the account it should hold, when only one will do. */
+export async function connectExtension(net: NetworkConfig, expected?: string): Promise<string> {
+  if (chosen?.net === net.id) {
+    // Varial can be switched to another account at any moment, so ask it. The others keep the one they shared.
+    if (chosen.wallet.id === "varial") chosen.address = await chosen.wallet.connect(net, () => {}).catch((e) => forget(e));
+    if (!expected || chosen.address === expected) return chosen.address;
   }
-  const acc = await f.requestAccess();
-  if (acc.error) throw new Error(String(acc.error.message ?? acc.error));
-  const n = await f.getNetwork();
-  if (!n.error && n.networkPassphrase && n.networkPassphrase !== net.passphrase) {
-    throw new Error(`Switch your wallet to ${net.label} and try again.`);
-  }
-  return acc.address;
+  const c = await new Promise<{ wallet: Wallet; address: string }>((resolve, reject) => requestWallet({ kind: "choose", net, expected, resolve, reject }));
+  chosen = { ...c, net: net.id };
+  return c.address;
+}
+function forget(e: unknown): never {
+  chosen = null;
+  throw new Error(reasonOf(e));
 }
 
 /** The most to offer the network for a place in a ledger, in stroops. It takes what others pay, usually far less. */
@@ -127,7 +91,7 @@ export async function signAndSend(
     const account = await server.getAccount(source);
     const tx = new base.TransactionBuilder(account, { fee: FEE, networkPassphrase: net.passphrase })
       .addOperation(new base.Contract(contractId).call(method, ...args(base)))
-      .setTimeout(120)
+      .setTimeout(300)
       .build();
     prepared = await server.prepareTransaction(tx);
   } catch (e) {
@@ -151,7 +115,7 @@ export async function costOf(net: NetworkConfig, source: string, contractId: str
   try {
     const tx = new base.TransactionBuilder(await server.getAccount(source), { fee: FEE, networkPassphrase: net.passphrase })
       .addOperation(new base.Contract(contractId).call(method, ...args(base)))
-      .setTimeout(120)
+      .setTimeout(300)
       .build();
     cost = BigInt((await server.prepareTransaction(tx)).fee);
   } catch (e) {
@@ -179,7 +143,7 @@ export async function acceptUsdc(net: NetworkConfig, account: string, secret?: s
   const server = new rpc.Server(net.rpc);
   const tx = new base.TransactionBuilder(await server.getAccount(account), { fee: "100000", networkPassphrase: net.passphrase })
     .addOperation(base.Operation.changeTrust({ asset: new base.Asset("USDC", net.usdcIssuer) }))
-    .setTimeout(120)
+    .setTimeout(300)
     .build();
   await signAndSubmit(net, account, tx, server, undefined, secret);
 }
@@ -187,6 +151,23 @@ export async function acceptUsdc(net: NetworkConfig, account: string, secret?: s
 async function signAndSubmit(net: NetworkConfig, source: string, tx: Any, server: Any, onStep?: (s: TxStep) => void, secret?: string) {
   onStep?.("signing");
   return submitSigned(await signTx(net, source, tx, secret), server, onStep);
+}
+
+/** A wallet must return the very transaction we built, signed by the account that sends it. */
+export function sameAndSigned(built: Any, signed: Any, source: string, base: Any): boolean {
+  const hash: Uint8Array = signed.hash();
+  const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
+  if (!same(built.hash(), hash)) return false;
+  const key = base.Keypair.fromPublicKey(source);
+  return signed.signatures.some((s: Any) => {
+    const raw = typeof s.signature === "function" ? s.signature() : s.signature;
+    const bytes = raw?.toBytes ? raw.toBytes() : raw;
+    try {
+      return key.verify(hash, bytes);
+    } catch {
+      return false;
+    }
+  });
 }
 
 /** Sign with this account's key if this browser has it, otherwise ask the visitor's wallet. */
@@ -197,10 +178,20 @@ export async function signTx(net: NetworkConfig, source: string, tx: Any, secret
     tx.sign(base.Keypair.fromSecret(key));
     return tx;
   }
-  const f = await import("@stellar/varial-sdk");
-  const signed = await f.signTransaction(tx.toXDR(), { networkPassphrase: net.passphrase, address: source });
-  if (signed.error) throw new Error(String(signed.error.message ?? signed.error));
-  return base.TransactionBuilder.fromXDR(signed.signedTxXdr, net.passphrase);
+  if (chosen?.address !== source || chosen.net !== net.id) await connectExtension(net, source);
+  const { wallet, address } = chosen!;
+  if (address !== source) throw new Error(`Switch your wallet to ${source.slice(0, 5)}…${source.slice(-5)} and try again.`);
+  const go = () => wallet.sign(net, tx.toXDR(), source);
+  const xdr = await (wallet.opensWindow || wallet.id === "phone"
+    ? new Promise<string>((resolve, reject) => requestWallet({ kind: "approve", wallet, go, resolve, reject }))
+    : go()
+  ).catch(forget);
+  const signed = base.TransactionBuilder.fromXDR(xdr, net.passphrase);
+  if (!sameAndSigned(tx, signed, source, base)) {
+    chosen = null;
+    throw new Error(`${wallet.name} signed with a different account or network, so nothing was sent. Switch it to ${net.label} and try again.`);
+  }
+  return signed;
 }
 
 /** Submit a signed transaction and wait for a ledger to take it. */

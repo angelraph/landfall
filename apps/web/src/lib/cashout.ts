@@ -77,7 +77,7 @@ export type Session = { cashOut: CashOut; token: string; anchor: Anchor };
 
 /** Sign in and open the partner's form. Returns the address of the form. */
 export async function startCashOut(net: NetworkConfig, business: string, owner: string, amount: string): Promise<Session & { form: string }> {
-  let from = await connectWallet(net);
+  let from = await connectWallet(net, owner);
   if (from !== owner) throw new Error("Switch your wallet to the account that owns this business and try again.");
   let secret: string | undefined;
   if (businessFor(business)?.passkey) {
@@ -103,7 +103,7 @@ export async function startCashOut(net: NetworkConfig, business: string, owner: 
 
 /** Pick up a cash-out after the page was closed. */
 export async function resumeCashOut(net: NetworkConfig, cashOut: CashOut): Promise<Session> {
-  if (!cashOut.secret && (await connectWallet(net)) !== cashOut.from) throw new Error("Switch your wallet to the account that started this cash-out.");
+  if (!cashOut.secret && (await connectWallet(net, cashOut.from)) !== cashOut.from) throw new Error("Switch your wallet to the account that started this cash-out.");
   const anchor = await anchorInfo(net);
   return { cashOut, anchor, token: await signIn(net, anchor, cashOut.from, cashOut.secret) };
 }

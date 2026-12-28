@@ -1,0 +1,258 @@
+"use client";
+
+/**
+ * Every Stellar wallet Landfall can connect to, behind one shape. Each one only has to say its address and sign a
+ * transaction. Their code is loaded when the chooser opens, so no page waits for it.
+ *
+ * What each wallet returns is checked in wallet.ts: it must be the transaction we built, signed by the right account.
+ */
+import { SITE_URL, type NetworkConfig } from "./config";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+
+export const VARIAL = "Varial (formerly Freighter)";
+/** A public ID from dashboard.walletconnect.com, tied to our address. Without it, phone wallet apps are left out. */
+const WALLETCONNECT_ID = process.env.NEXT_PUBLIC_WALLETCONNECT_ID ?? "";
+
+export type WalletId = "varial" | "phone" | "lobstr" | "xbull" | "albedo" | "hana" | "rabet" | "klever" | "onekey" | "bitget";
+export type Wallet = {
+  id: WalletId;
+  name: string;
+  note: string;
+  url: string;
+  /** Opens in a window of its own, which browsers only allow straight after a tap. */
+  opensWindow?: boolean;
+  /** Load what a tap will need. */
+  prepare?: () => Promise<unknown>;
+  connect: (net: NetworkConfig, showCode: (uri: string) => void) => Promise<string>;
+  sign: (net: NetworkConfig, xdr: string, address: string) => Promise<string>;
+};
+
+export const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+/** The browser inside Varial's phone app. It connects through WalletConnect, and can't open other wallets' windows. */
+export const insideVarialApp = () => (window as Any).stellar?.platform === "mobile";
+/** Opens Varial on a phone. The scheme is in the app's public source (stellar/freighter-mobile). */
+export const varialAppLink = (uri = "") => `freighterwallet://wc${uri ? `?uri=${encodeURIComponent(uri)}` : ""}`;
+
+let looking: Promise<boolean> | null = null;
+let missed = false;
+
+/**
+ * Finds the Varial extension. Chrome puts extensions to sleep, and waking one can take many seconds on a busy computer
+ * (8.7 seconds measured with Varial 5.55). The wallet's own library stops after two and reports no wallet, so we ask it
+ * directly, more than once, and wait. Pages call this early, so the wallet is awake before it's needed.
+ */
+export function findVarial(): Promise<boolean> {
+  looking ??= new Promise<boolean>((resolve) => {
+    const finish = (found: boolean) => {
+      clearInterval(again);
+      clearTimeout(limit);
+      window.removeEventListener("message", heard);
+      missed = !found;
+      if (!found) looking = null; // the next try starts afresh
+      resolve(found);
+    };
+    const heard = (e: MessageEvent) => {
+      if (e.source === window && e.data?.source === "FREIGHTER_EXTERNAL_MSG_RESPONSE" && e.data.isConnected === true) finish(true);
+    };
+    const ask = () =>
+      window.postMessage({ source: "FREIGHTER_EXTERNAL_MSG_REQUEST", messageId: Date.now() + Math.random(), type: "REQUEST_CONNECTION_STATUS" }, window.location.origin);
+    window.addEventListener("message", heard);
+    const again = setInterval(ask, 1000);
+    // Phones rarely have extensions, and a wallet that missed a long wait is most likely not there.
+    const limit = setTimeout(() => finish(false), onPhone() || missed ? 6_000 : 20_000);
+    ask();
+  });
+  return looking;
+}
+
+/** What a wallet said went wrong, in words. Wallets throw errors, plain objects and strings. */
+export function reasonOf(e: unknown): string {
+  const m = typeof e === "string" ? e : ((e as Any)?.error?.message ?? (e as Any)?.message ?? (e as Any)?.ext ?? "");
+  if (/reject|declin|denied|cancel|closed|no elements/i.test(m)) return "You closed the request, so nothing was sent.";
+  return m ? String(m).slice(0, 200) : "The wallet didn't complete the request. Nothing was sent.";
+}
+
+/**
+ * Runs a wallet that opens its own window. Both libraries wait forever when the browser blocks that window or the person
+ * closes it, so we watch the window ourselves.
+ */
+function withWindow<T>(name: string, start: () => Promise<T>): Promise<T> {
+  const open = window.open;
+  let popup: Window | null | undefined;
+  window.open = (...a: Parameters<typeof window.open>) => (popup = open.apply(window, a));
+  let work: Promise<T>;
+  try {
+    work = start();
+  } finally {
+    window.open = open;
+  }
+  if (popup === null) return Promise.reject(new Error(`Your browser blocked the ${name} window. Allow pop-ups for this site, then try again.`));
+  if (!popup) return work; // the wallet's extension answered, with no window
+  const w = popup;
+  return new Promise<T>((resolve, reject) => {
+    const watch = setInterval(() => {
+      if (!w.closed) return;
+      clearInterval(watch);
+      // The answer can arrive just as the window closes.
+      setTimeout(() => reject(new Error("The wallet window was closed.")), 1500);
+    }, 500);
+    work.then(resolve, reject).finally(() => clearInterval(watch));
+  });
+}
+
+/** Loaded before the tap, because a window opened after a wait would be blocked. */
+let XBull: Any;
+let albedo: Any;
+async function xbull<T>(run: (bridge: Any) => Promise<T>): Promise<T> {
+  const bridge = new XBull();
+  try {
+    return await withWindow("xBull", () => run(bridge));
+  } finally {
+    bridge.closeConnections();
+  }
+}
+
+/** Wallets that put themselves on the page. They are listed only when they're there. */
+const injected = (id: WalletId, name: string, url: string, find: () => Any, connect: (w: Any) => Promise<string>, sign: (w: Any, xdr: string, net: NetworkConfig, address: string) => Promise<string>) => ({
+  find,
+  wallet: {
+    id,
+    name,
+    note: "Found in this browser",
+    url,
+    connect: () => connect(find()),
+    sign: (net: NetworkConfig, xdr: string, address: string) => sign(find(), xdr, net, address),
+  } satisfies Wallet,
+});
+const signedXdr = (r: Any): string => (typeof r === "string" ? r : (r?.signedTxXdr ?? r?.xdr));
+const opts = (net: NetworkConfig, address: string) => ({ networkPassphrase: net.passphrase, address });
+const INJECTED = [
+  injected("hana", "Hana", "https://hanawallet.io", () => (window as Any).hanaWallet?.stellar, (w) => w.getPublicKey(), async (w, xdr, net, address) =>
+    signedXdr(await w.signTransaction({ xdr, accountToSign: address, networkPassphrase: net.passphrase }))),
+  injected("rabet", "Rabet", "https://rabet.io", () => (window as Any).rabet, async (w) => (await w.connect()).publicKey, async (w, xdr, net) => signedXdr(await w.sign(xdr, net.id))),
+  injected("klever", "Klever", "https://klever.io", () => (window as Any).kleverWallet?.stellar, async (w) => {
+    const r = await w.getAddress();
+    return typeof r === "string" ? r : r.address;
+  }, async (w, xdr, net, address) => signedXdr(await w.signTransaction(xdr, opts(net, address)))),
+  injected("onekey", "OneKey", "https://onekey.so", () => (window as Any).$onekey?.stellar, (w) => w.getPublicKey(), async (w, xdr, net, address) => signedXdr(await w.signTransaction(xdr, opts(net, address)))),
+  injected("bitget", "Bitget Wallet", "https://web3.bitget.com", () => (window as Any).bitkeep?.stellar, (w) => w.connect(), async (w, xdr, net, address) => signedXdr(await w.signTransaction(xdr, opts(net, address)))),
+];
+
+const varial: Wallet = {
+  id: "varial",
+  name: VARIAL,
+  note: "The browser extension",
+  url: "https://varialwallet.com",
+  async connect(net) {
+    const [f, found] = await Promise.all([import("@stellar/varial-sdk"), findVarial()]);
+    if (!found) throw new Error(`${VARIAL} didn't answer. Check that it's installed and switched on in this browser profile, reload the page, then try again.`);
+    const acc = await f.requestAccess();
+    if (acc.error) throw acc.error;
+    const n = await f.getNetwork();
+    if (!n.error && n.networkPassphrase && n.networkPassphrase !== net.passphrase) throw new Error(`Switch your wallet to ${net.label} and try again.`);
+    return acc.address;
+  },
+  async sign(net, xdr, address) {
+    const f = await import("@stellar/varial-sdk");
+    const r = await f.signTransaction(xdr, { networkPassphrase: net.passphrase, address });
+    if (r.error) throw r.error;
+    return r.signedTxXdr;
+  },
+};
+
+const lobstr: Wallet = {
+  id: "lobstr",
+  name: "LOBSTR",
+  note: "The browser extension",
+  url: "https://lobstr.co",
+  async connect() {
+    const l = await import("@lobstrco/signer-extension-api");
+    if (!(await l.isConnected())) throw new Error("LOBSTR's extension didn't answer. Check that it's installed in this browser, reload the page, then try again.");
+    return l.getPublicKey();
+  },
+  sign: async (_net, xdr) => (await import("@lobstrco/signer-extension-api")).signTransaction(xdr),
+};
+
+const xbullWallet: Wallet = {
+  id: "xbull",
+  name: "xBull",
+  note: "Opens as a web page. Nothing to install",
+  url: "https://wallet.xbull.app",
+  opensWindow: true,
+  prepare: async () => (XBull ??= (await import("@creit.tech/xbull-wallet-connect")).xBullWalletConnect),
+  connect: () => xbull((b) => b.connect()),
+  sign: (net, xdr, address) => xbull((b) => b.sign({ xdr, publicKey: address, network: net.passphrase })),
+};
+
+const albedoWallet: Wallet = {
+  id: "albedo",
+  name: "Albedo",
+  note: "Opens as a web page. Nothing to install",
+  url: "https://albedo.link",
+  opensWindow: true,
+  prepare: async () => {
+    if (albedo) return;
+    const m: Any = await import("@albedo-link/intent");
+    albedo = m.default?.publicKey ? m.default : m.default.default;
+  },
+  connect: async () => ((await withWindow("Albedo", () => albedo.publicKey({}))) as Any).pubkey,
+  sign: async (net, xdr, address) =>
+    ((await withWindow("Albedo", () => albedo.tx({ xdr, pubkey: address, network: net.id === "mainnet" ? "public" : "testnet" }))) as Any).signed_envelope_xdr,
+};
+
+let client: Promise<Any> | null = null;
+const wcClient = () =>
+  (client ??= import("@walletconnect/sign-client").then(({ SignClient }) =>
+    SignClient.init({
+      projectId: WALLETCONNECT_ID,
+      metadata: { name: "Landfall", description: "Send an invoice and get paid in USDC", url: SITE_URL, icons: [`${SITE_URL}/icon.svg`] },
+    }),
+  ).catch((e) => {
+    client = null;
+    throw e;
+  }));
+const SIGN = "stellar_signXDR";
+const chainOf = (net: NetworkConfig) => (net.id === "mainnet" ? "stellar:pubnet" : "stellar:testnet");
+let topic = "";
+
+const phone: Wallet = {
+  id: "phone",
+  name: "A wallet app on your phone",
+  note: "Varial or LOBSTR",
+  url: "https://varialwallet.com",
+  prepare: wcClient,
+  async connect(net, showCode) {
+    const c = await wcClient();
+    const { uri, approval } = await c.connect({ requiredNamespaces: { stellar: { methods: [SIGN], chains: [chainOf(net)], events: [] } } });
+    if (uri) showCode(uri);
+    const session = await approval();
+    topic = session.topic;
+    const account = (session.namespaces.stellar?.accounts as string[] | undefined)?.find((a) => a.startsWith(`${chainOf(net)}:`));
+    if (!account) throw new Error(`Switch your wallet app to ${net.label} and try again.`);
+    return account.split(":")[2];
+  },
+  sign: async (net, xdr) => (await (await wcClient()).request({ topic, chainId: chainOf(net), request: { method: SIGN, params: { xdr } } })).signedXDR,
+};
+
+/** The wallets to offer on this device, best fit first. */
+export function walletsHere(): Wallet[] {
+  const app = WALLETCONNECT_ID ? [phone] : [];
+  if (insideVarialApp()) return app;
+  const present = INJECTED.filter((i) => i.find()).map((i) => i.wallet);
+  return onPhone() ? [...app, ...present, xbullWallet, albedoWallet] : [varial, lobstr, ...present, xbullWallet, albedoWallet, ...app];
+}
+
+/** What the chooser is asked to do. The component in wallet-dialog.tsx answers. */
+export type WalletRequest =
+  | { kind: "choose"; net: NetworkConfig; expected?: string; resolve: (c: { wallet: Wallet; address: string }) => void; reject: (e: Error) => void }
+  | { kind: "approve"; wallet: Wallet; go: () => Promise<string>; resolve: (xdr: string) => void; reject: (e: Error) => void };
+let show: ((r: WalletRequest) => void) | null = null;
+export function onWalletRequest(handler: (r: WalletRequest) => void): () => void {
+  show = handler;
+  return () => {
+    if (show === handler) show = null;
+  };
+}
+export const requestWallet = (r: WalletRequest) => (show ? show(r) : r.reject(new Error("The page is still loading. Try again in a moment.")));

@@ -17,7 +17,7 @@ const ROADMAP: [string, string, string][] = [
   ["Done", "Tools for shops and AI assistants, in test mode", "A developer kit, an example shop, and invoices that software can pay"],
   ["Done", "Open to any business in live mode, as early access", "Any Stellar wallet can open its own account. Invoices can be up to $100 for now"],
   ["Next", "An independent security review", "Before we raise that limit"],
-  ["Next", "Fingerprint sign-up in live mode", "After it has been tried on real phones. Today it opens test accounts"],
+  ["Next", "Fingerprint sign-up in live mode", "After it has been tried on more phones. Today it opens test accounts"],
   ["Next", "Cash out to real banks", "With a licensed partner. You can practise the steps today with a test bank"],
 ];
 

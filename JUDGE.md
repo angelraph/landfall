@@ -72,6 +72,6 @@ The first run installs packages, which can take a few minutes. After that the fi
 - No independent audit, so the site keeps live invoices to $100. The contract itself has no such limit.
 - Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.
 - A real bank payout needs a licensed anchor and an agreement with it.
-- Passkey sign-up was tested with Chrome's virtual authenticator, not yet on a physical phone. A lost passkey that isn't synced can't be recovered.
+- Passkey sign-up was tested with Chrome's virtual authenticator. One tester reports it worked on a phone; we haven't tried a range of phones. A lost passkey that isn't synced can't be recovered.
 - Crediting a plain Stellar transfer relies on the operator, which can't withdraw. [What it can and can't do](THREAT-MODEL.md).
 - Amounts are public, as they are for every USDC transfer. What an invoice is for is not: the chain keeps only a keyed fingerprint.

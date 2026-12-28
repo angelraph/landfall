@@ -22,7 +22,7 @@ export function WithdrawCard({ owner, available }: { owner: string; available: b
       const value = toStroops(amount);
       if (value <= 0n) throw new Error("Enter an amount above zero.");
       if (value > available) throw new Error(`Only ${usdc(available, 7)} USDC is available to withdraw.`);
-      const addr = await connectWallet(net);
+      const addr = await connectWallet(net, owner);
       if (addr !== owner) throw new Error(`Switch your wallet to the owner account (${shortAddr(owner, 5, 5)}) and try again.`);
       const to = dest.trim() || owner;
       if (!/^[GCMW][A-Z2-7]{55,}$/.test(to)) throw new Error("That is not a Stellar address. It starts with G or C.");

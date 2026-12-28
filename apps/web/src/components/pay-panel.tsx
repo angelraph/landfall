@@ -11,7 +11,8 @@ import { useVerifiedWords } from "@/lib/invoice-link";
 import { leave, settle, type Progress } from "@/lib/progress";
 import { isGenuine, readInvoice, usdc, type InvoiceView } from "@/lib/stellar";
 import { invoiceWAddress } from "@/lib/strkey";
-import { WALLET, connectExtension, findWallet, signAndSend, type TxStep } from "@/lib/wallet";
+import { connectExtension, signAndSend, type TxStep } from "@/lib/wallet";
+import { findVarial } from "@/lib/wallets";
 import { ArrowRight, Check, StatusPill } from "./ui";
 
 /** Where the payer's money is. */
@@ -304,7 +305,7 @@ export function PayPanel() {
           { k: "wallet", t: `In a wallet on ${chains.map((c) => c.short).join(" or ")}`, d: "Such as MetaMask, Rabby or Coinbase Wallet" },
         ] as const)
       : []),
-    { k: "stellar", t: "In a Stellar wallet", d: "Such as Varial or Lobstr" },
+    { k: "stellar", t: "In a Stellar wallet", d: "Such as Varial, LOBSTR or xBull" },
   ];
 
   const stage = progress?.moves.some((m) => m.stage !== "moving") ? 2 : progress?.moves.length ? 1 : 0;
@@ -483,7 +484,7 @@ export function PayPanel() {
                 disabled={!payable || busy}
                 onClick={() => {
                   setPlace(p.k);
-                  if (p.k === "stellar") void findWallet();
+                  if (p.k === "stellar") void findVarial();
                   setTxErr(null);
                 }}
                 className={`rounded-2xl border p-4 text-left transition-colors disabled:opacity-60 ${
@@ -601,7 +602,7 @@ export function PayPanel() {
           {place === "stellar" && id ? (
             <div className="mt-8 space-y-6">
               <div className="rounded-2xl border border-teal/40 bg-teal/8 p-5">
-                <p className="text-[15px] font-medium text-ink">Using {WALLET}? Pay with one approval</p>
+                <p className="text-[15px] font-medium text-ink">The quickest way: pay from your wallet with one approval</p>
                 <button
                   type="button"
                   onClick={payStellar}

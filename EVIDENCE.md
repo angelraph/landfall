@@ -371,3 +371,19 @@ Separately, we made a worthless token that calls itself USDC ([FakeUsdc.sol](con
 ## Seven attempts to take real money (repeat them yourself)
 
 [/challenge](https://landfall-tau.vercel.app/challenge) asks a public Stellar node what the mainnet contract would do with seven attacks: a stranger or our own service withdrawing, taking over the account, and so on. The node enforces signatures and nothing is submitted, so there are no transactions to list. All seven are refused. An eighth, honest request is allowed, which shows the test isn't simply refusing everything.
+
+## More Stellar wallets (28 December)
+
+Three test invoices were paid from the pay page through the new wallet chooser, on testnet. Stand-in wallets answered in place of the real ones: they speak each wallet's own message format and sign with our test key. So this proves our side of the connection, not the real wallets' screens.
+
+| Connection | Transaction |
+|---|---|
+| Albedo, phone-sized screen | `80e97a827ffbee30fd6abeb7bd0184331f690a1e45e3e6dd261859afeb882151` |
+| xBull, phone-sized screen | `e522032c51c04ecc693862a04f804e006a93b3a9dcc971a2b1165c502e6aebd5` |
+| Rabet, computer | `0c1a1320d9cd127b3cc99a380be5f711c2a69cb4b790ccd56bb0c38a73a970fa` |
+
+A wallet that signed for the wrong network was refused, and nothing was sent. The real Varial extension opened its connect window from the chooser, and the real Albedo and xBull pages opened from it. LOBSTR, Hana, Klever, OneKey and Bitget Wallet follow their published interfaces and have not been tried with the real wallet.
+
+## People who tried it (28 December)
+
+Two people tried the test version. As passed on by the builder: fingerprint sign-up worked, and someone who doesn't use crypto finished the walkthrough, found it straightforward and saw nothing break. One of them also found that a Stellar wallet couldn't connect on a phone, which is why the wallet chooser above exists. We don't have the phone's model or their own words yet.

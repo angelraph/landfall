@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/site-header";
+import { WalletDialog } from "@/components/wallet-dialog";
 import { SITE_URL } from "@/lib/config";
 import { SiteFooter } from "@/components/site-footer";
 import { NetworkProvider, NetworkScope } from "@/components/network-gate";
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             <NetworkScope>{children}</NetworkScope>
           </main>
           <SiteFooter />
+          <WalletDialog />
         </NetworkProvider>
       </body>
     </html>

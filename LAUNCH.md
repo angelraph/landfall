@@ -14,7 +14,7 @@ What already runs live, what is missing before we would call it ready for everyo
 | Step | Why |
 |---|---|
 | Independent audit of `landfall`, `landfall-factory` and `evm-depot` | Other people's money needs other people's eyes |
-| Try fingerprint sign-up on real iPhones and Android phones, then put it on mainnet | So far it was tested with a virtual device. Until then a live account needs a Stellar wallet |
+| Try fingerprint sign-up on real iPhones and Android phones, then put it on mainnet | So far it was tested with a virtual device, and one tester reports it worked on a phone. Until then a live account needs a Stellar wallet |
 | A way back into an account when a phone is lost | A second passkey, added while the first still works |
 | Move the operator key into managed signing | It can't withdraw, but it should not sit in a settings page for long |
 | Alerts when fee money runs low | Payments would wait, not be lost, but nobody should have to notice by hand |
