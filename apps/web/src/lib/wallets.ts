@@ -78,7 +78,9 @@ export function findVarial(): Promise<boolean> {
 export function reasonOf(e: unknown): string {
   const m = typeof e === "string" ? e : ((e as Any)?.error?.message ?? (e as Any)?.message ?? (e as Any)?.ext ?? "");
   if (/reject|declin|denied|cancel|closed|no elements/i.test(m)) return "You closed the request, so nothing was sent.";
-  return m ? String(m).slice(0, 200) : "The wallet didn't complete the request. Nothing was sent.";
+  if (m) return String(m).slice(0, 200);
+  const code = (e as Any)?.code ?? (e as Any)?.name;
+  return `The wallet didn't complete the request, and didn't say why${code ? ` (code ${code})` : ""}. Nothing was sent.`;
 }
 
 /**
@@ -230,18 +232,63 @@ export const phoneApp = () => (/lobstr/i.test(peer) ? { name: "LOBSTR", link: lo
 
 /**
  * Phones cut a page's connection while another app is in front, and the library doesn't notice for a while. So when the
- * person comes back we open it again, which brings the wallet's answer straight away.
+ * person comes back we open a new one, which brings the wallet's answer. Closing first matters: the library ignores a
+ * restart while an attempt of its own is stuck.
  */
 async function whileAway<T>(c: Any, answer: Promise<T>): Promise<T> {
+  const relay = c.core.relayer;
+  let again: ReturnType<typeof setTimeout> | undefined;
+  let tries = 0;
+  const reopen = async () => {
+    if (document.visibilityState !== "visible") return;
+    again = setTimeout(reopen, 8_000 + 4_000 * tries++);
+    await Promise.race([relay.transportClose(), new Promise((r) => setTimeout(r, 3_000))]).catch(() => {});
+    await relay.transportOpen().catch(() => {});
+  };
   const back = () => {
-    if (document.visibilityState === "visible") void c.core.relayer.restartTransport().catch(() => {});
+    clearTimeout(again);
+    tries = 0;
+    void reopen();
   };
   document.addEventListener("visibilitychange", back);
   try {
     return await answer;
   } finally {
+    clearTimeout(again);
     document.removeEventListener("visibilitychange", back);
   }
+}
+
+/**
+ * Asks the app to sign, and believes only the app's own answer. The library also gives up when the relay is slow to say
+ * it got the request, which happens whenever a phone stays in the wallet for a minute. The app has the request by then,
+ * and its signature still arrives. So after a sending error we keep listening for the answer itself.
+ */
+function askApp(c: Any, net: NetworkConfig, xdr: string): Promise<Any> {
+  return new Promise((resolve, reject) => {
+    let patience = Infinity;
+    const end = (settle: () => void) => {
+      clearInterval(wait);
+      c.core.history.off("history_updated", answered);
+      settle();
+    };
+    const answered = (r: Any) => {
+      if (r.topic !== topic || r.request?.params?.request?.params?.xdr !== xdr || !r.response) return;
+      end(() => (r.response.error ? reject(r.response.error) : resolve(r.response.result)));
+    };
+    c.core.history.on("history_updated", answered);
+    // Counted only while the person is on this page, not while they are in the wallet.
+    const wait = setInterval(() => {
+      if (document.visibilityState === "visible" && --patience <= 0) end(() => reject(new Error("Your wallet app's answer didn't arrive, so nothing was sent. Try again.")));
+    }, 1000);
+    c.request({ topic, chainId: chainOf(net), request: { method: SIGN, params: { xdr } } }).then(
+      (r: Any) => end(() => resolve(r)),
+      (e: Any) => {
+        if (typeof e?.code === "number") end(() => reject(e)); // the app itself said no
+        else patience = 30;
+      },
+    );
+  });
 }
 
 const phone: Wallet = {
@@ -275,7 +322,9 @@ const phone: Wallet = {
   },
   async sign(net, xdr) {
     const c = await wcClient();
-    return (await whileAway<Any>(c, c.request({ topic, chainId: chainOf(net), request: { method: SIGN, params: { xdr } } }))).signedXDR;
+    const signed = (await whileAway<Any>(c, askApp(c, net, xdr)))?.signedXDR;
+    if (!signed) throw new Error("Your wallet app answered without a signature, so nothing was sent. Try again.");
+    return signed;
   },
 };
 

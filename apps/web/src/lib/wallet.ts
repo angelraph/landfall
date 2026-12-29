@@ -91,7 +91,7 @@ export async function signAndSend(
     const account = await server.getAccount(source);
     const tx = new base.TransactionBuilder(account, { fee: FEE, networkPassphrase: net.passphrase })
       .addOperation(new base.Contract(contractId).call(method, ...args(base)))
-      .setTimeout(300)
+      .setTimeout(600)
       .build();
     prepared = await server.prepareTransaction(tx);
   } catch (e) {
@@ -115,7 +115,7 @@ export async function costOf(net: NetworkConfig, source: string, contractId: str
   try {
     const tx = new base.TransactionBuilder(await server.getAccount(source), { fee: FEE, networkPassphrase: net.passphrase })
       .addOperation(new base.Contract(contractId).call(method, ...args(base)))
-      .setTimeout(300)
+      .setTimeout(600)
       .build();
     cost = BigInt((await server.prepareTransaction(tx)).fee);
   } catch (e) {
@@ -143,7 +143,7 @@ export async function acceptUsdc(net: NetworkConfig, account: string, secret?: s
   const server = new rpc.Server(net.rpc);
   const tx = new base.TransactionBuilder(await server.getAccount(account), { fee: "100000", networkPassphrase: net.passphrase })
     .addOperation(base.Operation.changeTrust({ asset: new base.Asset("USDC", net.usdcIssuer) }))
-    .setTimeout(300)
+    .setTimeout(600)
     .build();
   await signAndSubmit(net, account, tx, server, undefined, secret);
 }

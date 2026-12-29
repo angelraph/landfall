@@ -34,6 +34,7 @@ This is our own review of Landfall, written while building it. **It is not an in
 | 15 | Real-money pages read from one public Stellar node, and Desk read a week of events again every 20 seconds | Balances and invoices would not load when that node was busy. No money at risk | A second node answers when the first doesn't, and Desk reads only new events (25 December) |
 | 16 | The site gave a wallet extension two seconds to answer, the limit in the wallet's own library | People with Varial installed were told they had no wallet. Waking it took 8.7 seconds in our test. No money at risk | The site asks for up to 20 seconds, starts when the page opens, and says what to check. Tested with the real extension (27 December) |
 | 17 | The link that opens Varial on a phone lacked part of the app's registered address | Varial opened and nothing connected, so nobody could use it from a phone. Our test missed it because it read the code directly. No money at risk | The link now uses the registered address, the page reconnects when the person comes back, and a wrong network is explained. The test now applies Varial's own link rule (29 December) |
+| 18 | After a minute or more in a phone wallet, the page reported a failure although the wallet had signed | People signed and nothing happened. No money at risk: an unsent signature does nothing | The page waits for the wallet's own answer and opens a fresh connection when the person returns. Tested with the connection cut for 66 seconds (29 December) |
 
 None of these let anyone withdraw money from the contract.
 

@@ -384,7 +384,7 @@ Five test invoices were paid from the pay page through the new wallet chooser, o
 | Phone wallet app through WalletConnect, code shown on a computer | `29dced47d6d1bf33759f5f15ae3362d06259635d05abe563bac01aad4f89ece2` |
 | Rabet, computer | `0c1a1320d9cd127b3cc99a380be5f711c2a69cb4b790ccd56bb0c38a73a970fa` |
 
-The two WalletConnect payments (29 December) crossed WalletConnect's real network, with a test program in place of the phone app. On a real phone, our first link opened Varial but Varial ignored it, because it lacked the address Varial registered with WalletConnect. That is fixed and checked against the link rule in Varial's public source. A payment with the real Varial or LOBSTR phone app has not been confirmed yet.
+The two WalletConnect payments (29 December) crossed WalletConnect's real network, with a test program in place of the phone app. On a real phone, our first link opened Varial but Varial ignored it, because it lacked the address Varial registered with WalletConnect. That is fixed and checked against the link rule in Varial's public source. With that fix the builder's phone connected to Varial. Signing then failed on the page after it was approved in the app; we fixed a fault that does this, and it has not been confirmed on the phone yet. LOBSTR's phone app has not been tried.
 
 A wallet that signed for the wrong network was refused, and nothing was sent. The real Varial extension opened its connect window from the chooser, and the real Albedo and xBull pages opened from it. LOBSTR, Hana, Klever, OneKey and Bitget Wallet follow their published interfaces and have not been tried with the real wallet.
 
