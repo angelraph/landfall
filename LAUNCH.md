@@ -5,7 +5,7 @@ What already runs live, what is missing before we would call it ready for everyo
 ## Today
 
 - On mainnet, three invoices of the project's own account have been paid with real USDC, and extra money has gone back to Base twice. The proof is in [EVIDENCE.md](EVIDENCE.md).
-- Since 25 December any business with a Stellar wallet can open its own mainnet account from [Desk](https://landfall-tau.vercel.app/desk?net=mainnet). It costs about 0.14 XLM, paid to the network. This is early access: the site makes live invoices from $1 to $100, and no business but ours has been paid through it yet.
+- Since 25 December any business with a Stellar wallet can open its own mainnet account from [Desk](https://landfall-tau.vercel.app/desk?net=mainnet). It costs about 0.14 XLM, paid to the network. This is early access: the site makes live invoices from $1 to $100, and no business but ours has been paid through it yet. On 29 December a tester, Ifeanyi studio, opened the first account that isn't ours and made a $1 invoice, which is still unpaid.
 - On testnet, anyone can open a business, with no wallet, at [/try](https://landfall-tau.vercel.app/try).
 - Settlement is hosted. Nobody's computer has to be on.
 

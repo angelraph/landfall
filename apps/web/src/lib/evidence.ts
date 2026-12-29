@@ -115,6 +115,8 @@ export const CLAIMS: Claim[] = [
   { group: "Mainnet, open to any business", claim: "Factory that opens a separate contract for each business", check: { kind: "tx", chain: "stellar-mainnet", hash: "4159b4a65a0529cd7dd9ece1b701f97f74cecf1087aad6f69d97ed275d2e051f" } },
   { group: "Mainnet, open to any business", claim: "Deposit addresses for every business, on Base", check: { kind: "code", chain: "base", address: "0x36c4a8354eBf85da3E212BCd071E5fcd34e3876c" } },
   { group: "Mainnet, open to any business", claim: "A second account opened with one signature, by our own deploy key", check: { kind: "tx", chain: "stellar-mainnet", hash: "48b468892596832d0ce0f474b253fdf7acfb5898220db7e58ebc31627f30d528" } },
+  { group: "Mainnet, open to any business", claim: "A tester opens a business, Ifeanyi studio, with their own wallet", check: { kind: "tx", chain: "stellar-mainnet", hash: "bd6297b987e60e44d2aa17f8d57b31e8d886ca9b62646e4bc35ccb67ec0b83df" } },
+  { group: "Mainnet, open to any business", claim: "The tester's business makes a $1 invoice", check: { kind: "tx", chain: "stellar-mainnet", hash: "a9d999feebd3181864e1f53928f27479efb284d973027b84722414a9c4f47b00" } },
 
   // Open to everyone (testnet)
   { group: "Open to any business, settled by the hosted service", claim: "Factory that opens a separate contract for each business", check: st("13be52225d3f71b7d60bd35a6abd52b8ae3700f5ec2ff10b1cb79e62eb3f64a4") },

@@ -354,6 +354,17 @@ The relayer on our computer was stopped first. The site did every step that isn'
 
 That second account belongs to our own deploy key, not to a customer. It shows that opening works and what it costs. No business but ours has been paid through it yet.
 
+### A tester opens a live business (29 December)
+
+A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and paid the network fees themselves. They agreed to be named here. That it was on a phone is what they told the builder; the chain can't show it.
+
+| When (UTC) | What | Tx |
+|---|---|---|
+| 08:37:26 | The business opens (0.136 XLM): `CAK2NTNUKSOCJSO6YSYQHA3LXPL5NHWU5W2SJY2BQHZ5SHOYEFRZ3XYD` | `bd6297b987e60e44d2aa17f8d57b31e8d886ca9b62646e4bc35ccb67ec0b83df` |
+| 08:38:26 | It makes invoice #1 for 1 USDC, unpaid when we checked | `a9d999feebd3181864e1f53928f27479efb284d973027b84722414a9c4f47b00` |
+
+We asked `DepotFactoryV4` on Base for the invoice's deposit address through two separate nodes. Both gave the address the pay page shows.
+
 The same steps through the site were run on testnet with a wallet: account `CAWUXBBGKZBIXHPB56LWN5VIPASQ7ROOMVBPCAIXLQB5WQ6UBYUBWSB7`. A copy of the Landfall contract that our factory did not open, `CDFSBOWYCZWYBLTOPGIGWRGY5JRSELMNYPTJHQZP3YAJPUR5GNZ5TPMB` (`56c67149a69831d28d246415b5d4d26083202c15413a81dc8f6cbe52c946b3b9`), is refused by the pay page.
 
 ## Cancelling, and a counterfeit payment (25 December, testnet)
@@ -384,7 +395,7 @@ Five test invoices were paid from the pay page through the new wallet chooser, o
 | Phone wallet app through WalletConnect, code shown on a computer | `29dced47d6d1bf33759f5f15ae3362d06259635d05abe563bac01aad4f89ece2` |
 | Rabet, computer | `0c1a1320d9cd127b3cc99a380be5f711c2a69cb4b790ccd56bb0c38a73a970fa` |
 
-The two WalletConnect payments (29 December) crossed WalletConnect's real network, with a test program in place of the phone app. On a real phone, our first link opened Varial but Varial ignored it, because it lacked the address Varial registered with WalletConnect. That is fixed and checked against the link rule in Varial's public source. With that fix the builder's phone connected to Varial. Signing then failed on the page after it was approved in the app; we fixed a fault that does this, and it has not been confirmed on the phone yet. LOBSTR's phone app has not been tried.
+The two WalletConnect payments (29 December) crossed WalletConnect's real network, with a test program in place of the phone app. On a real phone, our first link opened Varial but Varial ignored it, because it lacked the address Varial registered with WalletConnect. That is fixed and checked against the link rule in Varial's public source. With that fix the builder's phone connected to Varial. Signing then failed on the page after it was approved in the app; we fixed a fault that does this. About four hours after that fix, a tester signed twice on mainnet, on a phone by their account. We don't know yet which wallet app they used, and the builder's own phone has not been tried again.
 
 A wallet that signed for the wrong network was refused, and nothing was sent. The real Varial extension opened its connect window from the chooser, and the real Albedo and xBull pages opened from it. LOBSTR, Hana, Klever, OneKey and Bitget Wallet follow their published interfaces and have not been tried with the real wallet.
 

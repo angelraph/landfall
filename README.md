@@ -221,7 +221,7 @@ media/             Pictures for this page, and everything the demo video is made
 ## Limits
 
 - No independent audit, so the site makes live invoices of $100 at most.
-- Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.
+- Mainnet opened to other businesses on 25 December. On 29 December a tester, Ifeanyi studio, [opened one](https://stellar.expert/explorer/public/tx/bd6297b987e60e44d2aa17f8d57b31e8d886ca9b62646e4bc35ccb67ec0b83df) with their own wallet, on a phone by their account, and [made a $1 invoice](https://stellar.expert/explorer/public/tx/a9d999feebd3181864e1f53928f27479efb284d973027b84722414a9c4f47b00). Nobody has paid it yet, so only our own business has been paid on mainnet.
 - Fingerprint sign-up was tested with Chrome's virtual authenticator. One tester reports it worked on a phone; we haven't tried a range of phones. A lost passkey that isn't synced can't be recovered.
 - A real bank payout needs a licensed partner.
 - Amounts are public, as they are for every USDC transfer. What an invoice is for is not.

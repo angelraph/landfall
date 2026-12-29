@@ -50,7 +50,7 @@ const WHERE: [string, string, string][] = [
 
 const NOT_DONE = [
   "No independent audit, so the site keeps live invoices to $100. The contract itself has no such limit.",
-  "Mainnet opened to other businesses on 25 December. None but ours has been paid through it yet.",
+  "Mainnet opened to other businesses on 25 December. On 29 December a tester, Ifeanyi studio, opened one with their own wallet, on a phone by their account, and made a $1 invoice. Nobody has paid it yet, so only our own business has been paid on mainnet.",
   "A real bank payout needs a licensed anchor and an agreement with it.",
   "Passkey sign-up was tested with Chrome's virtual authenticator. One tester reports it worked on a phone; we haven't tried a range of phones. A lost passkey that isn't synced can't be recovered.",
   "Crediting a plain Stellar transfer relies on the operator, which can't withdraw.",
