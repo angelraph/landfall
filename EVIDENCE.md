@@ -352,16 +352,21 @@ The relayer on our computer was stopped first. The site did every step that isn'
 | 10:02:54 | Stellar | A second account opened with one signature (0.136 XLM): `CBGVUVVGGV2EUMIEZVGWGSLE5RSRR5V63XXGXEZYQTRUGD5PIUPQJXPP` | `48b468892596832d0ce0f474b253fdf7acfb5898220db7e58ebc31627f30d528` |
 | 10:04:34 | Stellar | It makes invoice #1 for 1 USDC, still unpaid | `627a00e3cc0538869afba43e566e9fdd3c0f00ce32bf92f645fcf6f7c1b18b85` |
 
-That second account belongs to our own deploy key, not to a customer. It shows that opening works and what it costs. No business but ours has been paid through it yet.
+That second account belongs to our own deploy key, not to a customer. It shows that opening works and what it costs. The first payment to a business that isn't ours is below.
 
-### A tester opens a live business (29 December)
+### A tester opens a live business and gets paid (29 December)
 
 A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and paid the network fees themselves. They agreed to be named here. That it was on a phone is what they told the builder; the chain can't show it.
 
 | When (UTC) | What | Tx |
 |---|---|---|
 | 08:37:26 | The business opens (0.136 XLM): `CAK2NTNUKSOCJSO6YSYQHA3LXPL5NHWU5W2SJY2BQHZ5SHOYEFRZ3XYD` | `bd6297b987e60e44d2aa17f8d57b31e8d886ca9b62646e4bc35ccb67ec0b83df` |
-| 08:38:26 | It makes invoice #1 for 1 USDC, unpaid when we checked | `a9d999feebd3181864e1f53928f27479efb284d973027b84722414a9c4f47b00` |
+| 08:38:26 | It makes invoice #1 for 1 USDC | `a9d999feebd3181864e1f53928f27479efb284d973027b84722414a9c4f47b00` |
+| 08:56:09 | 1.04092 USDC reaches the invoice's address on Base | `0x48beed3bbe9a92fd4a442c476429342847fd6604f19c80cc4af98b39a64f644d` |
+| 08:56:13 | The hosted service burns it on Base through CCTP | `0x5a9d83faccd42da7558a1669ee9ba6f2884e43a628597303ec1d2088cb4715c0` |
+| 08:56:31 | 1.040785 USDC is minted on Stellar and credited to invoice #1 (0.064 XLM) | `1a41788be979e9162763c969adfc7b0d9214f56ca4247235089ee37df7892a73` |
+
+The invoice took 1 USDC. The other 0.040785 is held as surplus, which only the business can decide to send back. The paying wallet, `0x6fa5b6d93e2539caea358518d3fe8f75418e5a1d`, is not one of ours, and we don't know who holds it. No computer of ours took part: the site settled it.
 
 We asked `DepotFactoryV4` on Base for the invoice's deposit address through two separate nodes. Both gave the address the pay page shows.
 
