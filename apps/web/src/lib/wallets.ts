@@ -32,8 +32,15 @@ export type Wallet = {
 export const onPhone = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 /** The browser inside Varial's phone app. It connects through WalletConnect, and can't open other wallets' windows. */
 export const insideVarialApp = () => (window as Any).stellar?.platform === "mobile";
-/** Opens Varial on a phone. The scheme is in the app's public source (stellar/freighter-mobile). */
-export const varialAppLink = (uri = "") => `freighterwallet://wc${uri ? `?uri=${encodeURIComponent(uri)}` : ""}`;
+/**
+ * Links that open a wallet app on a phone and hand it the connection code. The addresses are the ones each wallet
+ * registered with WalletConnect. Varial drops any link without its full address, `wc-redirect` included, and says nothing.
+ */
+const withCode = (link: string, uri: string) => (uri ? `${link}/wc?uri=${encodeURIComponent(uri)}` : link);
+export const varialAppLink = (uri = "") => withCode("freighterwallet://wc-redirect", uri);
+export const lobstrAppLink = (uri = "") => withCode("https://lobstr.co/uni/wc", uri);
+/** What Varial calls the network in its own settings. */
+export const appNetwork = (net: NetworkConfig) => (net.id === "mainnet" ? "Main Net" : "Test Net");
 
 let looking: Promise<boolean> | null = null;
 let missed = false;
@@ -215,7 +222,27 @@ const wcClient = () =>
   }));
 const SIGN = "stellar_signXDR";
 const chainOf = (net: NetworkConfig) => (net.id === "mainnet" ? "stellar:pubnet" : "stellar:testnet");
+const CHAINS = ["stellar:pubnet", "stellar:testnet"];
 let topic = "";
+let peer = "";
+/** The app that connected, to open it again for a signature. */
+export const phoneApp = () => (/lobstr/i.test(peer) ? { name: "LOBSTR", link: lobstrAppLink() } : { name: "Varial", link: varialAppLink() });
+
+/**
+ * Phones cut a page's connection while another app is in front, and the library doesn't notice for a while. So when the
+ * person comes back we open it again, which brings the wallet's answer straight away.
+ */
+async function whileAway<T>(c: Any, answer: Promise<T>): Promise<T> {
+  const back = () => {
+    if (document.visibilityState === "visible") void c.core.relayer.restartTransport().catch(() => {});
+  };
+  document.addEventListener("visibilitychange", back);
+  try {
+    return await answer;
+  } finally {
+    document.removeEventListener("visibilitychange", back);
+  }
+}
 
 const phone: Wallet = {
   id: "phone",
@@ -225,15 +252,31 @@ const phone: Wallet = {
   prepare: wcClient,
   async connect(net, showCode) {
     const c = await wcClient();
-    const { uri, approval } = await c.connect({ requiredNamespaces: { stellar: { methods: [SIGN], chains: [chainOf(net)], events: [] } } });
-    if (uri) showCode(uri);
-    const session = await approval();
+    const accountIn = (s: Any): string | undefined => (s.namespaces.stellar?.accounts as string[] | undefined)?.find((a) => a.startsWith(`${chainOf(net)}:`));
+    // A wallet that is already connected is used once. Being asked again means it was the wrong account, so start afresh.
+    const known = c.session.getAll().find((s: Any) => s.topic !== topic && s.expiry * 1000 > Date.now() + 600_000 && accountIn(s));
+    const leave = (t: string) => void c.disconnect({ topic: t, reason: { code: 6000, message: "User disconnected." } }).catch(() => {});
+    if (!known && topic) leave(topic);
+    let session = known;
+    if (!session) {
+      // Both networks are offered: asked for only one, Varial on the other shows a short notice and never answers us.
+      const { uri, approval } = await c.connect({ optionalNamespaces: { stellar: { methods: [SIGN], chains: CHAINS, events: [] } } });
+      if (uri) showCode(uri);
+      session = await whileAway(c, approval());
+    }
+    const account = accountIn(session);
+    if (!account) {
+      leave(session.topic);
+      throw new Error(`Your wallet app is on ${net.id === "mainnet" ? "Test Net" : "Main Net"}. Switch it to ${appNetwork(net)} in the app's settings, then try again.`);
+    }
     topic = session.topic;
-    const account = (session.namespaces.stellar?.accounts as string[] | undefined)?.find((a) => a.startsWith(`${chainOf(net)}:`));
-    if (!account) throw new Error(`Switch your wallet app to ${net.label} and try again.`);
+    peer = session.peer.metadata.name;
     return account.split(":")[2];
   },
-  sign: async (net, xdr) => (await (await wcClient()).request({ topic, chainId: chainOf(net), request: { method: SIGN, params: { xdr } } })).signedXDR,
+  async sign(net, xdr) {
+    const c = await wcClient();
+    return (await whileAway<Any>(c, c.request({ topic, chainId: chainOf(net), request: { method: SIGN, params: { xdr } } }))).signedXDR;
+  },
 };
 
 /** The wallets to offer on this device, best fit first. */

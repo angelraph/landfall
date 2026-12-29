@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { NetworkConfig } from "@/lib/config";
 import { shortAddr } from "@/lib/strkey";
-import { findVarial, insideVarialApp, onPhone, onWalletRequest, reasonOf, varialAppLink, walletsHere, type Wallet, type WalletRequest } from "@/lib/wallets";
+import { appNetwork, findVarial, insideVarialApp, lobstrAppLink, onPhone, onWalletRequest, phoneApp, reasonOf, varialAppLink, walletsHere, type Wallet, type WalletRequest } from "@/lib/wallets";
 
 const CLOSED = "You closed the request, so nothing was sent.";
 const pill = "inline-flex h-11 items-center justify-center rounded-full px-5 text-[14px] font-semibold";
@@ -16,7 +17,7 @@ export function WalletDialog() {
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [ready, setReady] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<Wallet | null>(null);
-  const [code, setCode] = useState<{ uri: string; svg: string } | null>(null);
+  const [code, setCode] = useState<{ uri: string; svg: string; net: NetworkConfig } | null>(null);
   const [copied, setCopied] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -64,7 +65,7 @@ export function WalletDialog() {
     setBusy(w);
     try {
       const address = await w.connect(req.net, (uri) => {
-        void import("uqr").then(({ renderSVG }) => mine === turn.current && setCode({ uri, svg: renderSVG(uri, { border: 1 }) }));
+        void import("uqr").then(({ renderSVG }) => mine === turn.current && setCode({ uri, svg: renderSVG(uri, { border: 1 }), net: req.net }));
       });
       if (mine !== turn.current) return;
       if (!/^G[A-Z2-7]{55}$/.test(address ?? "")) throw new Error("The wallet didn't share a Stellar address. Try again.");
@@ -175,19 +176,25 @@ export function WalletDialog() {
         <div className="mt-3">
           {onPhone() ? (
             <>
-              <p className="text-[13.5px] leading-relaxed text-slate">Open your wallet app and approve the connection, then come back to this page.</p>
+              <ol className="grid list-decimal gap-1.5 pl-5 text-[13.5px] leading-relaxed text-slate">
+                <li>In your wallet app&apos;s settings, choose {appNetwork(code.net)}.</li>
+                <li>Tap the button below, unlock the app, and approve.</li>
+                <li>Come back to this page.</li>
+              </ol>
               <div className="mt-4 grid gap-2">
                 <a href={varialAppLink(code.uri)} className={`${pill} bg-teal text-navy-900 hover:bg-[#3fe3c3]`}>
                   Open Varial
                 </a>
-                <a href={code.uri} className={`${pill} border border-line hover:bg-mist`}>
-                  Open another wallet app
-                </a>
+                {code.net.id === "mainnet" ? (
+                  <a href={lobstrAppLink(code.uri)} className={`${pill} border border-line hover:bg-mist`}>
+                    Open LOBSTR
+                  </a>
+                ) : null}
               </div>
             </>
           ) : (
             <>
-              <p className="text-[13.5px] leading-relaxed text-slate">In Varial or LOBSTR on your phone, open the scanner and scan this code.</p>
+              <p className="text-[13.5px] leading-relaxed text-slate">{code.net.id === "mainnet" ? "In Varial or LOBSTR on your phone, open the scanner and scan this code. Varial must be on Main Net." : "In Varial on your phone, switch to Test Net in settings, then open the scanner and scan this code."}</p>
               {/* The picture is made on this page from the connection code. */}
               <div className="mx-auto mt-4 w-56 rounded-2xl border border-line p-2" role="img" aria-label="Connection code" dangerouslySetInnerHTML={{ __html: code.svg }} />
             </>
@@ -216,8 +223,8 @@ export function WalletDialog() {
           </p>
           <div className="mt-5 grid gap-2">
             {req.wallet.id === "phone" && onPhone() ? (
-              <a href={varialAppLink()} className={`${pill} bg-teal text-navy-900 hover:bg-[#3fe3c3]`}>
-                Open Varial
+              <a href={phoneApp().link} className={`${pill} bg-teal text-navy-900 hover:bg-[#3fe3c3]`}>
+                Open {phoneApp().name}
               </a>
             ) : null}
             {req.wallet.opensWindow || err ? (
