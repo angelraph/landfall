@@ -47,13 +47,14 @@ export function WithdrawCard({ owner, available }: { owner: string; available: b
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
+    <div id="withdraw" className="rounded-2xl border border-line bg-white p-4 sm:p-5">
       <h3 className="text-[15px] font-semibold text-ink">Withdraw</h3>
       <p className="mt-1 text-[13px] leading-relaxed text-slate">
-        Moves your money out. Only you can do this. Extra money from customers stays put until you send it back.
+        Moves your money to your own wallet. Only you can do this. Extra money from customers stays put until you send it back.
       </p>
       <div className="mt-4 flex gap-2">
         <input
+          id="withdraw-amount"
           value={amount}
           onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ""))}
           inputMode="decimal"

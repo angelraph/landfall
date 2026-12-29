@@ -290,6 +290,25 @@ function CancelInvoice({ invoices, owner }: { invoices: InvoiceView[]; owner: st
   );
 }
 
+/** Money lands in the Landfall account first, and people look for it in their wallet. So say where it is, at the top. */
+function ReadyToWithdraw({ available }: { available: bigint }) {
+  const show = () => {
+    document.getElementById("withdraw")?.scrollIntoView({ block: "center" });
+    document.getElementById("withdraw-amount")?.focus({ preventScroll: true });
+  };
+  return (
+    <div className="flex flex-col gap-4 rounded-2xl border border-teal/40 bg-teal/10 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+      <div>
+        <h2 className="text-[16px] font-semibold text-ink">${usdc(available)} is ready to withdraw</h2>
+        <p className="mt-1 text-[13px] leading-relaxed text-slate">Your customers&apos; payments wait in this Landfall account. Withdraw to move them to your own wallet.</p>
+      </div>
+      <button type="button" onClick={show} className="h-11 shrink-0 rounded-full bg-ink px-6 text-[14px] font-medium text-white">
+        Withdraw
+      </button>
+    </div>
+  );
+}
+
 function exportCsv(rows: InvoiceView[]) {
   const head = ["id", "status", "amount", "received", "applied", "surplus", "refunded", "due", "reference", "pay_in_address"];
   const lines = rows.map((i) =>
@@ -321,6 +340,7 @@ export function Desk() {
   return (
     <div className="space-y-6">
       {net.id === "mainnet" && net.accounts && !activeAccount() ? <OpenAccountCard /> : null}
+      {data && activeAccount() && data.available > 0n ? <ReadyToWithdraw available={data.available} /> : null}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat
           label="Total held"

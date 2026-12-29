@@ -142,9 +142,11 @@ export function BusinessSwitch() {
 /** Remounts its children when the network changes, so every live read starts again on the new one. */
 export function NetworkScope({ children }: { children: ReactNode }) {
   const { id, account } = useContext(Ctx);
+  const pathname = usePathname();
   return (
     <>
-      {id === "mainnet" ? (
+      {/* /try always uses test money, whatever was chosen before. */}
+      {id === "mainnet" && pathname !== "/try" ? (
         <p className="print:hidden border-b border-amber/30 bg-amber/10 px-5 py-2 text-center text-[12.5px] text-[#7a4d0c]" role="status">
           <strong className="font-medium">Live mode.</strong> Payments here use real USDC. Landfall is in beta and its independent security review isn&apos;t done yet, so please keep amounts modest.
         </p>
