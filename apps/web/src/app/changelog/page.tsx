@@ -14,7 +14,9 @@ const DAYS: { day: string; note: string; items: Entry[] }[] = [
   {
     day: "29 December",
     note: "Wallet apps on phones",
-    items: [["02:22", "f4560e1", "Connect a wallet app on your phone", "Open Varial from the page, or scan a code from a computer. It uses WalletConnect, and you approve in your own app."]],
+    items: [["02:22", "f4560e1", "Connect a wallet app on your phone", "Open Varial from the page, or scan a code from a computer. It uses WalletConnect, and you approve in your own app."],
+      ["03:20", "b4a0871", "Fixed: Varial opened but didn't connect", "Our link was missing part of Varial's address, so the app ignored it. The page also reconnects when you come back to it, and tells you if the app is on the wrong network."],
+    ],
   },
   {
     day: "28 December",
