@@ -20,6 +20,7 @@ const DAYS: { day: string; note: string; items: Entry[] }[] = [
       ["08:53", "c627ee1", "A tester opened a live business", "Ifeanyi studio used the Varial app on their phone and made a $1 invoice on mainnet. Both transactions are on the Verify page."],
       ["09:01", "54bfe69", "First payment to a business that isn't ours", "Ifeanyi studio's $1 invoice was paid with real USDC from Base and credited on Stellar 22 seconds later."],
       ["09:40", "d33e27a", "Desk shows when you can withdraw", "Our first outside business was paid and looked for the money in their wallet. Desk now says at the top how much is ready, with a button to withdraw it."],
+      ["09:49", "90c2154", "First withdrawal by a business that isn't ours", "Ifeanyi studio moved the $1 to their own wallet. The transaction is on the Verify page."],
     ],
   },
   {
