@@ -365,8 +365,9 @@ A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and
 | 08:56:09 | 1.04092 USDC reaches the invoice's address on Base | `0x48beed3bbe9a92fd4a442c476429342847fd6604f19c80cc4af98b39a64f644d` |
 | 08:56:13 | The hosted service burns it on Base through CCTP | `0x5a9d83faccd42da7558a1669ee9ba6f2884e43a628597303ec1d2088cb4715c0` |
 | 08:56:31 | 1.040785 USDC is minted on Stellar and credited to invoice #1 (0.064 XLM) | `1a41788be979e9162763c969adfc7b0d9214f56ca4247235089ee37df7892a73` |
+| 09:46:12 | The business withdraws 1 USDC to its own wallet (0.0009 XLM) | `f81f495ead1a01dd159e8b204f5765308e47f92f06990851e30a7ba6c97d55c2` |
 
-The invoice took 1 USDC. The other 0.040785 is held as surplus, which only the business can decide to send back. The paying wallet, `0x6fa5b6d93e2539caea358518d3fe8f75418e5a1d`, is not one of ours. The tester says it belongs to one of their customers; the chain can't show who holds a wallet. No computer of ours took part: the site settled it.
+The invoice took 1 USDC, and the business now holds it in its own wallet. The other 0.040785 is still held as surplus, which only the business can decide to send back. The paying wallet, `0x6fa5b6d93e2539caea358518d3fe8f75418e5a1d`, is not one of ours. The tester says it belongs to one of their customers; the chain can't show who holds a wallet. No computer of ours took part: the site settled it.
 
 We asked `DepotFactoryV4` on Base for the invoice's deposit address through two separate nodes. Both gave the address the pay page shows.
 

@@ -119,6 +119,7 @@ export const CLAIMS: Claim[] = [
   { group: "Mainnet, open to any business", claim: "The tester's business makes a $1 invoice", check: { kind: "tx", chain: "stellar-mainnet", hash: "a9d999feebd3181864e1f53928f27479efb284d973027b84722414a9c4f47b00" } },
   { group: "Mainnet, open to any business", claim: "It is paid with real USDC on Base", check: { kind: "tx", chain: "base", hash: "0x48beed3bbe9a92fd4a442c476429342847fd6604f19c80cc4af98b39a64f644d" } },
   { group: "Mainnet, open to any business", claim: "The payment is credited on Stellar 22 seconds later", check: { kind: "tx", chain: "stellar-mainnet", hash: "1a41788be979e9162763c969adfc7b0d9214f56ca4247235089ee37df7892a73" } },
+  { group: "Mainnet, open to any business", claim: "The business withdraws the $1 to its own wallet", check: { kind: "tx", chain: "stellar-mainnet", hash: "f81f495ead1a01dd159e8b204f5765308e47f92f06990851e30a7ba6c97d55c2" } },
 
   // Open to everyone (testnet)
   { group: "Open to any business, settled by the hosted service", claim: "Factory that opens a separate contract for each business", check: st("13be52225d3f71b7d60bd35a6abd52b8ae3700f5ec2ff10b1cb79e62eb3f64a4") },
