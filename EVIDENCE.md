@@ -356,7 +356,7 @@ That second account belongs to our own deploy key, not to a customer. It shows t
 
 ### A tester opens a live business and gets paid (29 December)
 
-A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and paid the network fees themselves. They agreed to be named here. That they used the Varial app on a phone is what they told the builder; the chain can't show it.
+A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and paid the network fees themselves. They agreed to be named here. That they used the Varial app on a phone, for the withdrawal too, is what they told the builder; the chain can't show it.
 
 | When (UTC) | What | Tx |
 |---|---|---|
