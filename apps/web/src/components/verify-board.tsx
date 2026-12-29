@@ -14,7 +14,21 @@ async function rpc(url: string, method: string, params: unknown[]) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
-  return ((await r.json()) as { result?: unknown }).result;
+  const j = (await r.json()) as { result?: unknown; error?: { message: string } };
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+}
+
+/** Public nodes drop a request now and then. Ask again when there was no answer; an answer of "no" is final. */
+async function runWithRetry(check: Check) {
+  for (let left = 2; ; left--) {
+    try {
+      return await run(check);
+    } catch (e) {
+      if (!left) throw e;
+      await new Promise((r) => setTimeout(r, 1200));
+    }
+  }
 }
 
 async function run(check: Check): Promise<{ ok: boolean; detail: string }> {
@@ -22,7 +36,8 @@ async function run(check: Check): Promise<{ ok: boolean; detail: string }> {
     const c = CHAINS[check.chain];
     if (c.horizon) {
       const r = await fetch(`${c.horizon}/transactions/${check.hash}`);
-      if (!r.ok) return { ok: false, detail: `not found on ${c.label}` };
+      if (r.status === 404) return { ok: false, detail: `not found on ${c.label}` };
+      if (!r.ok) throw new Error(`${c.label} didn't answer`);
       const j = (await r.json()) as { successful: boolean; ledger: number; created_at: string };
       return { ok: j.successful, detail: `${j.successful ? "succeeded" : "failed"} · ledger ${j.ledger.toLocaleString("en-US")} · ${j.created_at.slice(0, 16).replace("T", " ")} UTC` };
     }
@@ -71,7 +86,7 @@ export function VerifyBoard() {
         const [c, i] = item;
         const t0 = performance.now();
         try {
-          const r = await run(c.check);
+          const r = await runWithRetry(c.check);
           setResults((m) => ({ ...m, [i]: { state: r.ok ? "ok" : "fail", detail: r.detail, ms: Math.round(performance.now() - t0) } }));
         } catch (e) {
           setResults((m) => ({ ...m, [i]: { state: "fail", detail: e instanceof Error ? e.message : "check failed", ms: Math.round(performance.now() - t0) } }));
