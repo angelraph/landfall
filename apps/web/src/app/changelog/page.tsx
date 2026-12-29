@@ -12,6 +12,11 @@ export const metadata: Metadata = {
 type Entry = [string, string, string, string];
 const DAYS: { day: string; note: string; items: Entry[] }[] = [
   {
+    day: "29 December",
+    note: "Wallet apps on phones",
+    items: [["02:22", "f4560e1", "Connect a wallet app on your phone", "Open Varial from the page, or scan a code from a computer. It uses WalletConnect, and you approve in your own app."]],
+  },
+  {
     day: "28 December",
     note: "More wallets, and phones",
     items: [
