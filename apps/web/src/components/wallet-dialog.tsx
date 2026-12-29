@@ -223,8 +223,8 @@ export function WalletDialog() {
           </p>
           <div className="mt-5 grid gap-2">
             {req.wallet.id === "phone" && onPhone() ? (
-              <a href={varialAppLink()} className={`${pill} bg-teal text-navy-900 hover:bg-[#3fe3c3]`}>
-                Open Varial
+              <a href={phoneApp().link} className={`${pill} bg-teal text-navy-900 hover:bg-[#3fe3c3]`}>
+                Open {phoneApp().name}
               </a>
             ) : null}
             {req.wallet.opensWindow || err ? (
