@@ -50,7 +50,7 @@ const WHERE: [string, string, string][] = [
 
 const NOT_DONE = [
   "No independent audit, so the site keeps live invoices to $100. The contract itself has no such limit.",
-  "Mainnet opened to other businesses on 25 December. On 29 December a tester, Ifeanyi studio, opened one with their own wallet, on a phone by their account, and made a $1 invoice. It was paid from Base and credited on Stellar 22 seconds later. That is one small payment, not a customer base.",
+  "Mainnet opened to other businesses on 25 December. On 29 December a tester, Ifeanyi studio, opened one from the Varial app on their phone, by their account, and made a $1 invoice. One of their customers, they say, paid it from Base, and it was credited on Stellar 22 seconds later. That is one small payment, not a customer base.",
   "A real bank payout needs a licensed anchor and an agreement with it.",
   "Passkey sign-up was tested with Chrome's virtual authenticator. One tester reports it worked on a phone; we haven't tried a range of phones. A lost passkey that isn't synced can't be recovered.",
   "Crediting a plain Stellar transfer relies on the operator, which can't withdraw.",

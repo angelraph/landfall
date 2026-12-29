@@ -356,7 +356,7 @@ That second account belongs to our own deploy key, not to a customer. It shows t
 
 ### A tester opens a live business and gets paid (29 December)
 
-A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and paid the network fees themselves. They agreed to be named here. That it was on a phone is what they told the builder; the chain can't show it.
+A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and paid the network fees themselves. They agreed to be named here. That they used the Varial app on a phone is what they told the builder; the chain can't show it.
 
 | When (UTC) | What | Tx |
 |---|---|---|
@@ -366,7 +366,7 @@ A tester opened a business, Ifeanyi studio, on mainnet with their own wallet and
 | 08:56:13 | The hosted service burns it on Base through CCTP | `0x5a9d83faccd42da7558a1669ee9ba6f2884e43a628597303ec1d2088cb4715c0` |
 | 08:56:31 | 1.040785 USDC is minted on Stellar and credited to invoice #1 (0.064 XLM) | `1a41788be979e9162763c969adfc7b0d9214f56ca4247235089ee37df7892a73` |
 
-The invoice took 1 USDC. The other 0.040785 is held as surplus, which only the business can decide to send back. The paying wallet, `0x6fa5b6d93e2539caea358518d3fe8f75418e5a1d`, is not one of ours, and we don't know who holds it. No computer of ours took part: the site settled it.
+The invoice took 1 USDC. The other 0.040785 is held as surplus, which only the business can decide to send back. The paying wallet, `0x6fa5b6d93e2539caea358518d3fe8f75418e5a1d`, is not one of ours. The tester says it belongs to one of their customers; the chain can't show who holds a wallet. No computer of ours took part: the site settled it.
 
 We asked `DepotFactoryV4` on Base for the invoice's deposit address through two separate nodes. Both gave the address the pay page shows.
 
@@ -400,7 +400,7 @@ Five test invoices were paid from the pay page through the new wallet chooser, o
 | Phone wallet app through WalletConnect, code shown on a computer | `29dced47d6d1bf33759f5f15ae3362d06259635d05abe563bac01aad4f89ece2` |
 | Rabet, computer | `0c1a1320d9cd127b3cc99a380be5f711c2a69cb4b790ccd56bb0c38a73a970fa` |
 
-The two WalletConnect payments (29 December) crossed WalletConnect's real network, with a test program in place of the phone app. On a real phone, our first link opened Varial but Varial ignored it, because it lacked the address Varial registered with WalletConnect. That is fixed and checked against the link rule in Varial's public source. With that fix the builder's phone connected to Varial. Signing then failed on the page after it was approved in the app; we fixed a fault that does this. About four hours after that fix, a tester signed twice on mainnet, on a phone by their account. We don't know yet which wallet app they used, and the builder's own phone has not been tried again.
+The two WalletConnect payments (29 December) crossed WalletConnect's real network, with a test program in place of the phone app. On a real phone, our first link opened Varial but Varial ignored it, because it lacked the address Varial registered with WalletConnect. That is fixed and checked against the link rule in Varial's public source. With that fix the builder's phone connected to Varial. Signing then failed on the page after it was approved in the app; we fixed a fault that does this. About four hours after that fix, a tester signed twice on mainnet with the real Varial app on their phone, by their account. The builder's own phone has not been tried again. LOBSTR's phone app has not been tried.
 
 A wallet that signed for the wrong network was refused, and nothing was sent. The real Varial extension opened its connect window from the chooser, and the real Albedo and xBull pages opened from it. LOBSTR, Hana, Klever, OneKey and Bitget Wallet follow their published interfaces and have not been tried with the real wallet.
 
