@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { NetworkConfig } from "@/lib/config";
 import { shortAddr } from "@/lib/strkey";
-import { appNetwork, findVarial, insideVarialApp, lobstrAppLink, onPhone, onWalletRequest, reasonOf, varialAppLink, walletsHere, type Wallet, type WalletRequest } from "@/lib/wallets";
+import { appNetwork, findVarial, insideVarialApp, lobstrAppLink, onPhone, onWalletRequest, phoneApp, reasonOf, varialAppLink, walletsHere, type Wallet, type WalletRequest } from "@/lib/wallets";
 
 const CLOSED = "You closed the request, so nothing was sent.";
 const pill = "inline-flex h-11 items-center justify-center rounded-full px-5 text-[14px] font-semibold";
