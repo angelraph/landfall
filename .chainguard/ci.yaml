@@ -1,0 +1,6 @@
+version: 1
+environment: {}
+checks:
+  hello:
+    description: A placeholder, so this repository uses the single-file layout.
+    script: "true"
