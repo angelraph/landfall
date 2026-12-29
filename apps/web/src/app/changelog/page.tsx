@@ -18,6 +18,7 @@ const DAYS: { day: string; note: string; items: Entry[] }[] = [
       ["03:20", "b4a0871", "Fixed: Varial opened but didn't connect", "Our link was missing part of Varial's address, so the app ignored it. The page also reconnects when you come back to it, and tells you if the app is on the wrong network."],
       ["04:13", "b658adf", "Fixed: signing on a phone could fail after you approved", "If you spent a minute in your wallet app, the page gave up before your signature arrived. It now waits for it."],
       ["08:53", "c627ee1", "A tester opened a live business", "Ifeanyi studio used their own wallet and made a $1 invoice on mainnet. Both transactions are on the Verify page."],
+      ["09:01", "54bfe69", "First payment to a business that isn't ours", "Ifeanyi studio's $1 invoice was paid with real USDC from Base and credited on Stellar 22 seconds later."],
     ],
   },
   {
