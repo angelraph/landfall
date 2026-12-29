@@ -374,13 +374,17 @@ Separately, we made a worthless token that calls itself USDC ([FakeUsdc.sol](con
 
 ## More Stellar wallets (28 December)
 
-Three test invoices were paid from the pay page through the new wallet chooser, on testnet. Stand-in wallets answered in place of the real ones: they speak each wallet's own message format and sign with our test key. So this proves our side of the connection, not the real wallets' screens.
+Five test invoices were paid from the pay page through the new wallet chooser, on testnet. Stand-in wallets answered in place of the real ones: they speak each wallet's own message format and sign with our test key. So this proves our side of the connection, not the real wallets' screens.
 
 | Connection | Transaction |
 |---|---|
 | Albedo, phone-sized screen | `80e97a827ffbee30fd6abeb7bd0184331f690a1e45e3e6dd261859afeb882151` |
 | xBull, phone-sized screen | `e522032c51c04ecc693862a04f804e006a93b3a9dcc971a2b1165c502e6aebd5` |
+| Phone wallet app through WalletConnect, phone-sized page | `f030dd82cb61a1058d505062166f063360252fb2df883e410523165e05c40587` |
+| Phone wallet app through WalletConnect, code shown on a computer | `29dced47d6d1bf33759f5f15ae3362d06259635d05abe563bac01aad4f89ece2` |
 | Rabet, computer | `0c1a1320d9cd127b3cc99a380be5f711c2a69cb4b790ccd56bb0c38a73a970fa` |
+
+The two WalletConnect payments (29 December) crossed WalletConnect's real network, with a test program in place of the phone app. The real Varial and LOBSTR phone apps have not been tried yet.
 
 A wallet that signed for the wrong network was refused, and nothing was sent. The real Varial extension opened its connect window from the chooser, and the real Albedo and xBull pages opened from it. LOBSTR, Hana, Klever, OneKey and Bitget Wallet follow their published interfaces and have not been tried with the real wallet.
 

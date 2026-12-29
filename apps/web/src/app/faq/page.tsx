@@ -45,7 +45,7 @@ const GROUPS: { title: string; items: [string, React.ReactNode][] }[] = [
     items: [
       ["Where does the money go?", "Into your own Landfall account on Stellar. You can withdraw it to any Stellar address whenever you like."],
       ["Can I get it into my bank?", "Not yet. That needs a licensed partner. On the test version you can practise the steps with a pretend bank, and no real account is paid."],
-      ["Which Stellar wallets work?", "Varial (formerly Freighter), LOBSTR, xBull and Albedo, plus Hana, Rabet, Klever, OneKey and Bitget Wallet when they're in your browser. xBull and Albedo open as a web page, so they also work on a phone with nothing to install."],
+      ["Which Stellar wallets work?", "Varial (formerly Freighter), LOBSTR, xBull and Albedo, plus Hana, Rabet, Klever, OneKey and Bitget Wallet when they're in your browser. xBull and Albedo open as a web page, so they also work on a phone with nothing to install. To use the Varial or LOBSTR app on your phone, choose 'A wallet app on your phone'."],
       ["Do I need a wallet or a list of secret words?", "Not to try it. You can open a test account with your fingerprint or face. Keep that sign-in backed up on your device's account, because nobody can reset it."],
       ["Who can see what my invoice is for?", "Only people who have the link. The words stay inside the link and are never sent to our server. The amount is public, as it is for every USDC payment."],
       ["What happens to money you can't match?", "It waits on your Desk, marked “Not matched yet”. You decide which invoice it belongs to."],
